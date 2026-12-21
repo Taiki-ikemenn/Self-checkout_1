@@ -1,5 +1,5 @@
 /* ===================== 絵・商品・お金 ===================== */
-const VERSION = '1.1.0β';
+const VERSION = '1.2.0β';
 const sv = (vb, body) => `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
 const SH = '<ellipse cx="50" cy="94" rx="30" ry="4" fill="rgba(0,0,0,.12)"/>';
 /* 商品の絵（種類 × 色） */
@@ -116,9 +116,9 @@ function eanSVG(code){
   if (!/^\d{13}$/.test(code)) return '';
   const d = code.split('').map(Number), par = EAN_PAR[d[0]];
   let bits = '101'; for (let i = 1; i <= 6; i++) bits += (par[i - 1] === 'L' ? EAN_L : EAN_G)[d[i]]; bits += '01010'; for (let i = 7; i <= 12; i++) bits += EAN_R[d[i]]; bits += '101';
-  const W = bits.length + 18, rects = [];
-  for (let i = 0; i < bits.length; i++) if (bits[i] === '1'){ const guard = i < 3 || (i >= 45 && i < 50) || i >= 92; rects.push(`<rect x="${i + 9}" y="2" width="1" height="${guard ? 56 : 50}"/>`); }
-  return `<svg class="bc" viewBox="0 0 ${W} 66" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><rect width="${W}" height="66" fill="#fff"/><g fill="#000">${rects.join('')}</g><g font-family="monospace" font-size="9" text-anchor="middle" fill="#000"><text x="4" y="62">${d[0]}</text><text x="${9 + 3 + 21}" y="62">${code.slice(1, 7)}</text><text x="${9 + 50 + 21}" y="62">${code.slice(7)}</text></g></svg>`;
+  const W = bits.length + 20, rects = [];
+  for (let i = 0; i < bits.length; i++) if (bits[i] === '1'){ const guard = i < 3 || (i >= 45 && i < 50) || i >= 92; rects.push(`<rect x="${i + 11}" y="2" width="1" height="${guard ? 56 : 50}"/>`); }
+  return `<svg class="bc" viewBox="0 0 ${W} 66" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><rect width="${W}" height="66" fill="#fff"/><g fill="#000">${rects.join('')}</g><g font-family="monospace" font-size="9" text-anchor="middle" fill="#000"><text x="5" y="62">${d[0]}</text><text x="${11 + 3 + 21}" y="62">${code.slice(1, 7)}</text><text x="${11 + 50 + 21}" y="62">${code.slice(7)}</text></g></svg>`;
 }
 function qrSVG(text){
   if (typeof qrcode !== 'function') return '<div style="padding:20px;font-weight:800">QRを作れませんでした</div>';

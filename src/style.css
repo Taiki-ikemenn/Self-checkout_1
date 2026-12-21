@@ -338,3 +338,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ad.point p{display:flex;align-items:center;gap:10px;justify-content:center;font-size:18px;font-weight:800;padding:10px 20px 26px;margin:0}.ad.point p svg{width:34px;height:34px}
 .pcard.staffc{background:#1c2b3c;color:#fff;justify-content:center}.pcard.staffc .pqr{width:110px;background:#fff;padding:4px;border-radius:6px}.pcard.staffc small{color:#ffd21f}
 @media (max-height:680px){.sign{min-height:300px}.recb i{width:120px;height:120px}.sgrid i{width:48px;height:48px}.sgrid>div{grid-template-columns:48px 1fr}}
+
+/* v1.2.0β 大きい商品カード（カメラで読みやすい） */
+.cards.big{grid-template-columns:repeat(2,1fr);gap:10px}
+.cards.big .pcard{padding:10px 12px;gap:6px}
+.cards.big .ptop{display:flex;align-items:center;gap:10px;width:100%}
+.cards.big .ptop i{width:70px;height:70px;flex:none}.cards.big .ptop i svg,.cards.big .ptop i img{width:100%;height:100%}
+.cards.big .ptop div{flex:1;display:flex;flex-direction:column}.cards.big .ptop b{font-size:18px;text-align:left}.cards.big .ptop small{font-size:16px}
+.cards.big .pqr{width:130px;flex:none}.cards.big .pqr svg{width:100%;height:auto;display:block}
+.cards.big .bc{width:100%;max-width:none}
+.cards.big .pcard.staffc .pqr{width:150px}
+@media print{.cards.big{gap:4mm;padding:0}.cards.big .pcard{padding:3mm}}

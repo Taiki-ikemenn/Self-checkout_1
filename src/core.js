@@ -49,25 +49,58 @@ addEventListener('pointermove', e => { if (DRAG){ e.preventDefault(); moveDrag(e
 addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag);
 /* ---------- カメラでバーコードを読む ---------- */
 const CAM = {q:null, el:null, last:'', lastT:0, busy:false};
+/* zxing-cpp（WebAssembly）でバーコードを読む。Androidの Chrome などは 本体の機能を使う */
+async function getDet(){
+  if (CAM.det) return CAM.det;
+  const want = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'qr_code', 'code_128'];
+  try { if ('BarcodeDetector' in window){ const s = await window.BarcodeDetector.getSupportedFormats(); if (s.includes('ean_13')) return CAM.det = new window.BarcodeDetector({formats:want.filter(f => s.includes(f))}); } } catch(e){}
+  if (window.BarcodeDetectionAPI) return CAM.det = new BarcodeDetectionAPI.BarcodeDetector({formats:want});
+  throw new Error('nolib');
+}
 async function camStart(elId, facing, onCode){
-  await camStop();
-  if (typeof Html5Qrcode !== 'function') throw new Error('nolib');
-  const F = window.Html5QrcodeSupportedFormats || {};
-  const fm = [F.EAN_13, F.EAN_8, F.UPC_A, F.QR_CODE, F.CODE_128].filter(x => x != null);
-  CAM.q = new Html5Qrcode(elId, {formatsToSupport:fm, verbose:false, experimentalFeatures:{useBarCodeDetectorIfSupported:true}});
-  CAM.el = elId;
-  const fc = facing || 'user', box = document.getElementById(elId);
-  const cfg = {fps:15, disableFlip:false, videoConstraints:{facingMode:fc, width:{ideal:1280}, height:{ideal:720}, advanced:[{focusMode:'continuous'}]}};
+  await camStop(); const run = CAM.run;
+  const box = document.getElementById(elId); if (!box) return;
+  const det = await getDet(), fc = facing || 'user';
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({audio:false, video:{facingMode:fc, width:{ideal:3840}, height:{ideal:2160}}}); }
+  catch(e){ stream = await navigator.mediaDevices.getUserMedia({audio:false, video:{facingMode:fc}}); }
+  if (run !== CAM.run){ stream.getTracks().forEach(t => t.stop()); return; }
+  try { const tr = stream.getVideoTracks()[0], cap = tr.getCapabilities ? tr.getCapabilities() : {}; if (cap.focusMode && cap.focusMode.includes('continuous')) await tr.applyConstraints({advanced:[{focusMode:'continuous'}]}); } catch(e){}
+  CAM.zoomMax = 0;
+  try { const tr = stream.getVideoTracks()[0], cap = tr.getCapabilities ? tr.getCapabilities() : {}; if (cap.zoom && cap.zoom.max > 1){ CAM.zoomMax = cap.zoom.max; const z = Math.max(cap.zoom.min || 1, Math.min(cap.zoom.max, SET.zoom == null ? 2 : SET.zoom)); await tr.applyConstraints({advanced:[{zoom:z}]}); } } catch(e){}
+  const v = document.createElement('video'); v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.muted = true; v.autoplay = true; v.srcObject = stream;
+  box.innerHTML = ''; box.appendChild(v); box.classList.toggle('mir', fc === 'user' && SET.mirror !== false);
+  CAM.stream = stream; CAM.video = v;
+  try { await v.play(); } catch(e){}
+  const cv = document.createElement('canvas'), g = cv.getContext('2d', {willReadFrequently:true});
   const hit = txt => {
     const now = Date.now(); if (txt === CAM.last && now - CAM.lastT < 1600) return; CAM.last = txt; CAM.lastT = now;
-    const w = box && box.closest('.cam'); if (w){ w.classList.remove('hit'); void w.offsetWidth; w.classList.add('hit'); }
+    const w = box.closest('.cam'); if (w){ w.classList.remove('hit'); void w.offsetWidth; w.classList.add('hit'); }
     onCode(String(txt).trim());
   };
-  try { await CAM.q.start({facingMode:fc}, cfg, hit, () => {}); }
-  catch(e){ try { CAM.q.clear(); } catch(_){} await CAM.q.start({facingMode:fc}, {fps:15, disableFlip:false}, hit, () => {}); }
-  if (box) box.classList.toggle('mir', fc === 'user' && SET.mirror !== false);
+  let n = 0;
+  const tick = async () => {
+    if (run !== CAM.run) return;
+    if (v.readyState >= 2 && v.videoWidth && !document.hidden){
+      const W = v.videoWidth, H = v.videoHeight; n++;
+      let sx = 0, sy = 0, sw = W, sh = H;
+      if (n % 2){ sw = Math.round(W * .5); sh = Math.round(H * .5); sx = (W - sw) >> 1; sy = (H - sh) >> 1; }
+      const k = Math.min(1, 1920 / sw); cv.width = Math.round(sw * k); cv.height = Math.round(sh * k);
+      g.drawImage(v, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
+      try { const r = await det.detect(g.getImageData(0, 0, cv.width, cv.height)); if (run !== CAM.run) return; const c = r && r.length && r[0].rawValue; if (c) hit(c); } catch(e){}
+    }
+    CAM.timer = setTimeout(tick, 40);
+  };
+  tick();
 }
-async function camStop(){ const q = CAM.q; CAM.q = null; if (!q) return; try { if (q.isScanning) await q.stop(); } catch(e){} try { q.clear(); } catch(e){} }
+async function camStop(){
+  CAM.run = (CAM.run || 0) + 1; clearTimeout(CAM.timer);
+  if (CAM.stream) CAM.stream.getTracks().forEach(t => { try { t.stop(); } catch(e){} });
+  if (CAM.video){ CAM.video.srcObject = null; CAM.video.remove(); }
+  CAM.stream = null; CAM.video = null;
+}
+/* 読み取りの準備（WASMを先に読みこむ） */
+setTimeout(() => { getDet().then(d => { const c = document.createElement('canvas'); c.width = c.height = 8; return d.detect(c.getContext('2d').getImageData(0, 0, 8, 8)); }).catch(() => {}); }, 800);
 /* ---------- もう1台とつなぐ（PeerJS） ---------- */
 const NETP = {peer:null, conns:[], id:'', onData:null};
 function peerOpen(id, onData){
