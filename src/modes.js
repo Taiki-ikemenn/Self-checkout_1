@@ -86,6 +86,8 @@ function openAdmin(){
     <div class="rowa"><span class="lab">バージョン</span>v${VERSION}<button class="btn blue" style="font-size:16px;padding:10px 14px" data-d="upd">アップデートを確認</button></div>
     <div class="rowa"><span class="lab">音</span><button class="tog ${SET.sound ? 'on' : ''}" data-d="sound">${SET.sound ? 'オン' : 'オフ'}</button><span class="lab" style="min-width:auto">声</span><button class="tog ${SET.voice ? 'on' : ''}" data-d="voice">${SET.voice ? 'オン' : 'オフ'}</button></div>
     <div class="rowa"><span class="lab">カメラ</span><button class="tog ${SET.cam === 'user' ? 'on' : ''}" data-d="camu">前（画面がわ）</button><button class="tog ${SET.cam === 'environment' ? 'on' : ''}" data-d="came">うしろ</button></div>
+    <div class="rowa"><span class="lab">カメラの 左右</span><button class="tog ${SET.mirror !== false ? 'on' : ''}" data-d="mir1">鏡みたい（反転）</button><button class="tog ${SET.mirror === false ? 'on' : ''}" data-d="mir0">そのまま</button></div>
+    <div class="rowa"><span class="lab">音量</span><input type="range" id="aVol" min="0" max="100" step="5" value="${SET.vol == null ? 80 : SET.vol}" style="flex:1;max-width:320px"><b id="aVolT" style="min-width:56px">${SET.vol == null ? 80 : SET.vol}</b></div>
     <div class="rowa"><span class="lab">お店の名前</span><input id="aStore" value="${esc(SET.store)}" maxlength="16"><span class="lab" style="min-width:auto">レジ番号</span><input id="aReg" value="${esc(SET.regno)}" maxlength="3" style="width:70px"></div>
     <div class="rowa"><span class="lab">終わってから もどるまで</span><input id="aBack" type="number" min="3" max="30" value="${SET.back}" style="width:90px">秒</div>
     <div class="rowa"><span class="lab">ハンディスキャナー</span>レジの番号 <b style="font-size:28px;letter-spacing:.2em">${pairCode()}</b><span style="width:110px;display:inline-block">${qrSVG(url)}</span><small>もう1台で このQRを読むか、番号を入れる</small></div>
@@ -94,7 +96,7 @@ function openAdmin(){
     <div class="rowa"><span class="lab">モード</span><button class="tog" data-d="mode">モードをえらぶ（レジ・お財布・スキャナー）</button></div>
     </div><div class="btns"><button class="btn green" data-d="close">とじる</button></div>`, d => {
       SFX.tap();
-      if (d === 'sound'){ SET.sound = !SET.sound; } else if (d === 'voice'){ SET.voice = !SET.voice; } else if (d === 'camu') SET.cam = 'user'; else if (d === 'came') SET.cam = 'environment';
+      if (d === 'sound'){ SET.sound = !SET.sound; } else if (d === 'voice'){ SET.voice = !SET.voice; } else if (d === 'mir1') SET.mirror = true; else if (d === 'mir0') SET.mirror = false; else if (d === 'camu') SET.cam = 'user'; else if (d === 'came') SET.cam = 'environment';
       else if (d === 'upd'){ checkUpdate(true); return; } else if (d === 'newp'){ regProdDlg('', () => openAdmin()); return; } else if (d === 'print'){ closeDlg(); renderPrint(); return; }
       else if (d === 'mode'){ closeDlg(); renderMode(); return; } else if (d.startsWith('del')){ const l = CUSTOM(); l.splice(+d.slice(3), 1); LS.set('sc:prods', l); }
       else if (d === 'close'){ SET.store = ($('#aStore').value || 'なかよしマート').trim(); SET.regno = ($('#aReg').value || '01').trim(); SET.back = Math.max(3, Math.min(30, +$('#aBack').value || 5)); saveSet(); closeDlg(); if (curScreen === 'scan') renderScan(); else renderStart(); return; }
@@ -102,6 +104,8 @@ function openAdmin(){
     });
   draw();
 }
+document.addEventListener('input', e => { if (e.target.id !== 'aVol') return; SET.vol = +e.target.value; saveSet(); const t = $('#aVolT'); if (t) t.textContent = SET.vol; });
+document.addEventListener('change', e => { if (e.target.id === 'aVol'){ SFX.beep(); say('音量を変えました'); } });
 /* 商品を登録 */
 function regProdDlg(code, done){
   const cols = ['#d8343a', '#ff9a1f', '#f2c21b', '#3e9b4f', '#2f8fd8', '#8e44ad', '#f06fa0', '#6b3d1e', '#7a8794'];
@@ -151,8 +155,8 @@ function regProdDlg(code, done){
 function renderPrint(){
   camStop();
   const all = CATALOG.concat(CUSTOM().filter(p => /^\d{13}$/.test(p.code)));
-  $('#print').innerHTML = `<div class="bar"><button class="btn gray" data-pr="back" style="font-size:16px;padding:10px 14px">もどる</button><b style="flex:1">商品カード（切りとって 使えます）</b><button class="btn blue" data-pr="print" style="font-size:16px;padding:10px 14px">印刷する</button></div>
-    <div class="cards">${all.map(p => `<div class="pcard"><i>${art(p)}</i><b>${esc(p.name)}</b><small>${yen(p.price)}</small>${eanSVG(p.code)}</div>`).join('')}</div>`;
+  $('#print').innerHTML = `<div class="bar"><button class="btn gray" data-pr="back" style="font-size:16px;padding:10px 14px">もどる</button><b style="flex:1">商品カード（切りとって 使えます。QRのほうが 読みやすい）</b><button class="btn blue" data-pr="print" style="font-size:16px;padding:10px 14px">印刷する</button></div>
+    <div class="cards">${all.map(p => `<div class="pcard"><i>${art(p)}</i><b>${esc(p.name)}</b><small>${yen(p.price)}</small><div class="pcodes">${eanSVG(p.code)}<span class="pqr">${qrSVG(p.code)}</span></div></div>`).join('')}</div>`;
   show('print'); document.body.style.overflow = 'auto';
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-pr]'); if (!b) return; if (b.dataset.pr === 'print') window.print(); else { document.body.style.overflow = ''; renderMode(); } });

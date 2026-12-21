@@ -2,7 +2,7 @@
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const yen = n => '¥' + Math.round(n).toLocaleString();
 const LS = {get:(k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } }, set:(k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }};
-const SET = Object.assign({voice:true, sound:true, cam:'user', store:'なかよしマート', regno:'01', back:5}, LS.get('sc:set', {}));
+const SET = Object.assign({vol:80, mirror:true, voice:true, sound:true, cam:'user', store:'なかよしマート', regno:'01', back:5}, LS.get('sc:set', {}));
 const saveSet = () => LS.set('sc:set', SET);
 let curScreen = '';
 function show(id){ $$('.screen').forEach(s => s.classList.toggle('on', s.id === id)); curScreen = id; }
@@ -13,7 +13,7 @@ function ask(msg, yes, no){ return new Promise(r => dialog(`<h2>${msg}</h2><div 
 /* ---------- 音 ---------- */
 let AC = null;
 function ac(){ if (!AC){ try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} } if (AC && AC.state === 'suspended') AC.resume(); return AC; }
-function tone(f, t0, dur, type, vol){ const a = ac(); if (!a || !SET.sound) return; const o = a.createOscillator(), g = a.createGain(); o.type = type || 'square'; o.frequency.value = f; g.gain.setValueAtTime(vol || .12, a.currentTime + t0); g.gain.exponentialRampToValueAtTime(.0001, a.currentTime + t0 + dur); o.connect(g).connect(a.destination); o.start(a.currentTime + t0); o.stop(a.currentTime + t0 + dur + .02); }
+function tone(f, t0, dur, type, vol){ const a = ac(); if (!a || !SET.sound) return; const o = a.createOscillator(), g = a.createGain(); o.type = type || 'square'; o.frequency.value = f; g.gain.setValueAtTime(Math.max(.0002, (vol || .12) * (SET.vol == null ? 80 : SET.vol) / 60), a.currentTime + t0); g.gain.exponentialRampToValueAtTime(.0001, a.currentTime + t0 + dur); o.connect(g).connect(a.destination); o.start(a.currentTime + t0); o.stop(a.currentTime + t0 + dur + .02); }
 const SFX = {
   beep:() => tone(2730, 0, .11, 'square', .09),
   tap:() => tone(880, 0, .05, 'sine', .08),
@@ -28,7 +28,7 @@ const SFX = {
 /* ---------- 声（本物のセルフレジみたいに しゃべる） ---------- */
 function say(t){
   if (!SET.voice || !window.speechSynthesis) return;
-  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'ja-JP'; u.rate = 1.02; const v = speechSynthesis.getVoices().find(v => /ja/i.test(v.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch(e){}
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'ja-JP'; u.rate = 1.02; u.volume = Math.max(0, Math.min(1, (SET.vol == null ? 80 : SET.vol) / 100)); const v = speechSynthesis.getVoices().find(v => /ja/i.test(v.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch(e){}
 }
 /* ---------- ドラッグ（お金・カード・スマホ） ---------- */
 let DRAG = null;
@@ -56,9 +56,16 @@ async function camStart(elId, facing, onCode){
   const fm = [F.EAN_13, F.EAN_8, F.UPC_A, F.QR_CODE, F.CODE_128].filter(x => x != null);
   CAM.q = new Html5Qrcode(elId, {formatsToSupport:fm, verbose:false, experimentalFeatures:{useBarCodeDetectorIfSupported:true}});
   CAM.el = elId;
-  await CAM.q.start({facingMode:facing || 'user'}, {fps:12, aspectRatio:1.333, disableFlip:false}, txt => {
-    const now = Date.now(); if (txt === CAM.last && now - CAM.lastT < 1600) return; CAM.last = txt; CAM.lastT = now; onCode(String(txt).trim());
-  }, () => {});
+  const fc = facing || 'user', box = document.getElementById(elId);
+  const cfg = {fps:15, disableFlip:false, videoConstraints:{facingMode:fc, width:{ideal:1280}, height:{ideal:720}, advanced:[{focusMode:'continuous'}]}};
+  const hit = txt => {
+    const now = Date.now(); if (txt === CAM.last && now - CAM.lastT < 1600) return; CAM.last = txt; CAM.lastT = now;
+    const w = box && box.closest('.cam'); if (w){ w.classList.remove('hit'); void w.offsetWidth; w.classList.add('hit'); }
+    onCode(String(txt).trim());
+  };
+  try { await CAM.q.start({facingMode:fc}, cfg, hit, () => {}); }
+  catch(e){ try { CAM.q.clear(); } catch(_){} await CAM.q.start({facingMode:fc}, {fps:15, disableFlip:false}, hit, () => {}); }
+  if (box) box.classList.toggle('mir', fc === 'user' && SET.mirror !== false);
 }
 async function camStop(){ const q = CAM.q; CAM.q = null; if (!q) return; try { if (q.isScanning) await q.stop(); } catch(e){} try { q.clear(); } catch(e){} }
 /* ---------- もう1台とつなぐ（PeerJS） ---------- */

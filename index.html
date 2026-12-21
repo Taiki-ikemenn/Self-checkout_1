@@ -292,6 +292,17 @@ button{font:inherit;color:inherit;cursor:pointer}
 .artgrid .tog span{width:44px;height:44px;display:block}
 .artimg{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
 .artimg img{width:40px;height:40px;object-fit:cover;border-radius:8px;margin:-4px 0}
+
+/* v1.0.3β スキャン */
+.cam .mir video{transform:scaleX(-1)}
+.cam::after{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none}
+.cam.hit::after{animation:camhit .5s}
+@keyframes camhit{0%{box-shadow:inset 0 0 0 8px #19c25b;background:rgba(25,194,91,.25)}100%{box-shadow:inset 0 0 0 0 #19c25b;background:transparent}}
+.cam .cantread{position:absolute;right:8px;bottom:8px;z-index:3;background:rgba(255,255,255,.92);color:var(--ink);border:none;border-radius:999px;padding:8px 14px;font-weight:800;font-size:14px}
+.guide span small{display:block;font-size:.7em;opacity:.8;margin-top:2px}
+.pcodes{display:flex;align-items:center;gap:6px;width:100%;justify-content:center}
+.pcodes .bc{flex:1;min-width:0}
+.pcodes .pqr{width:78px;flex:none}.pcodes .pqr svg{width:100%;height:auto;display:block}
 </style>
 </head>
 <body>
@@ -307,7 +318,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div id="ov"></div><div id="toast"></div><div id="upd"></div>
 <script>
 /* ===================== 絵・商品・お金 ===================== */
-const VERSION = '1.0.2β';
+const VERSION = '1.0.3β';
 const sv = (vb, body) => `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
 const SH = '<ellipse cx="50" cy="94" rx="30" ry="4" fill="rgba(0,0,0,.12)"/>';
 /* 商品の絵（種類 × 色） */
@@ -437,7 +448,7 @@ function qrSVG(text){
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const yen = n => '¥' + Math.round(n).toLocaleString();
 const LS = {get:(k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } }, set:(k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }};
-const SET = Object.assign({voice:true, sound:true, cam:'user', store:'なかよしマート', regno:'01', back:5}, LS.get('sc:set', {}));
+const SET = Object.assign({vol:80, mirror:true, voice:true, sound:true, cam:'user', store:'なかよしマート', regno:'01', back:5}, LS.get('sc:set', {}));
 const saveSet = () => LS.set('sc:set', SET);
 let curScreen = '';
 function show(id){ $$('.screen').forEach(s => s.classList.toggle('on', s.id === id)); curScreen = id; }
@@ -448,7 +459,7 @@ function ask(msg, yes, no){ return new Promise(r => dialog(`<h2>${msg}</h2><div 
 /* ---------- 音 ---------- */
 let AC = null;
 function ac(){ if (!AC){ try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} } if (AC && AC.state === 'suspended') AC.resume(); return AC; }
-function tone(f, t0, dur, type, vol){ const a = ac(); if (!a || !SET.sound) return; const o = a.createOscillator(), g = a.createGain(); o.type = type || 'square'; o.frequency.value = f; g.gain.setValueAtTime(vol || .12, a.currentTime + t0); g.gain.exponentialRampToValueAtTime(.0001, a.currentTime + t0 + dur); o.connect(g).connect(a.destination); o.start(a.currentTime + t0); o.stop(a.currentTime + t0 + dur + .02); }
+function tone(f, t0, dur, type, vol){ const a = ac(); if (!a || !SET.sound) return; const o = a.createOscillator(), g = a.createGain(); o.type = type || 'square'; o.frequency.value = f; g.gain.setValueAtTime(Math.max(.0002, (vol || .12) * (SET.vol == null ? 80 : SET.vol) / 60), a.currentTime + t0); g.gain.exponentialRampToValueAtTime(.0001, a.currentTime + t0 + dur); o.connect(g).connect(a.destination); o.start(a.currentTime + t0); o.stop(a.currentTime + t0 + dur + .02); }
 const SFX = {
   beep:() => tone(2730, 0, .11, 'square', .09),
   tap:() => tone(880, 0, .05, 'sine', .08),
@@ -463,7 +474,7 @@ const SFX = {
 /* ---------- 声（本物のセルフレジみたいに しゃべる） ---------- */
 function say(t){
   if (!SET.voice || !window.speechSynthesis) return;
-  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'ja-JP'; u.rate = 1.02; const v = speechSynthesis.getVoices().find(v => /ja/i.test(v.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch(e){}
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'ja-JP'; u.rate = 1.02; u.volume = Math.max(0, Math.min(1, (SET.vol == null ? 80 : SET.vol) / 100)); const v = speechSynthesis.getVoices().find(v => /ja/i.test(v.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch(e){}
 }
 /* ---------- ドラッグ（お金・カード・スマホ） ---------- */
 let DRAG = null;
@@ -491,9 +502,16 @@ async function camStart(elId, facing, onCode){
   const fm = [F.EAN_13, F.EAN_8, F.UPC_A, F.QR_CODE, F.CODE_128].filter(x => x != null);
   CAM.q = new Html5Qrcode(elId, {formatsToSupport:fm, verbose:false, experimentalFeatures:{useBarCodeDetectorIfSupported:true}});
   CAM.el = elId;
-  await CAM.q.start({facingMode:facing || 'user'}, {fps:12, aspectRatio:1.333, disableFlip:false}, txt => {
-    const now = Date.now(); if (txt === CAM.last && now - CAM.lastT < 1600) return; CAM.last = txt; CAM.lastT = now; onCode(String(txt).trim());
-  }, () => {});
+  const fc = facing || 'user', box = document.getElementById(elId);
+  const cfg = {fps:15, disableFlip:false, videoConstraints:{facingMode:fc, width:{ideal:1280}, height:{ideal:720}, advanced:[{focusMode:'continuous'}]}};
+  const hit = txt => {
+    const now = Date.now(); if (txt === CAM.last && now - CAM.lastT < 1600) return; CAM.last = txt; CAM.lastT = now;
+    const w = box && box.closest('.cam'); if (w){ w.classList.remove('hit'); void w.offsetWidth; w.classList.add('hit'); }
+    onCode(String(txt).trim());
+  };
+  try { await CAM.q.start({facingMode:fc}, cfg, hit, () => {}); }
+  catch(e){ try { CAM.q.clear(); } catch(_){} await CAM.q.start({facingMode:fc}, {fps:15, disableFlip:false}, hit, () => {}); }
+  if (box) box.classList.toggle('mir', fc === 'user' && SET.mirror !== false);
 }
 async function camStop(){ const q = CAM.q; CAM.q = null; if (!q) return; try { if (q.isScanning) await q.stop(); } catch(e){} try { q.clear(); } catch(e){} }
 /* ---------- もう1台とつなぐ（PeerJS） ---------- */
@@ -567,8 +585,8 @@ function renderStart(){
 function renderScan(){
   $('#scan').innerHTML = `${hdr()}${stepsHTML(0)}<div class="body">
     <div class="listp"><div class="listh"><span></span><span>商品名</span><span>単価</span><span>数量</span><span>金額</span></div><div class="rows" id="rows"></div></div>
-    <div class="sidep"><div class="guide" id="guide">${IC.scan()}<span>商品のバーコードを スキャナーに かざしてください</span></div>
-      <div class="cam" id="camw"><div id="reader" class="reader"></div><div class="laser"></div><span class="camlabel">スキャナー</span><div class="camoff" id="camoff"><span>カメラを 準備しています…</span></div></div>
+    <div class="sidep"><div class="guide" id="guide">${IC.scan()}<span>商品のバーコードを スキャナーに かざしてください<small>20〜30cm はなして、ゆっくり</small></span></div>
+      <div class="cam" id="camw"><div id="reader" class="reader"></div><div class="laser"></div><span class="camlabel">スキャナー</span><button class="cantread" data-go="pick">読めないときは こちら</button><div class="camoff" id="camoff"><span>カメラを 準備しています…</span></div></div>
       <div class="totalbox"><div class="r"><span>点数</span><b class="yen" id="cnt">0点</b></div><div class="big"><span>合計（税込）</span><b class="yen" id="tot">¥0</b></div></div>
       <div class="sideb"><button class="btn orange" data-go="loose">バーコードのない商品<small>野菜・果物・パン など</small></button><button class="btn gray" data-go="cancel">お会計をやめる</button>
         <button class="btn green full" data-go="checkout" id="ckbtn">お会計へ すすむ</button></div></div></div>`;
@@ -615,6 +633,19 @@ function looseDlg(){
       if (d === 'x') return closeDlg();
       if (d[0] === 'c'){ looseCat = +d.slice(1); draw(); return; }
       if (d[0] === 'p') qtyDlg(LOOSE_ALL.find(p => 'p' + p.code === d));
+    });
+  draw(); say('商品を選んでください');
+}
+let pickPage = 0;
+function pickDlg(){
+  const all = CATALOG.concat(CUSTOM().filter(p => !p.loose)), per = 12, pages = Math.max(1, Math.ceil(all.length / per));
+  pickPage = Math.min(pickPage, pages - 1);
+  const draw = () => dialog(`<h2>商品を えらぶ<small style="font-size:16px;color:#5d6b7a;margin-left:10px">バーコードが 読めないとき</small></h2>
+    <div class="pgrid">${all.slice(pickPage * per, pickPage * per + per).map(p => `<button data-d="p${esc(p.code)}"><i>${art(p)}</i>${esc(p.name)}<small class="yen">${yen(p.price)}</small></button>`).join('')}</div>
+    <div class="btns"><button class="btn gray" data-d="x">もどる</button><button class="btn blue" data-d="prev" ${pickPage ? '' : 'disabled'}>前へ</button><b style="align-self:center;font-size:18px">${pickPage + 1} / ${pages}</b><button class="btn blue" data-d="next" ${pickPage < pages - 1 ? '' : 'disabled'}>次へ</button></div>`, d => {
+      if (d === 'x'){ SFX.tap(); return closeDlg(); }
+      if (d === 'prev' || d === 'next'){ SFX.tap(); pickPage += d === 'next' ? 1 : -1; draw(); return; }
+      if (d[0] === 'p'){ const p = all.find(x => 'p' + x.code === d); closeDlg(); if (p) onScan(p.code); }
     });
   draw(); say('商品を選んでください');
 }
@@ -772,7 +803,7 @@ document.addEventListener('click', e => {
   if (t.closest('[data-call]')){ callStaff(); return; }
   const go = t.closest('[data-go]'); if (go){ SFX.tap(); const g = go.dataset.go;
     if (g === 'scan') renderScan(); else if (g === 'loose') looseDlg(); else if (g === 'checkout') checkout(); else if (g === 'back2scan') renderScan();
-    else if (g === 'camretry') startScanCam(); else if (g === 'method'){ if (R.pay && R.pay.kind === 'cash' && R.pay.paid && !R.pay.lock){ toast(`${yen(R.pay.paid)} を お返しします`); SFX.coin(); } renderMethod(); }
+    else if (g === 'camretry') startScanCam(); else if (g === 'pick') pickDlg(); else if (g === 'method'){ if (R.pay && R.pay.kind === 'cash' && R.pay.paid && !R.pay.lock){ toast(`${yen(R.pay.paid)} を お返しします`); SFX.coin(); } renderMethod(); }
     else if (g === 'cancel'){ ask('お会計を やめますか？', 'やめる', 'つづける').then(y => { if (y) renderStart(); }); }
     else if (g === 'cardcam'){ $('#cpick').innerHTML = `<div class="cam ok" id="cardcamw" style="width:300px"><div id="creader" class="reader"></div><div class="laser"></div><span class="camlabel">カードを かざす</span></div><small style="font-weight:800;color:#33475b">もう1台の「お財布アプリ」→「カード」の コードを かざす</small>`;
       R.pay.onCode = code => { if (R.pay && R.pay.st === 'insert'){ const m = code.match(/^NKCARD:(\d{10})/); if (!m){ SFX.err(); toast('カードの画面を 読んでください'); return; } R.pay.wid = m[1]; camStop(); cardInserted('cam'); } };
@@ -891,6 +922,8 @@ function openAdmin(){
     <div class="rowa"><span class="lab">バージョン</span>v${VERSION}<button class="btn blue" style="font-size:16px;padding:10px 14px" data-d="upd">アップデートを確認</button></div>
     <div class="rowa"><span class="lab">音</span><button class="tog ${SET.sound ? 'on' : ''}" data-d="sound">${SET.sound ? 'オン' : 'オフ'}</button><span class="lab" style="min-width:auto">声</span><button class="tog ${SET.voice ? 'on' : ''}" data-d="voice">${SET.voice ? 'オン' : 'オフ'}</button></div>
     <div class="rowa"><span class="lab">カメラ</span><button class="tog ${SET.cam === 'user' ? 'on' : ''}" data-d="camu">前（画面がわ）</button><button class="tog ${SET.cam === 'environment' ? 'on' : ''}" data-d="came">うしろ</button></div>
+    <div class="rowa"><span class="lab">カメラの 左右</span><button class="tog ${SET.mirror !== false ? 'on' : ''}" data-d="mir1">鏡みたい（反転）</button><button class="tog ${SET.mirror === false ? 'on' : ''}" data-d="mir0">そのまま</button></div>
+    <div class="rowa"><span class="lab">音量</span><input type="range" id="aVol" min="0" max="100" step="5" value="${SET.vol == null ? 80 : SET.vol}" style="flex:1;max-width:320px"><b id="aVolT" style="min-width:56px">${SET.vol == null ? 80 : SET.vol}</b></div>
     <div class="rowa"><span class="lab">お店の名前</span><input id="aStore" value="${esc(SET.store)}" maxlength="16"><span class="lab" style="min-width:auto">レジ番号</span><input id="aReg" value="${esc(SET.regno)}" maxlength="3" style="width:70px"></div>
     <div class="rowa"><span class="lab">終わってから もどるまで</span><input id="aBack" type="number" min="3" max="30" value="${SET.back}" style="width:90px">秒</div>
     <div class="rowa"><span class="lab">ハンディスキャナー</span>レジの番号 <b style="font-size:28px;letter-spacing:.2em">${pairCode()}</b><span style="width:110px;display:inline-block">${qrSVG(url)}</span><small>もう1台で このQRを読むか、番号を入れる</small></div>
@@ -899,7 +932,7 @@ function openAdmin(){
     <div class="rowa"><span class="lab">モード</span><button class="tog" data-d="mode">モードをえらぶ（レジ・お財布・スキャナー）</button></div>
     </div><div class="btns"><button class="btn green" data-d="close">とじる</button></div>`, d => {
       SFX.tap();
-      if (d === 'sound'){ SET.sound = !SET.sound; } else if (d === 'voice'){ SET.voice = !SET.voice; } else if (d === 'camu') SET.cam = 'user'; else if (d === 'came') SET.cam = 'environment';
+      if (d === 'sound'){ SET.sound = !SET.sound; } else if (d === 'voice'){ SET.voice = !SET.voice; } else if (d === 'mir1') SET.mirror = true; else if (d === 'mir0') SET.mirror = false; else if (d === 'camu') SET.cam = 'user'; else if (d === 'came') SET.cam = 'environment';
       else if (d === 'upd'){ checkUpdate(true); return; } else if (d === 'newp'){ regProdDlg('', () => openAdmin()); return; } else if (d === 'print'){ closeDlg(); renderPrint(); return; }
       else if (d === 'mode'){ closeDlg(); renderMode(); return; } else if (d.startsWith('del')){ const l = CUSTOM(); l.splice(+d.slice(3), 1); LS.set('sc:prods', l); }
       else if (d === 'close'){ SET.store = ($('#aStore').value || 'なかよしマート').trim(); SET.regno = ($('#aReg').value || '01').trim(); SET.back = Math.max(3, Math.min(30, +$('#aBack').value || 5)); saveSet(); closeDlg(); if (curScreen === 'scan') renderScan(); else renderStart(); return; }
@@ -907,6 +940,8 @@ function openAdmin(){
     });
   draw();
 }
+document.addEventListener('input', e => { if (e.target.id !== 'aVol') return; SET.vol = +e.target.value; saveSet(); const t = $('#aVolT'); if (t) t.textContent = SET.vol; });
+document.addEventListener('change', e => { if (e.target.id === 'aVol'){ SFX.beep(); say('音量を変えました'); } });
 /* 商品を登録 */
 function regProdDlg(code, done){
   const cols = ['#d8343a', '#ff9a1f', '#f2c21b', '#3e9b4f', '#2f8fd8', '#8e44ad', '#f06fa0', '#6b3d1e', '#7a8794'];
@@ -956,8 +991,8 @@ function regProdDlg(code, done){
 function renderPrint(){
   camStop();
   const all = CATALOG.concat(CUSTOM().filter(p => /^\d{13}$/.test(p.code)));
-  $('#print').innerHTML = `<div class="bar"><button class="btn gray" data-pr="back" style="font-size:16px;padding:10px 14px">もどる</button><b style="flex:1">商品カード（切りとって 使えます）</b><button class="btn blue" data-pr="print" style="font-size:16px;padding:10px 14px">印刷する</button></div>
-    <div class="cards">${all.map(p => `<div class="pcard"><i>${art(p)}</i><b>${esc(p.name)}</b><small>${yen(p.price)}</small>${eanSVG(p.code)}</div>`).join('')}</div>`;
+  $('#print').innerHTML = `<div class="bar"><button class="btn gray" data-pr="back" style="font-size:16px;padding:10px 14px">もどる</button><b style="flex:1">商品カード（切りとって 使えます。QRのほうが 読みやすい）</b><button class="btn blue" data-pr="print" style="font-size:16px;padding:10px 14px">印刷する</button></div>
+    <div class="cards">${all.map(p => `<div class="pcard"><i>${art(p)}</i><b>${esc(p.name)}</b><small>${yen(p.price)}</small><div class="pcodes">${eanSVG(p.code)}<span class="pqr">${qrSVG(p.code)}</span></div></div>`).join('')}</div>`;
   show('print'); document.body.style.overflow = 'auto';
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-pr]'); if (!b) return; if (b.dataset.pr === 'print') window.print(); else { document.body.style.overflow = ''; renderMode(); } });

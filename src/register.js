@@ -23,8 +23,8 @@ function renderStart(){
 function renderScan(){
   $('#scan').innerHTML = `${hdr()}${stepsHTML(0)}<div class="body">
     <div class="listp"><div class="listh"><span></span><span>商品名</span><span>単価</span><span>数量</span><span>金額</span></div><div class="rows" id="rows"></div></div>
-    <div class="sidep"><div class="guide" id="guide">${IC.scan()}<span>商品のバーコードを スキャナーに かざしてください</span></div>
-      <div class="cam" id="camw"><div id="reader" class="reader"></div><div class="laser"></div><span class="camlabel">スキャナー</span><div class="camoff" id="camoff"><span>カメラを 準備しています…</span></div></div>
+    <div class="sidep"><div class="guide" id="guide">${IC.scan()}<span>商品のバーコードを スキャナーに かざしてください<small>20〜30cm はなして、ゆっくり</small></span></div>
+      <div class="cam" id="camw"><div id="reader" class="reader"></div><div class="laser"></div><span class="camlabel">スキャナー</span><button class="cantread" data-go="pick">読めないときは こちら</button><div class="camoff" id="camoff"><span>カメラを 準備しています…</span></div></div>
       <div class="totalbox"><div class="r"><span>点数</span><b class="yen" id="cnt">0点</b></div><div class="big"><span>合計（税込）</span><b class="yen" id="tot">¥0</b></div></div>
       <div class="sideb"><button class="btn orange" data-go="loose">バーコードのない商品<small>野菜・果物・パン など</small></button><button class="btn gray" data-go="cancel">お会計をやめる</button>
         <button class="btn green full" data-go="checkout" id="ckbtn">お会計へ すすむ</button></div></div></div>`;
@@ -71,6 +71,19 @@ function looseDlg(){
       if (d === 'x') return closeDlg();
       if (d[0] === 'c'){ looseCat = +d.slice(1); draw(); return; }
       if (d[0] === 'p') qtyDlg(LOOSE_ALL.find(p => 'p' + p.code === d));
+    });
+  draw(); say('商品を選んでください');
+}
+let pickPage = 0;
+function pickDlg(){
+  const all = CATALOG.concat(CUSTOM().filter(p => !p.loose)), per = 12, pages = Math.max(1, Math.ceil(all.length / per));
+  pickPage = Math.min(pickPage, pages - 1);
+  const draw = () => dialog(`<h2>商品を えらぶ<small style="font-size:16px;color:#5d6b7a;margin-left:10px">バーコードが 読めないとき</small></h2>
+    <div class="pgrid">${all.slice(pickPage * per, pickPage * per + per).map(p => `<button data-d="p${esc(p.code)}"><i>${art(p)}</i>${esc(p.name)}<small class="yen">${yen(p.price)}</small></button>`).join('')}</div>
+    <div class="btns"><button class="btn gray" data-d="x">もどる</button><button class="btn blue" data-d="prev" ${pickPage ? '' : 'disabled'}>前へ</button><b style="align-self:center;font-size:18px">${pickPage + 1} / ${pages}</b><button class="btn blue" data-d="next" ${pickPage < pages - 1 ? '' : 'disabled'}>次へ</button></div>`, d => {
+      if (d === 'x'){ SFX.tap(); return closeDlg(); }
+      if (d === 'prev' || d === 'next'){ SFX.tap(); pickPage += d === 'next' ? 1 : -1; draw(); return; }
+      if (d[0] === 'p'){ const p = all.find(x => 'p' + x.code === d); closeDlg(); if (p) onScan(p.code); }
     });
   draw(); say('商品を選んでください');
 }
@@ -228,7 +241,7 @@ document.addEventListener('click', e => {
   if (t.closest('[data-call]')){ callStaff(); return; }
   const go = t.closest('[data-go]'); if (go){ SFX.tap(); const g = go.dataset.go;
     if (g === 'scan') renderScan(); else if (g === 'loose') looseDlg(); else if (g === 'checkout') checkout(); else if (g === 'back2scan') renderScan();
-    else if (g === 'camretry') startScanCam(); else if (g === 'method'){ if (R.pay && R.pay.kind === 'cash' && R.pay.paid && !R.pay.lock){ toast(`${yen(R.pay.paid)} を お返しします`); SFX.coin(); } renderMethod(); }
+    else if (g === 'camretry') startScanCam(); else if (g === 'pick') pickDlg(); else if (g === 'method'){ if (R.pay && R.pay.kind === 'cash' && R.pay.paid && !R.pay.lock){ toast(`${yen(R.pay.paid)} を お返しします`); SFX.coin(); } renderMethod(); }
     else if (g === 'cancel'){ ask('お会計を やめますか？', 'やめる', 'つづける').then(y => { if (y) renderStart(); }); }
     else if (g === 'cardcam'){ $('#cpick').innerHTML = `<div class="cam ok" id="cardcamw" style="width:300px"><div id="creader" class="reader"></div><div class="laser"></div><span class="camlabel">カードを かざす</span></div><small style="font-weight:800;color:#33475b">もう1台の「お財布アプリ」→「カード」の コードを かざす</small>`;
       R.pay.onCode = code => { if (R.pay && R.pay.st === 'insert'){ const m = code.match(/^NKCARD:(\d{10})/); if (!m){ SFX.err(); toast('カードの画面を 読んでください'); return; } R.pay.wid = m[1]; camStop(); cardInserted('cam'); } };

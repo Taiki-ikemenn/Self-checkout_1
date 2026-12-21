@@ -279,3 +279,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .artgrid .tog span{width:44px;height:44px;display:block}
 .artimg{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
 .artimg img{width:40px;height:40px;object-fit:cover;border-radius:8px;margin:-4px 0}
+
+/* v1.0.3β スキャン */
+.cam .mir video{transform:scaleX(-1)}
+.cam::after{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none}
+.cam.hit::after{animation:camhit .5s}
+@keyframes camhit{0%{box-shadow:inset 0 0 0 8px #19c25b;background:rgba(25,194,91,.25)}100%{box-shadow:inset 0 0 0 0 #19c25b;background:transparent}}
+.cam .cantread{position:absolute;right:8px;bottom:8px;z-index:3;background:rgba(255,255,255,.92);color:var(--ink);border:none;border-radius:999px;padding:8px 14px;font-weight:800;font-size:14px}
+.guide span small{display:block;font-size:.7em;opacity:.8;margin-top:2px}
+.pcodes{display:flex;align-items:center;gap:6px;width:100%;justify-content:center}
+.pcodes .bc{flex:1;min-width:0}
+.pcodes .pqr{width:78px;flex:none}.pcodes .pqr svg{width:100%;height:auto;display:block}
