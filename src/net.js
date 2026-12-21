@@ -1,6 +1,6 @@
 /* ===================== もう1台とつなぐ（Firebase ＋ 予備の中継サーバー MQTT） =====================
-   Firebase（Firestore の selfreg コレクション）と 無料の中継サーバー2つに 同時につなぎ、
-   同じメッセージは 1回だけ 受け取る。送るのは 商品名・金額などの ごっこ遊びのデータだけ。 */
+   Firebase（Firestore の selfreg コレクション）と無料の中継サーバー2つに同時につなぎ、
+   同じメッセージは 1回だけ受け取る。送るのは商品名・金額などのごっこ遊びのデータだけ。 */
 const FB_CFG = {apiKey:'AIzaSyDNKPM8KCe6RGWuaQOUDorBtjCD3IGoe1E', authDomain:'tai-account.firebaseapp.com', projectId:'tai-account', storageBucket:'tai-account.firebasestorage.app', messagingSenderId:'579819210756', appId:'1:579819210756:web:7eba19a9d4c2ac7697cd51'};
 const FB = {db:null, ok:false, subs:{}};
 const fbKey = t => t.replace(/[^A-Za-z0-9_-]/g, '_');
@@ -16,7 +16,7 @@ function fbListen(topic){
   if (topic.startsWith('st/')){ FB.subs[topic] = ref.onSnapshot(d => { const v = d.data(); if (v && v.s) busIn(topic, v.s); }, () => {}); return; }
   const since = firebase.firestore.Timestamp.fromMillis(Date.now() - 10000);
   FB.subs[topic] = ref.collection('m').where('at', '>', since).onSnapshot(q => q.docChanges().forEach(ch => { if (ch.type === 'added'){ const v = ch.doc.data(); if (v && v.s) busIn(topic, v.s); } }), () => {});
-  /* 古いメッセージの おそうじ */
+  /* 古いメッセージのおそうじ */
   if (!topic.startsWith('rep/')) ref.collection('m').where('at', '<', firebase.firestore.Timestamp.fromMillis(Date.now() - 3600e3)).limit(100).get().then(q => q.forEach(d => d.ref.delete().catch(() => {}))).catch(() => {});
 }
 function fbUnlisten(topic){ const u = FB.subs[topic]; if (u){ try { u(); } catch(e){} delete FB.subs[topic]; } }
@@ -75,6 +75,6 @@ function busReq(topic, msg, ms){
     BUS.wait[id] = r => { clearTimeout(t); res(r); };
   });
 }
-/* つながるまで 少し待つ */
+/* つながるまで少し待つ */
 function busReady(ms){ busStart(); return new Promise(res => { if (busOK()) return res(true); const f = ok => { if (ok){ BUS.onUp = BUS.onUp.filter(x => x !== f); res(true); } }; BUS.onUp.push(f); setTimeout(() => { BUS.onUp = BUS.onUp.filter(x => x !== f); res(busOK()); }, ms || 8000); }); }
 const netDot = () => `<i class="netdot ${busOK() ? 'on' : ''}"></i>`;

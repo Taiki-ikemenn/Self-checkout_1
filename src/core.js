@@ -25,7 +25,7 @@ const SFX = {
   chime:() => { [659, 523, 587, 392].forEach((f, i) => tone(f, i * .38, .5, 'sine', .1)); },
   print:() => { for (let i = 0; i < 14; i++) tone(120 + (i % 2) * 30, i * .07, .05, 'sawtooth', .03); }
 };
-/* ---------- 声（本物のセルフレジみたいに しゃべる） ---------- */
+/* ---------- 声（本物のセルフレジみたいにしゃべる） ---------- */
 function say(t){
   if (!SET.voice || !window.speechSynthesis) return;
   try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'ja-JP'; u.rate = 1.02; u.volume = Math.max(0, Math.min(1, (SET.vol == null ? 80 : SET.vol) / 100)); const v = speechSynthesis.getVoices().find(v => /ja/i.test(v.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch(e){}
@@ -49,7 +49,7 @@ addEventListener('pointermove', e => { if (DRAG){ e.preventDefault(); moveDrag(e
 addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag);
 /* ---------- カメラでバーコードを読む ---------- */
 const CAM = {q:null, el:null, last:'', lastT:0, busy:false};
-/* zxing-cpp（WebAssembly）でバーコードを読む。Androidの Chrome などは 本体の機能を使う */
+/* zxing-cpp（WebAssembly）でバーコードを読む。Androidの Chrome などは本体の機能を使う */
 async function getDet(){
   if (CAM.det) return CAM.det;
   const want = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'qr_code', 'code_128'];
@@ -111,7 +111,7 @@ async function checkUpdate(manual){
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) throw 0;
     const j = await r.json(); UPD.latest = j;
     if (j.version && j.version !== VERSION){ $('#upd').innerHTML = `<span>新しいバージョン v${j.version} があります</span><button class="btn blue" data-upd="go">アップデート</button>`; $('#upd').classList.add('on'); return true; }
-    if (manual) toast(`いまは最新（v${VERSION}）です`);
+    if (manual) toast(`最新の状態です（v${VERSION}）`);
   } catch(e){ if (manual) toast('アップデートを確認できませんでした'); }
   return false;
 }

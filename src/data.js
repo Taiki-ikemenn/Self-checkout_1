@@ -1,5 +1,5 @@
 /* ===================== 絵・商品・お金 ===================== */
-const VERSION = '1.5.0β';
+const VERSION = '1.6.0β';
 const sv = (vb, body) => `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
 const SH = '<ellipse cx="50" cy="94" rx="30" ry="4" fill="rgba(0,0,0,.12)"/>';
 /* 商品の絵（種類 × 色） */
@@ -53,10 +53,10 @@ const ART = {
 };
 const art = p => p.img && /^data:image\//.test(p.img) ? `<img src="${p.img}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:14%">` : p.art === 'none' ? '' : (ART[p.art] || ART.box)(p.c, p.c2);
 const ART_GROUPS = [
-  ['食べもの・飲みもの', ['box', 'bottle', 'can', 'snack', 'cup', 'carton', 'juicebox', 'bread', 'onigiri', 'bento', 'pack', 'candy', 'ice', 'yogurt', 'egg', 'tofu', 'croquette', 'apple', 'banana', 'orange', 'grape', 'carrot', 'cabbage', 'tomato', 'potato', 'onion']],
+  ['食品・飲料', ['box', 'bottle', 'can', 'snack', 'cup', 'carton', 'juicebox', 'bread', 'onigiri', 'bento', 'pack', 'candy', 'ice', 'yogurt', 'egg', 'tofu', 'croquette', 'apple', 'banana', 'orange', 'grape', 'carrot', 'cabbage', 'tomato', 'potato', 'onion']],
   ['文房具', ['note', 'pencil', 'eraser', 'crayon', 'scissors', 'glue', 'book']],
   ['おもちゃ', ['ball', 'toycar', 'block']],
-  ['くらし・服', ['tissue', 'soap', 'toothbrush', 'battery', 'bandage', 'umbrella', 'flower', 'tshirt', 'sock', 'cap']]
+  ['日用品・衣類', ['tissue', 'soap', 'toothbrush', 'battery', 'bandage', 'umbrella', 'flower', 'tshirt', 'sock', 'cap']]
 ];
 /* JANコード（チェックデジットつき） */
 function janCheck(d12){ let s = 0; for (let i = 0; i < 12; i++) s += (+d12[i]) * (i % 2 ? 3 : 1); return String((10 - s % 10) % 10); }
@@ -65,23 +65,23 @@ const jan = n => { const b = '4999' + String(n).padStart(8, '0'); return b + jan
 const CATALOG = [
   ['おいしいお茶 500ml', 128, 'bottle', '#3e9b4f'], ['すっきり水 500ml', 98, 'bottle', '#4fb3e8', '#4fb3e8'], ['オレンジジュース', 148, 'bottle', '#ff9a1f'], ['りんごジュース', 148, 'bottle', '#d8343a'],
   ['しゅわしゅわサイダー', 138, 'can', '#2f8fd8', '#e8f6ff'], ['コーラ風ドリンク', 138, 'can', '#c4282d'], ['いちごミルク', 118, 'carton', '#f06fa0'], ['牛乳 1000ml', 228, 'carton', '#2a6fd0'],
-  ['りんごジュース 200ml', 88, 'juicebox', '#d8343a', '#f04848'], ['オレンジ 200ml', 88, 'juicebox', '#ff9a1f'], ['ポテトチップス うすしお', 158, 'snack', '#f2c21b'], ['ポテトチップス のりしお', 158, 'snack', '#4e9a3a'],
+  ['りんごジュース 200ml', 88, 'juicebox', '#d8343a', '#f04848'], ['オレンジ 200ml', 88, 'juicebox', '#ff9a1f'], ['ポテトチップスうすしお', 158, 'snack', '#f2c21b'], ['ポテトチップスのりしお', 158, 'snack', '#4e9a3a'],
   ['コーンスナック', 98, 'snack', '#e8562e', '#ffd166'], ['チョコクッキー', 198, 'box', '#6b3d1e'], ['いちごチョコ', 168, 'box', '#f06fa0', '#ffe6ef'], ['ビスケット', 128, 'box', '#d9a45a'],
-  ['カップラーメン しょうゆ', 178, 'cup', '#d8343a'], ['カップラーメン みそ', 178, 'cup', '#c9822b'], ['カップうどん', 168, 'cup', '#f2c21b'], ['プリン', 108, 'yogurt', '#f2b31b'],
-  ['ヨーグルト', 138, 'yogurt', '#3e7fd8'], ['とうふ', 88, 'tofu', '#7cc0ff'], ['たまご 6こ入り', 198, 'egg'], ['バニラアイス', 128, 'ice', '#fff3d6'],
+  ['カップラーメンしょうゆ', 178, 'cup', '#d8343a'], ['カップラーメンみそ', 178, 'cup', '#c9822b'], ['カップうどん', 168, 'cup', '#f2c21b'], ['プリン', 108, 'yogurt', '#f2b31b'],
+  ['ヨーグルト', 138, 'yogurt', '#3e7fd8'], ['とうふ', 88, 'tofu', '#7cc0ff'], ['たまご 6個入り', 198, 'egg'], ['バニラアイス', 128, 'ice', '#fff3d6'],
   ['チョコアイス', 128, 'ice', '#7a4a2b'], ['いちごアイス', 128, 'ice', '#f58fb0'], ['ぶどうあめ', 98, 'candy', '#8e44ad'], ['レモンあめ', 98, 'candy', '#ffd93b'],
   ['ツナおにぎり', 138, 'onigiri', '#f2c21b'], ['うめおにぎり', 128, 'onigiri', '#e2453c'], ['からあげ弁当', 498, 'bento', '#c9822b'], ['のり弁当', 398, 'bento', '#1e2b23', '#e2783c'],
-  ['ハム 4まい', 228, 'pack', '#f08a9a'], ['ソーセージ', 258, 'pack', '#c9573b'], ['チーズ 6こ', 298, 'pack', '#f2c21b'], ['食パン 6まい', 168, 'bread', '#e3b071', '#fff']
+  ['ハム 4枚', 228, 'pack', '#f08a9a'], ['ソーセージ', 258, 'pack', '#c9573b'], ['チーズ 6個', 298, 'pack', '#f2c21b'], ['食パン 6枚切', 168, 'bread', '#e3b071', '#fff']
 ].map((x, i) => ({code:jan(1001 + i), name:x[0], price:x[1], art:x[2], c:x[3], c2:x[4]}));
 /* バーコードのない商品 */
 const LOOSE = [
   ['野菜', [['にんじん', 48, 'carrot'], ['キャベツ', 198, 'cabbage'], ['トマト', 98, 'tomato'], ['じゃがいも', 38, 'potato'], ['たまねぎ', 48, 'onion']]],
   ['果物', [['りんご', 128, 'apple', '#e23b3b'], ['青りんご', 138, 'apple', '#8cc63f'], ['バナナ', 39, 'banana'], ['みかん', 58, 'orange'], ['ぶどう', 398, 'grape']]],
   ['パン', [['メロンパン', 150, 'bread', '#f2d27a'], ['クロワッサン', 130, 'bread', '#d98f3c'], ['あんぱん', 140, 'bread', '#c97c3a'], ['カレーパン', 160, 'bread', '#c98a2b'], ['チョココロネ', 150, 'bread', '#7a4a2b']]],
-  ['お惣菜', [['コロッケ', 80, 'croquette'], ['メンチカツ', 120, 'croquette', '#a86a2b'], ['からあげ 1こ', 60, 'croquette', '#c9822b'], ['えびフライ', 150, 'croquette', '#e8b04a'], ['やきとり', 100, 'croquette', '#8a4b1f']]]
+  ['お惣菜', [['コロッケ', 80, 'croquette'], ['メンチカツ', 120, 'croquette', '#a86a2b'], ['からあげ 1個', 60, 'croquette', '#c9822b'], ['えびフライ', 150, 'croquette', '#e8b04a'], ['やきとり', 100, 'croquette', '#8a4b1f']]]
 ].map(([cat, list], ci) => [cat, list.map((x, i) => ({code:'L' + (ci * 10 + i), name:x[0], price:x[1], art:x[2], c:x[3], loose:true}))]);
 const LOOSE_ALL = LOOSE.flatMap(([, l]) => l);
-/* お金の絵（本物のお札とは ちがう、おもちゃのデザイン） */
+/* お金の絵（本物のお札とはちがう、おもちゃのデザイン） */
 const BILLS = [10000, 5000, 1000], COINS = [500, 100, 50, 10, 5, 1];
 const BILL_C = {10000:['#c8a97a', '#6b4b22'], 5000:['#b8a3d6', '#4b3175'], 1000:['#9cc3e6', '#1f4f84']};
 const COIN_C = {500:['#e6c25a', '#8a6a12', 42], 100:['#d9dde2', '#6d747c', 38], 50:['#e4e7ea', '#6d747c', 36], 10:['#d08a4e', '#6e3f17', 38], 5:['#e3c35c', '#8a6a12', 36], 1:['#eef1f4', '#9aa2ab', 34]};
