@@ -254,3 +254,19 @@ button{font:inherit;color:inherit;cursor:pointer}
 .term .incard svg{width:150px;height:auto;display:block}
 #aStore{width:260px}
 #toast{max-width:90vw;text-align:center}
+/* v1.0.1β 画面が低いとき（Safariのバーなど）も「お会計へ すすむ」が見えるように */
+.sidep{min-height:0}
+.sidep .cam{flex:1 1 auto;aspect-ratio:auto;max-height:none;min-height:110px}
+.sidep .guide{flex:none;font-size:20px;padding:10px 16px}
+.sidep .totalbox{flex:none;padding:10px 16px}
+.totalbox .big b{font-size:40px}
+.sideb{flex:none;margin-top:0}
+.sideb .btn{min-height:64px;padding:10px}
+.sideb .full{min-height:76px}
+@media (max-height:680px){
+  .hdr{height:54px}.steps div{padding:5px 4px;font-size:14px}
+  #scan .body,#pay .body{padding:10px;gap:10px}
+  .sidep{gap:8px}.sidep .cam{min-height:70px}.sidep .guide{font-size:17px;padding:8px 12px}.sidep .guide svg{width:34px;height:34px}
+  .totalbox .r{font-size:15px}.totalbox .big b{font-size:32px}.totalbox .big span{font-size:18px}
+  .sideb{gap:8px}.sideb .btn{min-height:52px;font-size:16px}.sideb .full{min-height:60px;font-size:22px}
+}
