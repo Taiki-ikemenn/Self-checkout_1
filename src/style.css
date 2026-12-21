@@ -22,7 +22,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .steps div b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#c9d3de;color:#fff;margin-right:6px;font-size:14px}
 .steps div.on{color:var(--navy);background:var(--blue2)}
 .steps div.on b{background:var(--blue)}
-.steps div.done b{background:var(--green)}
+.steps div.fin b{background:var(--green)}
 .steps div+div::before{content:'';position:absolute;left:0;top:8px;bottom:8px;border-left:1px solid var(--line)}
 /* ボタン */
 .btn{border:none;border-radius:12px;font-weight:800;font-size:20px;padding:16px 22px;display:inline-flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 3px 0 rgba(0,0,0,.18);transition:transform .06s}
@@ -290,3 +290,51 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pcodes{display:flex;align-items:center;gap:6px;width:100%;justify-content:center}
 .pcodes .bc{flex:1;min-width:0}
 .pcodes .pqr{width:78px;flex:none}.pcodes .pqr svg{width:100%;height:auto;display:block}
+
+/* v1.1.0β 呼び出しランプ */
+.lamp{width:30px;height:30px;border-radius:50%;background:#26323e;border:3px solid #8fa1b3;display:grid;place-items:center;flex:none}
+.lamp i{width:18px;height:18px;border-radius:50%;background:#2a3b2e}
+.lamp.g i{background:#2ee06f;box-shadow:0 0 10px 3px rgba(46,224,111,.7)}
+.lamp.y i{background:#ffd21f;box-shadow:0 0 12px 4px rgba(255,210,31,.8);animation:lampb .8s steps(1) infinite}
+.lamp.r i{background:#ff3030;box-shadow:0 0 14px 5px rgba(255,48,48,.85);animation:lampb .6s steps(1) infinite}
+@keyframes lampb{50%{opacity:.25;box-shadow:none}}
+.lamp.big{width:110px;height:110px;border-width:6px;margin:0 auto 10px}.lamp.big i{width:72px;height:72px}
+.callbox{text-align:center}.callbox h2{margin:6px 0}.callbox p{font-size:20px;font-weight:700}
+.pinbox{display:flex;gap:14px;justify-content:center;margin:12px 0}.pinbox i{width:22px;height:22px;border-radius:50%;border:3px solid var(--navy)}.pinbox i.on{background:var(--navy)}
+.spad{display:grid;grid-template-columns:repeat(3,92px);gap:10px;justify-content:center;margin-bottom:10px}
+.spad button{height:64px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:26px;font-weight:900}
+.spad button.ok{background:var(--green);color:#fff;border-color:var(--green)}.spad button.c{font-size:17px}
+.smenu{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:10px 0}
+.smenu button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 10px;border-radius:14px;border:2px solid var(--line);background:#f6f9fc;font-size:19px;font-weight:900;color:var(--ink)}
+.smenu button svg{width:40px;height:40px}.smenu button small{font-size:13px;color:#5d6b7a;font-weight:700}
+.smenu button:disabled{opacity:.4}
+.slist{display:grid;gap:8px;max-height:44vh;overflow:auto;margin:8px 0}
+.slist button{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:18px;font-weight:800;text-align:left}
+.slist button.on{border-color:var(--orange);background:#fff4e5}
+.slist i{width:44px;height:44px;flex:none}.slist i svg,.slist i img{width:100%;height:100%}.slist span{flex:1}
+.dkinds{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0}.dkinds .btn{flex:1;min-width:120px;padding:12px}
+/* セール */
+.saletag{display:inline-block;font-style:normal;background:#e8222e;color:#fff;font-size:13px;font-weight:900;border-radius:6px;padding:1px 7px;margin-left:8px;vertical-align:middle}
+.row .pr s{display:block;font-size:.65em;color:#8a96a3;font-weight:700}
+.receipt .disc{color:#c00}
+/* 待ち受け広告 */
+.sign{flex:1;max-width:600px;align-self:stretch;position:relative;min-height:340px}
+.sign .slide{position:absolute;inset:0 0 26px;display:flex;align-items:center;opacity:0;transition:opacity .6s;pointer-events:none}
+.sign .slide.on{opacity:1;pointer-events:auto}
+.sign .slide>*{width:100%}
+.sign .dots{position:absolute;bottom:0;left:0;right:0;display:flex;gap:8px;justify-content:center}
+.sign .dots i{width:10px;height:10px;border-radius:50%;background:#b9c6d4}.sign .dots i.on{background:var(--navy);width:26px;border-radius:6px}
+.ad{background:#fff;border-radius:20px;border:1px solid var(--line);overflow:hidden;box-shadow:0 6px 20px rgba(20,50,90,.1)}
+.ad .adh{display:flex;align-items:baseline;gap:12px;padding:14px 20px;color:#fff;background:linear-gradient(90deg,#e8222e,#ff6a3d)}
+.ad .adh b{font-size:30px;font-weight:900;letter-spacing:.08em}.ad .adh span{font-size:16px;font-weight:800;opacity:.95}
+.ad.rec .adh{background:linear-gradient(90deg,#0f8a4c,#3cbf6f)}.ad.point .adh{background:linear-gradient(90deg,#1c4f9c,#3c86d8)}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px}
+.sgrid>div{position:relative;display:grid;grid-template-columns:64px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;background:#fff8e6;border-radius:12px;padding:10px}
+.sgrid i{grid-row:span 2;width:64px;height:64px}.sgrid b{font-size:16px}.sgrid span{font-size:15px;font-weight:800}.sgrid s{color:#8a96a3}.sgrid strong{color:#e8222e;font-size:22px}
+.sgrid em{position:absolute;top:-6px;left:-6px;font-style:normal;background:#ffe600;color:#e8222e;font-weight:900;font-size:15px;border-radius:999px;padding:3px 9px;transform:rotate(-8deg);box-shadow:0 2px 4px rgba(0,0,0,.2)}
+.recb{display:flex;align-items:center;gap:24px;padding:24px}.recb i{width:170px;height:170px;flex:none}
+.recb b{display:block;font-size:30px}.recb strong{font-size:56px;color:#e8222e;font-weight:900}.recb small{font-size:18px;font-weight:800;margin-left:6px}
+.ad.point .big1{font-size:30px;font-weight:900;text-align:center;padding:34px 10px 10px}.ad.point .big1 strong{color:#1c4f9c;font-size:52px}
+.ad.point p{display:flex;align-items:center;gap:10px;justify-content:center;font-size:18px;font-weight:800;padding:10px 20px 26px;margin:0}.ad.point p svg{width:34px;height:34px}
+.pcard.staffc{background:#1c2b3c;color:#fff;justify-content:center}.pcard.staffc .pqr{width:110px;background:#fff;padding:4px;border-radius:6px}.pcard.staffc small{color:#ffd21f}
+@media (max-height:680px){.sign{min-height:300px}.recb i{width:120px;height:120px}.sgrid i{width:48px;height:48px}.sgrid>div{grid-template-columns:48px 1fr}}

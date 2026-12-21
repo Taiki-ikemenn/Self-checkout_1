@@ -8,7 +8,7 @@ let curScreen = '';
 function show(id){ $$('.screen').forEach(s => s.classList.toggle('on', s.id === id)); curScreen = id; }
 function toast(t, ms){ const e = $('#toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', ms || 1800); }
 function dialog(html, onClick){ const ov = $('#ov'); ov.innerHTML = `<div class="dlg">${html}</div>`; ov.classList.add('on'); ov.onclick = e => { const b = e.target.closest('[data-d]'); if (b && onClick) onClick(b.dataset.d, b, e); }; return ov.firstChild; }
-function closeDlg(){ const ov = $('#ov'); ov.classList.remove('on'); ov.innerHTML = ''; ov.onclick = null; }
+function closeDlg(){ if (typeof LAMP !== 'undefined' && LAMP === 'y') setLamp('g'); const ov = $('#ov'); ov.classList.remove('on'); ov.innerHTML = ''; ov.onclick = null; }
 function ask(msg, yes, no){ return new Promise(r => dialog(`<h2>${msg}</h2><div class="btns"><button class="btn gray" data-d="n">${no || 'いいえ'}</button><button class="btn green" data-d="y">${yes || 'はい'}</button></div>`, d => { closeDlg(); r(d === 'y'); })); }
 /* ---------- 音 ---------- */
 let AC = null;

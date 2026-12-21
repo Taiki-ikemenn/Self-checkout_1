@@ -6,19 +6,53 @@ const STEPS = ['商品スキャン', 'お支払い方法', 'お支払い', '完�
 const total = () => R.cart.reduce((s, x) => s + x.p.price * x.q, 0) + (R.bag ? R.bag.price : 0);
 const count = () => R.cart.reduce((s, x) => s + x.q, 0);
 function hdr(){
-  return `<header class="hdr"><div class="logo" data-logo><i>${IC.logo()}</i>${esc(SET.store)}</div><span class="regno">セルフレジ ${esc(SET.regno)}</span><span class="sp"></span><span class="clock">${clockText()}</span><button class="hbtn call" data-call>${IC.bell()}店員を呼ぶ</button></header>`;
+  return `<header class="hdr"><div class="logo" data-logo><i>${IC.logo()}</i>${esc(SET.store)}</div><span class="regno">セルフレジ ${esc(SET.regno)}</span><span class="sp"></span><span class="lamp ${LAMP}" title="呼び出しランプ"><i></i></span><span class="clock">${clockText()}</span><button class="hbtn call" data-call>${IC.bell()}店員を呼ぶ</button></header>`;
 }
 const CHK = '<svg viewBox="0 0 24 24" width="14" height="14"><path d="M5 12l5 5 9-10" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-function stepsHTML(n){ return `<div class="steps">${STEPS.map((s, i) => `<div class="${i === n ? 'on' : i < n ? 'done' : ''}"><b>${i < n ? CHK : i + 1}</b>${s}</div>`).join('')}</div>`; }
+function stepsHTML(n){ return `<div class="steps">${STEPS.map((s, i) => `<div class="${i === n ? 'on' : i < n ? 'fin' : ''}"><b>${i < n ? CHK : i + 1}</b>${s}</div>`).join('')}</div>`; }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
 /* ---------- はじめの画面 ---------- */
 function renderStart(){
   camStop(); R.cart = []; R.bag = null; R.point = false; R.pay = null;
-  $('#start').innerHTML = `${hdr()}<div class="main"><div class="welcome"><h1>いらっしゃいませ</h1><p>セルフレジをご利用いただき ありがとうございます</p>
-      <div class="notes"><div>${IC.scan()}商品のバーコードを スキャナーに かざしてください</div><div>${IC.bag()}マイバッグを ご用意ください</div><div>${IC.person()}わからないときは「店員を呼ぶ」を 押してください</div></div></div>
+  if (LAMP === 'y') setLamp('g');
+  $('#start').innerHTML = `${hdr()}<div class="main"><div class="sign" id="sign">${signSlides().map((h, i) => `<div class="slide ${i ? '' : 'on'}">${h}</div>`).join('')}<div class="dots">${signSlides().map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div></div>
     <button class="startbtn" data-go="scan">${IC.cart()}お会計を はじめる<small>画面に タッチしてください</small></button></div>`;
-  show('start');
+  show('start'); signStart();
 }
+/* ---------- 待ち受け広告・セール ---------- */
+const DAYKEY = () => { const d = new Date(); return d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate(); };
+function rng(seed){ let s = seed % 2147483647 || 1; return () => (s = s * 16807 % 2147483647) / 2147483647; }
+const SALE_KINDS = [['半額', p => Math.round(p / 2)], ['20%引', p => Math.round(p * .8)], ['30円引', p => Math.max(1, p - 30)], ['10%引', p => Math.round(p * .9)]];
+let SALE_CACHE = null;
+function sales(){
+  const k = DAYKEY(); if (SALE_CACHE && SALE_CACHE.k === k) return SALE_CACHE.m;
+  const r = rng(k * 7 + 13), pool = CATALOG.slice(), m = {};
+  for (let i = 0; i < 4 && pool.length; i++){ const p = pool.splice(Math.floor(r() * pool.length), 1)[0], s = SALE_KINDS[i % SALE_KINDS.length]; m[p.code] = {label:s[0], price:s[1](p.price)}; }
+  SALE_CACHE = {k, m}; return m;
+}
+function withSale(p){ const s = sales()[p.code]; return s && !p.orig ? Object.assign({}, p, {orig:p.price, price:s.price, sale:s.label}) : p; }
+function signSlides(){
+  const sm = sales(), sp = CATALOG.filter(p => sm[p.code]), r = rng(DAYKEY() + 99), rec = CATALOG[Math.floor(r() * CATALOG.length)];
+  return [
+    `<div class="welcome"><h1>いらっしゃいませ</h1><p>セルフレジをご利用いただき ありがとうございます</p>
+      <div class="notes"><div>${IC.scan()}商品のバーコードを スキャナーに かざしてください</div><div>${IC.bag()}マイバッグを ご用意ください</div><div>${IC.person()}わからないときは「店員を呼ぶ」を 押してください</div></div></div>`,
+    `<div class="ad sale"><div class="adh"><b>本日の 特売</b><span>${new Date().getMonth() + 1}月${new Date().getDate()}日 かぎり</span></div><div class="sgrid">${sp.map(p => `<div><i>${art(p)}</i><em>${sm[p.code].label}</em><b>${esc(p.name)}</b><span><s>${yen(p.price)}</s> → <strong>${yen(sm[p.code].price)}</strong></span></div>`).join('')}</div></div>`,
+    `<div class="ad rec"><div class="adh"><b>今週の おすすめ</b><span>${esc(SET.store)} イチオシ！</span></div><div class="recb"><i>${art(rec)}</i><div><b>${esc(rec.name)}</b><strong>${yen(rec.price)}</strong><small>税込</small></div></div></div>`,
+    `<div class="ad point"><div class="adh"><b>ポイントカード</b><span>お会計のときに 出してね</span></div><div class="big1">100円で <strong>1ポイント</strong></div><p>${IC.bag()}レジ袋は 有料です。マイバッグに ご協力ください</p></div>`
+  ];
+}
+let SIGN_T = null;
+function signStart(){
+  clearInterval(SIGN_T); let i = 0;
+  SIGN_T = setInterval(() => {
+    const s = $('#sign'); if (curScreen !== 'start' || !s){ clearInterval(SIGN_T); return; }
+    const sl = s.querySelectorAll('.slide'), dt = s.querySelectorAll('.dots i'); i = (i + 1) % sl.length;
+    sl.forEach((e, j) => e.classList.toggle('on', j === i)); dt.forEach((e, j) => e.classList.toggle('on', j === i));
+  }, 6000);
+}
+/* ---------- 呼び出しランプ・店員モード ---------- */
+let LAMP = 'g';
+function setLamp(s){ LAMP = s; $$('.lamp').forEach(e => e.className = 'lamp ' + s); }
 /* ---------- スキャン ---------- */
 function renderScan(){
   $('#scan').innerHTML = `${hdr()}${stepsHTML(0)}<div class="body">
@@ -38,18 +72,20 @@ async function startScanCam(){
 }
 function drawRows(){
   const rows = $('#rows'); if (!rows) return;
-  rows.innerHTML = R.cart.length ? R.cart.map((x, i) => `<div class="row ${x.p.code === R.lastAdd ? 'new' : ''}"><i>${art(x.p)}</i><span class="nm">${esc(x.p.name)}${x.p.loose ? '<small>バーコードのない商品</small>' : ''}</span><span class="pr yen">${yen(x.p.price)}</span><span class="qty"><button data-q="-${i}">−</button><b>${x.q}</b><button data-q="+${i}">＋</button></span><span class="am yen">${yen(x.p.price * x.q)}</span></div>`).join('')
+  rows.innerHTML = R.cart.length ? R.cart.map((x, i) => `<div class="row ${x.p.code === R.lastAdd ? 'new' : ''}"><i>${art(x.p)}</i><span class="nm">${esc(x.p.name)}${x.p.sale ? `<em class="saletag">${esc(x.p.sale)}</em>` : ''}${x.p.loose ? '<small>バーコードのない商品</small>' : ''}</span><span class="pr yen">${x.p.orig ? `<s>${yen(x.p.orig)}</s>` : ''}${yen(x.p.price)}</span><span class="qty"><button data-q="-${i}">−</button><b>${x.q}</b><button data-q="+${i}">＋</button></span><span class="am yen">${yen(x.p.price * x.q)}</span></div>`).join('')
     : `<div class="empty">${IC.scan()}<span>まだ 商品が ありません<br>バーコードを スキャンしてください</span></div>`;
   const n = $('#cnt'), t = $('#tot'), b = $('#ckbtn'); if (n) n.textContent = count() + '点'; if (t) t.textContent = yen(total()); if (b) b.disabled = !R.cart.length;
   if (R.lastAdd){ const r = rows.querySelector('.row.new'); if (r) r.scrollIntoView({block:'nearest'}); }
 }
 function addProd(p, q){
+  p = withSale(p);
   const x = R.cart.find(x => x.p.code === p.code); if (x) x.q += q || 1; else R.cart.push({p, q:q || 1});
   R.lastAdd = p.code; drawRows(); SFX.beep();
-  const g = $('#guide span'); if (g) g.textContent = `${p.name}　${yen(p.price)}`;
+  const g = $('#guide span'); if (g) g.textContent = `${p.name}　${yen(p.price)}${p.sale ? '（' + p.sale + '）' : ''}`;
 }
 /* 読んだバーコード */
 function onScan(code){
+  if (code === 'NKSTAFF'){ SFX.beep(); staffMenu(); return; }
   if (curScreen === 'start'){ renderScan(); }
   if (curScreen === 'pay' && R.pay && R.pay.onCode){ R.pay.onCode(code); return; }
   if (curScreen !== 'scan') return;
@@ -57,7 +93,7 @@ function onScan(code){
   if (/^NKPAY:|^NKCARD:|^20\d{11}$/.test(code)){ SFX.err(); toast('お支払いの画面で 読んでください'); return; }
   const p = findProd(code);
   if (p){ addProd(p); return; }
-  SFX.err(); say('この商品は、登録されていません');
+  SFX.err(); setLamp('y'); say('この商品は、登録されていません');
   dialog(`<h2>登録されていない商品です</h2><p>バーコード：<b>${esc(code)}</b></p><p>この商品を レジに登録して 追加できます（おうちの人と いっしょに）。</p>
     <div class="btns"><button class="btn gray" data-d="x">やめる</button><button class="btn blue" data-d="reg">登録して追加</button></div>`, d => { if (d === 'x') closeDlg(); else regProdDlg(code, p2 => { closeDlg(); addProd(p2); }); });
 }
@@ -219,7 +255,7 @@ async function qrPay(wid){
 /* ---------- 完了・レシート ---------- */
 function finish(info){
   camStop(); R.pay = null; const t = total(), d = new Date();
-  const lines = R.cart.map(x => `<div class="ln"><span>${esc(x.p.name)}${x.q > 1 ? ` ×${x.q}` : ''}</span><span>${yen(x.p.price * x.q)}</span></div>`).join('') + (R.bag ? `<div class="ln"><span>${R.bag.name}</span><span>${yen(R.bag.price)}</span></div>` : '');
+  const lines = R.cart.map(x => x.p.orig ? `<div class="ln"><span>${esc(x.p.name)}${x.q > 1 ? ` ×${x.q}` : ''}</span><span>${yen(x.p.orig * x.q)}</span></div><div class="ln disc"><span>　割引 ${esc(x.p.sale)}</span><span>-${yen((x.p.orig - x.p.price) * x.q)}</span></div>` : `<div class="ln"><span>${esc(x.p.name)}${x.q > 1 ? ` ×${x.q}` : ''}</span><span>${yen(x.p.price * x.q)}</span></div>`).join('') + (R.bag ? `<div class="ln"><span>${R.bag.name}</span><span>${yen(R.bag.price)}</span></div>` : '');
   const rc = `<div class="receipt"><h3>${esc(SET.store)}</h3><div style="text-align:center">${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}<br>セルフレジ ${esc(SET.regno)}</div><hr>${lines}<hr>
     <div class="ln"><span>点数</span><span>${count()}点</span></div><div class="ln tot"><span>合計</span><span>${yen(t)}</span></div><div class="ln"><span>（内消費税等</span><span>${yen(Math.floor(t * 8 / 108))}）</span></div><hr>
     <div class="ln"><span>${info.kind}</span><span>${yen(info.paid || t)}</span></div>${info.change != null ? `<div class="ln"><span>おつり</span><span>${yen(info.change)}</span></div>` : ''}${info.card ? `<div class="ln"><span>カード番号</span><span>${info.card}</span></div>` : ''}
@@ -231,9 +267,58 @@ function finish(info){
 }
 /* ---------- 店員を呼ぶ ---------- */
 function callStaff(){
-  SFX.chime(); say('店員を呼んでいます。少々お待ちください');
-  dialog(`<h2>店員を 呼んでいます</h2><p>少々 お待ちください…</p><div class="spinner" style="margin:10px auto"></div>`);
-  setTimeout(() => { if (!$('#ov').classList.contains('on')) return; dialog(`<h2>店員です。どうしましたか？</h2><p>わからないところが あったら、おうちの人に 聞いてみてね。</p><div class="btns"><button class="btn green" data-d="ok">だいじょうぶ</button></div>`, () => closeDlg()); }, 2500);
+  SFX.chime(); setLamp('r'); say('店員を呼んでいます。少々お待ちください');
+  dialog(`<div class="callbox"><span class="lamp big r"><i></i></span><h2>店員を 呼んでいます</h2><p>少々 お待ちください</p></div>
+    <div class="btns"><button class="btn gray" data-d="cancel">呼び出しを やめる</button><button class="btn blue" data-d="staff">店員の 方は こちら</button></div>`, d => {
+      SFX.tap();
+      if (d === 'cancel'){ setLamp('g'); closeDlg(); return; }
+      if (d === 'staff') staffLogin();
+    });
+}
+function staffLogin(){
+  let pin = '';
+  const draw = () => dialog(`<h2>店員 ログイン</h2><p>店員番号（4けた）を 入れるか、店員カードを スキャナーに かざしてください</p>
+    <div class="pinbox">${[0, 1, 2, 3].map(i => `<i class="${i < pin.length ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="spad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', 'OK'].map(k => `<button data-d="k${k}" class="${k === 'OK' ? 'ok' : k === 'C' ? 'c' : ''}">${k === 'C' ? 'クリア' : k}</button>`).join('')}</div>
+    <div class="btns"><button class="btn gray" data-d="back">もどる</button></div>`, d => {
+      SFX.tap();
+      if (d === 'back'){ LAMP === 'r' ? callStaff() : closeDlg(); return; }
+      const k = d.slice(1);
+      if (k === 'C') pin = ''; else if (k === 'OK'){ if (pin === String(SET.staff || '0000')){ staffMenu(); return; } SFX.err(); toast('店員番号が ちがいます'); pin = ''; } else if (pin.length < 4) pin += k;
+      draw();
+    });
+  draw();
+}
+function staffMenu(){
+  setLamp('g'); if (curScreen === 'scan') camStop();
+  const inCart = curScreen === 'scan' && R.cart.length;
+  dialog(`<h2>店員メニュー</h2><div class="smenu">
+    <button data-d="ok">${IC.person()}呼び出しを 解除<small>お客さまの 画面に もどる</small></button>
+    <button data-d="del" ${inCart ? '' : 'disabled'}>${IC.cart()}商品の 取り消し<small>スキャンした商品を 消す</small></button>
+    <button data-d="disc" ${inCart ? '' : 'disabled'}>${IC.scan()}値引き<small>半額シール など</small></button>
+    <button data-d="stop">${IC.arrowDown()}お会計を 中止<small>はじめの画面へ</small></button>
+    <button data-d="set">${IC.handy()}設定<small>おとな用</small></button></div>`, d => {
+      SFX.tap();
+      if (d === 'ok'){ closeDlg(); resumeCam(); say('お待たせしました'); }
+      else if (d === 'del') staffPick('del');
+      else if (d === 'disc') staffPick('disc');
+      else if (d === 'stop'){ closeDlg(); renderStart(); }
+      else if (d === 'set') openAdmin();
+    });
+}
+function resumeCam(){ if (curScreen === 'scan') startScanCam(); }
+function staffPick(mode){
+  const kinds = [['半額', p => Math.round(p / 2)], ['20%引', p => Math.round(p * .8)], ['50円引', p => Math.max(1, p - 50)], ['10円引', p => Math.max(1, p - 10)]];
+  let sel = -1;
+  const draw = () => dialog(`<h2>${mode === 'del' ? '取り消す 商品を えらぶ' : '値引きする 商品を えらぶ'}</h2><div class="slist">${R.cart.map((x, i) => `<button data-d="i${i}" class="${i === sel ? 'on' : ''}"><i>${art(x.p)}</i><span>${esc(x.p.name)}${x.p.sale ? ` <em class="saletag">${esc(x.p.sale)}</em>` : ''}</span><b>${yen(x.p.price)} ×${x.q}</b></button>`).join('')}</div>
+    ${mode === 'disc' && sel >= 0 ? `<div class="dkinds">${kinds.map((k, j) => `<button class="btn orange" data-d="k${j}">${k[0]}</button>`).join('')}</div>` : ''}
+    <div class="btns"><button class="btn gray" data-d="back">店員メニューへ</button></div>`, d => {
+      SFX.tap();
+      if (d === 'back'){ staffMenu(); return; }
+      if (d[0] === 'i'){ const i = +d.slice(1); if (mode === 'del'){ const x = R.cart[i]; if (x.q > 1) x.q--; else R.cart.splice(i, 1); drawRows(); toast(`${x.p.name} を 取り消しました`); if (!R.cart.length){ staffMenu(); return; } } else sel = i; draw(); return; }
+      if (d[0] === 'k' && sel >= 0){ const x = R.cart[sel], k = kinds[+d.slice(1)], base = x.p.orig || x.p.price; x.p = Object.assign({}, x.p, {orig:base, price:k[1](base), sale:k[0]}); drawRows(); SFX.beep(); toast(`${x.p.name} を ${k[0]} にしました`); sel = -1; draw(); }
+    });
+  draw();
 }
 /* ---------- タップ・ドラッグ ---------- */
 document.addEventListener('click', e => {
