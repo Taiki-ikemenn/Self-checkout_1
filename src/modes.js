@@ -179,6 +179,7 @@ function openAdmin(){
     <div class="rowa"><span class="lab">バージョン</span>v${VERSION}<button class="btn blue" style="font-size:16px;padding:10px 14px" data-d="upd">アップデートを確認</button></div>
     <div class="rowa"><span class="lab">音</span><button class="tog ${SET.sound ? 'on' : ''}" data-d="sound">${SET.sound ? 'オン' : 'オフ'}</button><span class="lab" style="min-width:auto">声</span><button class="tog ${SET.voice ? 'on' : ''}" data-d="voice">${SET.voice ? 'オン' : 'オフ'}</button></div>
     <div class="rowa"><span class="lab">カメラ</span><button class="tog ${SET.cam === 'user' ? 'on' : ''}" data-d="camu">前（画面側）</button><button class="tog ${SET.cam === 'environment' ? 'on' : ''}" data-d="came">後ろ</button></div>
+    <div class="rowa"><span class="lab">有人レジのカメラ</span>商品・クーポン<button class="tog ${(SET.posItemCam || 'environment') === 'environment' ? 'on' : ''}" data-d="pie">後ろ</button><button class="tog ${SET.posItemCam === 'user' ? 'on' : ''}" data-d="piu">前</button>　QRコード決済<button class="tog ${(SET.posPayCam || 'user') === 'user' ? 'on' : ''}" data-d="ppu">前</button><button class="tog ${SET.posPayCam === 'environment' ? 'on' : ''}" data-d="ppe">後ろ</button></div>
     <div class="rowa"><span class="lab">カメラのズーム</span>${[1, 1.5, 2, 3].map(z => `<button class="tog ${(SET.zoom == null ? 2 : SET.zoom) === z ? 'on' : ''}" data-d="zm${z}">${z}倍</button>`).join('')}<small style="font-weight:700;color:#5d6b7a">${CAM.zoomMax ? 'このカメラは ' + CAM.zoomMax + '倍まで' : 'ズームに対応していないカメラでは1倍のままです'}</small></div>
     <div class="rowa"><span class="lab">カメラの左右</span><button class="tog ${SET.mirror !== false ? 'on' : ''}" data-d="mir1">鏡のように反転</button><button class="tog ${SET.mirror === false ? 'on' : ''}" data-d="mir0">そのまま</button></div>
     <div class="rowa"><span class="lab">音量</span><input type="range" id="aVol" min="0" max="100" step="5" value="${SET.vol == null ? 80 : SET.vol}" style="flex:1;max-width:320px"><b id="aVolT" style="min-width:56px">${SET.vol == null ? 80 : SET.vol}</b></div>
@@ -191,10 +192,10 @@ function openAdmin(){
     <div class="rowa"><span class="lab">モード</span><button class="tog" data-d="mode">モード選択</button></div>
     </div><div class="btns"><button class="btn green" data-d="close">閉じる</button></div>`, d => {
       SFX.tap();
-      if (d === 'sound'){ SET.sound = !SET.sound; } else if (d === 'voice'){ SET.voice = !SET.voice; } else if (d.startsWith('zm')) SET.zoom = +d.slice(2); else if (d === 'mir1') SET.mirror = true; else if (d === 'mir0') SET.mirror = false; else if (d === 'camu') SET.cam = 'user'; else if (d === 'came') SET.cam = 'environment';
+      if (d === 'sound'){ SET.sound = !SET.sound; } else if (d === 'voice'){ SET.voice = !SET.voice; } else if (d.startsWith('zm')) SET.zoom = +d.slice(2); else if (d === 'pie') SET.posItemCam = 'environment'; else if (d === 'piu') SET.posItemCam = 'user'; else if (d === 'ppu') SET.posPayCam = 'user'; else if (d === 'ppe') SET.posPayCam = 'environment'; else if (d === 'mir1') SET.mirror = true; else if (d === 'mir0') SET.mirror = false; else if (d === 'camu') SET.cam = 'user'; else if (d === 'came') SET.cam = 'environment';
       else if (d === 'upd'){ checkUpdate(true); return; } else if (d === 'newp'){ regProdDlg('', () => openAdmin()); return; } else if (d === 'print'){ closeDlg(); renderPrint(); return; }
       else if (d === 'mode'){ closeDlg(); renderMode(); return; } else if (d.startsWith('edit')){ const p = CUSTOM()[+d.slice(4)]; if (p) regProdDlg(p.code, () => openAdmin(), p); return; } else if (d.startsWith('del')){ const l = CUSTOM(); l.splice(+d.slice(3), 1); LS.set('sc:prods', l); }
-      else if (d === 'close'){ SET.staff = (($('#aStaff').value || '').replace(/\D/g, '') + '0000').slice(0, 4); SET.store = ($('#aStore').value || 'なかよしマート').trim(); SET.regno = ($('#aReg').value || '01').trim(); SET.back = Math.max(3, Math.min(30, +$('#aBack').value || 5)); saveSet(); closeDlg(); if (curScreen === 'scan') renderScan(); else renderStart(); return; }
+      else if (d === 'close'){ SET.staff = (($('#aStaff').value || '').replace(/\D/g, '') + '0000').slice(0, 4); SET.store = ($('#aStore').value || 'なかよしマート').trim(); SET.regno = ($('#aReg').value || '01').trim(); SET.back = Math.max(3, Math.min(30, +$('#aBack').value || 5)); saveSet(); closeDlg(); if (curScreen === 'pos') renderPos(); else if (curScreen === 'scan') renderScan(); else renderStart(); return; }
       saveSet(); draw();
     });
   draw();
@@ -281,6 +282,7 @@ function renderMode(){
     <button data-mode="scanner">${IC.handy()}ハンディスキャナー<small>もう1台のカメラで読み取ってレジへ送信</small></button>
     <button data-mode="display">${IC.person()}お客さま用画面<small>もう1台に商品と合計を表示</small></button>
     <button data-mode="staff">${IC.bell()}店員端末<small>呼び出し・売上・特売を管理</small></button>
+    <button data-mode="pos">${IC.cash()}有人レジ<small>店員がスキャンしてお会計</small></button>
     <button data-mode="games">${IC.scan()}ミニゲーム<small>スキャン競争・カードスライド・商品探し</small></button>
     <button data-mode="print">${IC.printer()}バーコード印刷<small>商品カードを印刷</small></button></div>
     <div style="text-align:center;padding:0 0 20px;color:#5d6b7a;font-weight:700">v${VERSION}　モードの変更は、レジのお店の名前を2回タップ →「モード選択」</div>`;
@@ -293,6 +295,7 @@ function go(m, arg){
   if (m === 'register'){ renderStart(); busSub('reg/' + pairCode(), regBus); regStateLoop(); }
   else if (m === 'display') startDisplay(arg);
   else if (m === 'staff') startStaff(arg);
+  else if (m === 'pos'){ renderPos(); busSub('reg/' + pairCode(), regBus); regStateLoop(); }
   else if (m === 'games'){ renderGames(); busSub('reg/' + pairCode(), regBus); }
   else if (m === 'wallet') startWallet();
   else if (m === 'scanner'){ if (arg) HS.code = arg; else HS.code = LS.get('sc:hscode', ''); renderScanner(); if (arg) setTimeout(scannerConnect, 300); }
