@@ -16,7 +16,7 @@ function stepsHTML(n){ return `<div class="steps">${STEPS.map((s, i) => `<div cl
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
 /* ---------- はじめの画面 ---------- */
 function renderStart(){
-  camStop(); R.cart = []; R.bag = null; R.point = false; R.pay = null; R.coupons = []; R.walletId = ''; R.pointWid = ''; R.codeHook = null;
+  camStop(); R.cart = []; R.bag = null; R.point = false; R.pay = null; R.coupons = []; R.walletId = ''; R.pointWid = ''; R.codeHook = null; R.goWid = '';
   if (LAMP === 'y') setLamp('g');
   $('#start').innerHTML = `${hdr()}<div class="main"><div class="sign" id="sign">${signSlides().map((h, i) => `<div class="slide ${i ? '' : 'on'}">${h}</div>`).join('')}<div class="dots">${signSlides().map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div></div>
     <button class="startbtn" data-go="scan">${IC.cart()}お会計を はじめる<small>画面に タッチしてください</small></button></div>`;
@@ -98,6 +98,7 @@ function onScan(code){
   if (curScreen !== 'scan') return;
   if ($('#ov').classList.contains('on')) return;
   const cp = code.match(/^NKCPN:([A-Z]):(\d{10})$/); if (cp){ applyCoupon(cp[1], cp[2]); return; }
+  const gm = code.match(/^NKGO:(\d{10}):(.+)$/); if (gm){ goImport(gm[1], gm[2]); return; }
   if (/^NKPOINT:|^21\d{11}$/.test(code)){ SFX.err(); toast('ポイントカードは お会計のときに 読みます'); return; }
   if (/^NKPAY:|^NKCARD:|^20\d{11}$/.test(code)){ SFX.err(); toast('お支払いの画面で 読んでください'); return; }
   const p = findProd(code);

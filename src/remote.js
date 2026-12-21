@@ -25,6 +25,23 @@ function applyCoupon(id, wid){
   SFX.ok(); say('クーポンを、読みました'); drawRows();
   const g = $('#guide span'); if (g) g.textContent = `クーポン「${d.name}」`;
 }
+/* ===================== なかよしGO：カゴを レジに 入れる ===================== */
+async function goImport(wid, data){
+  let items;
+  if (data[0] === 'T'){ const r = await busReq('w/' + wid, {t:'goCart', tk:data.slice(1)}, 6000); items = r && r.items; if (!items){ SFX.err(); toast('お財布アプリから カゴを もらえませんでした'); return; } }
+  else items = data.split(',').map(s => { const [c, q] = s.split('*'); return {code:c, q:+q || 1}; });
+  goAdd(wid, items);
+}
+function goAdd(wid, items){
+  if (R.goWid === wid && R.cart.length){ SFX.err(); toast('なかよしGOの カゴは もう 入っています'); return false; }
+  let n = 0; const miss = [];
+  (items || []).slice(0, 60).forEach(it => { const p = findProd(String(it.code)), q = Math.max(1, Math.min(99, Math.round(+it.q || 1))); if (p){ addProd(p, q); n += q; } else miss.push(it.code); });
+  R.walletId = R.walletId || wid; R.goWid = wid;
+  SFX.ok(); say('なかよしゴーの商品を、読み込みました');
+  toast(`なかよしGO：${n}点を 読みこみました${miss.length ? `（わからない商品が ${miss.length}こ）` : ''}`, 3000);
+  if (n && !miss.length) setTimeout(() => { if (curScreen === 'scan' && !$('#ov').classList.contains('on')) checkout(); }, 1800);
+  return true;
+}
 /* ===================== 売上の記録・レシート ===================== */
 const jrnl = () => LS.get('sc:jrnl', []);
 function jrnlAdd(r){ const l = jrnl(); l.unshift(r); LS.set('sc:jrnl', l.slice(0, 200)); }
@@ -45,7 +62,7 @@ function makeRecord(info){
     items:R.cart.map(x => ({code:x.p.code, name:x.p.name, price:x.p.price, orig:x.p.orig || 0, sale:x.p.sale || '', q:x.q})),
     bag:R.bag, coupons:couponCalc().map(x => ({id:x.c.id, name:x.d.name, off:x.off})), count:count(), total:t,
     kind:info.kind, paid:info.paid || t, change:info.change == null ? null : info.change, card:info.card || '',
-    points:R.point ? Math.floor(t / 100) : 0, pointWid:R.pointWid || '', wid:R.walletId || R.pointWid || ''};
+    points:R.point ? Math.floor(t / 100) : 0, pointWid:R.pointWid || '', wid:R.walletId || R.pointWid || '', go:!!R.goWid};
   jrnlAdd(r);
   if (r.wid) busPub('w/' + r.wid, {t:'receipt', rec:r});
   return r;
@@ -87,6 +104,11 @@ function regBus(m, reply){
     if (curScreen !== 'scan') return reply({t:'res', ok:false, msg:'いまは 読めません'});
     const p = findProd(code); onScan(code);
     return reply(p ? {t:'res', ok:true, name:p.name, price:withSale(p).price} : /^NKCPN:/.test(code) ? {t:'res', ok:true, msg:'クーポンを 読みました'} : {t:'res', ok:false, msg:'登録されていない商品です'});
+  }
+  if (m.t === 'go'){
+    if (curScreen === 'start') renderScan();
+    if (curScreen !== 'scan' || $('#ov').classList.contains('on')) return reply({ok:false, msg:'レジが いま 受け取れません（はじめの画面か スキャンの画面で）'});
+    return reply(goAdd(String(m.wid || ''), m.items) ? {ok:true} : {ok:false, msg:'もう 入っています'});
   }
   if (m.t === 'staff'){
     const c = m.cmd;

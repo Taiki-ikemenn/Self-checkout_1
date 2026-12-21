@@ -1,5 +1,5 @@
 /* ===================== 絵・商品・お金 ===================== */
-const VERSION = '1.3.1β';
+const VERSION = '1.4.0β';
 const sv = (vb, body) => `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
 const SH = '<ellipse cx="50" cy="94" rx="30" ry="4" fill="rgba(0,0,0,.12)"/>';
 /* 商品の絵（種類 × 色） */
