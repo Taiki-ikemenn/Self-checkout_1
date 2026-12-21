@@ -5,10 +5,12 @@ const wbal = () => LS.get('sc:wbal', 5000), wsetBal = v => LS.set('sc:wbal', Mat
 const whist = () => LS.get('sc:whist', []);
 function whistAdd(name, v, extra){ const h = whist(); h.unshift(Object.assign({name, v, at:Date.now()}, extra || {})); LS.set('sc:whist', h.slice(0, 40)); }
 const wpts = () => LS.get('sc:wpt', 0);
-function wcpn(){ const d = new Date().toDateString(), c = LS.get('sc:wcpn', null); return c && c.day === d ? c : {day:d, used:[]}; }
+const CPN_WAIT = 60000;
+const wcpnAt = () => LS.get('sc:wcpn2', {});
+const cpnLeft = id => Math.max(0, CPN_WAIT - (Date.now() - (wcpnAt()[id] || 0)));
 function renderWallet(){
   const b = wbal(), cardNo = `4980 ${W.id.slice(0, 4)} ${W.id.slice(4, 8)} ${W.id.slice(8)}00`;
-  const ean = '20' + W.id, ean13 = ean + janCheck(ean), pt = '21' + W.id, pt13 = pt + janCheck(pt), cu = wcpn().used, hl = whist();
+  const ean = '20' + W.id, ean13 = ean + janCheck(ean), pt = '21' + W.id, pt13 = pt + janCheck(pt), hl = whist();
   const body = {
     pay:`<div class="wcode"><small>お店の人に この画面を 見せてください</small><div class="bc">${eanSVG(ean13)}</div><div class="qr">${qrSVG('NKPAY:' + W.id)}</div><small>レジの カメラに かざすと お支払い</small></div>`,
     card:`<div class="cswipe"><div class="swipehint">↑ 上に スワイプして お支払い</div><div class="ccard" data-cswipe><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-family:sans-serif">なかよしカード</b><span>CREDIT</span></div><div class="chip"></div><div class="no">${cardNo}</div><div class="nm"><span>NAKAYOSHI TARO</span><span>12/30</span></div></div>
@@ -16,7 +18,7 @@ function renderWallet(){
       <div class="wcode"><small>レジで「クレジットカード」を えらんでから、カードを 上に スワイプ（タッチ決済）</small><div class="cpair"><span>レジの番号</span><input id="ccode" inputmode="numeric" maxlength="4" value="${esc(HS.code || LS.get('sc:hscode', ''))}"></div><div class="cst" id="cst"></div></div>`,
     point:`<div class="ptcard"><div class="pth"><b>なかよし ポイントカード</b><span>No.${W.id}</span></div><div class="ptnum"><small>いまの ポイント</small><b>${wpts()}<span>P</span></b></div></div>
       <div class="wcode"><small>お会計で「ポイントカードを 持っている」を えらんで、ここを かざす</small><div class="bc">${eanSVG(pt13)}</div><div class="qr">${qrSVG('NKPOINT:' + W.id)}</div></div>`,
-    coupon:`<div class="cpns">${COUPONS.map(c => { const u = cu.includes(c.id); return `<div class="cpn ${u ? 'used' : ''}"><div class="cpl"><b>${esc(c.name)}</b><small>${c.min ? yen(c.min) + ' 以上の お買い物で' : c.what + 'に 使えます'}　きょう 1回だけ</small></div>${u ? '<em>使用済み</em>' : `<button class="btn orange" data-wcp="${c.id}">使う</button>`}</div>`; }).join('')}</div>`,
+    coupon:`<div class="cpns">${COUPONS.map(c => { const left = cpnLeft(c.id); return `<div class="cpn ${left ? 'used' : ''}"><div class="cpl"><b>${esc(c.name)}</b><small>${c.min ? yen(c.min) + ' 以上の お買い物で' : c.what + 'に 使えます'}　1分に 1回 使えます</small></div>${left ? `<em data-cdl="${Date.now() + left}">あと ${Math.ceil(left / 1000)}秒</em>` : `<button class="btn orange" data-wcp="${c.id}">使う</button>`}</div>`; }).join('')}</div>`,
     go:`<div class="wscan wgo"><div class="gohead"><b>なかよしGO</b><small>カゴに 入れるときに スキャン。レジでは QRを かざして 払うだけ！</small></div>
       <div class="camwrap"><div id="wgreader"></div><div class="laser"></div></div><div class="last" id="glast">商品の バーコードを 読んでください</div>
       <div id="golist"></div></div>`,
@@ -54,7 +56,7 @@ function walletBus(m, reply){
     LS.set('sc:whist', h.slice(0, 40));
     let pts = 0; if (r.points && r.pointWid === W.id){ pts = Math.max(0, Math.round(+r.points || 0)); LS.set('sc:wpt', wpts() + pts); }
     if (r.go && r.wid === W.id) LS.set('sc:wgo', []);
-    const used = (r.coupons || []).filter(c => c.off).map(c => c.id); if (used.length){ const c = wcpn(); c.used = [...new Set(c.used.concat(used))]; LS.set('sc:wcpn', c); }
+    const used = (r.coupons || []).filter(c => c.off).map(c => c.id); if (used.length){ const c = wcpnAt(); used.forEach(id => c[id] = Date.now()); LS.set('sc:wcpn2', c); }
     setTimeout(() => { SFX.chime(); toast(`電子レシートが 届きました${pts ? `　ポイント +${pts}P` : ''}`, 3500); if (curScreen === 'wallet' && !$('#wpaid.on') && W.tab !== 'scan' && W.tab !== 'go') renderWallet(); if (W.tab === 'go') goDraw(); }, 3400);
   }
 }
@@ -67,6 +69,11 @@ document.addEventListener('click', e => {
   const wr = e.target.closest('[data-wrec]'); if (wr){ const h = whist()[+wr.dataset.wrec]; if (h && h.rec){ SFX.tap(); recDlg(h.rec); } return; }
   if (e.target.closest('[data-wmode]')) renderMode();
 });
+setInterval(() => {
+  if (curScreen !== 'wallet' || W.tab !== 'coupon') return;
+  let redo = false; $$('[data-cdl]').forEach(e => { const l = +e.dataset.cdl - Date.now(); if (l <= 0) redo = true; else e.textContent = `あと ${Math.ceil(l / 1000)}秒`; });
+  if (redo && !$('#ov').classList.contains('on')){ SFX.chime(); renderWallet(); }
+}, 1000);
 function startWallet(){ renderWallet(); busSub('w/' + W.id, walletBus); }
 
 /* ===================== カードを スワイプして レジへ（タッチ決済） ===================== */
