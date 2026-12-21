@@ -555,3 +555,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ulog{display:grid;gap:10px;max-height:56vh;overflow:auto}
 .ulog div{background:#f4f7fb;border-radius:12px;padding:10px 14px}.ulog b{font-size:18px;color:var(--navy)}.ulog small{margin-left:10px;color:var(--sub);font-weight:700}.ulog p{margin:6px 0 0;font-weight:600;line-height:1.6}
 .upage{display:flex;align-items:center;justify-content:center;gap:12px;font-weight:800}
+
+/* v2.0.1 プレイヤー */
+.gplayers{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff;border-radius:16px;padding:8px 12px;border:1px solid var(--line);font-weight:800}
+.gplayers>span:first-child{color:var(--sub);margin-right:4px}
+.gpl{display:inline-flex;align-items:center;border:2px solid var(--line);border-radius:999px;overflow:hidden;background:#f4f7fb}
+.gpl button{border:none;background:none;font-weight:900;font-size:18px;padding:6px 12px;color:var(--ink)}.gpl .ed{font-size:13px;color:var(--sub);border-left:1px solid var(--line);padding:6px 10px}
+.gpl.on{border-color:var(--green);background:#e6f6ec}.gpl.on button:first-child{color:#0b6b3a}

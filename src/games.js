@@ -5,36 +5,61 @@ const GAMES = {
   find:{name:'商品探し', desc:'表示された商品を探してお持ちいただき、スキャンするまでの時間を競います。', unit:'秒', better:'low', time:180}
 };
 const G = {kind:'', st:'', n:0, t0:0, tick:0, target:null, last:'', lastT:0, rankAt:-1};
-const nick = () => LS.get('sc:nick', '');
+/* プレイヤー（1台のレジで 何人でも。ニックネームは 1人ずつ） */
+function players(){
+  let l = LS.get('sc:players', null);
+  if (!l){ const n = LS.get('sc:nick', ''); l = n ? [{id:'p1', name:n}] : []; LS.set('sc:players', l); if (n) LS.set('sc:player', 'p1'); }
+  return l;
+}
+const curPlayer = () => players().find(p => p.id === LS.get('sc:player', '')) || null;
+const nick = () => (curPlayer() || {}).name || '';
+const pname = e => { const p = e.pid && players().find(x => x.id === e.pid); return p ? p.name : e.name; };
 const rankOf = k => LS.get('sc:rank:' + k, []);
 const fmtScore = (k, v) => k === 'find' ? v.toFixed(1) + '秒' : v + GAMES[k].unit;
 function rankAdd(k, score){
-  const l = rankOf(k), e = {name:nick() || '名前なし', score, at:Date.now()}; l.push(e);
+  const pl = curPlayer(), l = rankOf(k), e = {name:pl ? pl.name : '名前なし', pid:pl ? pl.id : '', score, at:Date.now()}; l.push(e);
   l.sort((a, b) => GAMES[k].better === 'high' ? b.score - a.score || a.at - b.at : a.score - b.score || a.at - b.at);
   const top = l.slice(0, 10); LS.set('sc:rank:' + k, top); return top.indexOf(e);
 }
 function rankHTML(k, max, hi){
   const l = rankOf(k).slice(0, max);
-  return l.length ? `<ol class="grank">${l.map((e, i) => `<li class="${i === hi ? 'me' : ''}"><span class="no">${i + 1}</span><b>${esc(e.name)}</b><em>${fmtScore(k, e.score)}</em></li>`).join('')}</ol>` : '<p class="gnone">記録はまだありません</p>';
+  return l.length ? `<ol class="grank">${l.map((e, i) => `<li class="${i === hi ? 'me' : ''}"><span class="no">${i + 1}</span><b>${esc(pname(e))}</b><em>${fmtScore(k, e.score)}</em></li>`).join('')}</ol>` : '<p class="gnone">記録はまだありません</p>';
 }
 function renderGames(){
   camStop(); clearInterval(G.tick); G.st = '';
-  $('#games').innerHTML = `${hdr()}<div class="gmenu"><div class="gtop"><h1>ミニゲーム</h1><div class="gnick">ニックネーム <b>${esc(nick() || 'まだありません')}</b><button class="tog" data-gnick>${nick() ? '変更' : '登録'}</button></div><button class="btn gray" data-gmode>モード選択</button></div>
+  $('#games').innerHTML = `${hdr()}<div class="gmenu"><div class="gtop"><h1>ミニゲーム</h1><div class="gplayers"><span>プレイヤー</span>${players().map(p => `<span class="gpl ${curPlayer() && curPlayer().id === p.id ? 'on' : ''}"><button data-gpsel="${p.id}">${esc(p.name)}</button><button class="ed" data-gpedit="${p.id}" title="ニックネームを変更">変更</button></span>`).join('')}<button class="tog" data-gpadd>＋ 追加</button></div><button class="btn gray" data-gmode>モード選択</button></div>
     <div class="gcards">${Object.entries(GAMES).map(([k, g]) => `<div class="gcard g-${k}"><h2>${g.name}</h2><p>${g.desc}</p><button class="btn green" data-gstart="${k}">スタート</button><h3>ランキング</h3>${rankHTML(k, 5)}</div>`).join('')}</div></div>`;
   show('games');
 }
-function nickDlg(then){
-  dialog(`<h2>ニックネームを入力してください</h2><p>この ${'端末'}に保存され、ランキングに表示されます。</p><input id="gnk" maxlength="10" value="${esc(nick())}" placeholder="例：たろう" style="font-size:24px;width:100%;text-align:center">
-    <div class="btns"><button class="btn gray" data-d="x">キャンセル</button><button class="btn green" data-d="ok">登録</button></div>`, d => {
+function nickDlg(then, pid){
+  const pl = pid ? players().find(p => p.id === pid) : null;
+  dialog(`<h2>${pl ? 'ニックネームを変更' : 'プレイヤーを追加'}</h2><p>ニックネームはこの端末に保存され、ランキングに表示されます。${pl ? 'ほかのプレイヤーのニックネームは変わりません。' : ''}</p><input id="gnk" maxlength="10" value="${esc(pl ? pl.name : '')}" placeholder="例：たろう" style="font-size:24px;width:100%;text-align:center">
+    <div class="btns">${pl ? '<button class="btn gray" data-d="del">削除</button>' : ''}<button class="btn gray" data-d="x">キャンセル</button><button class="btn green" data-d="ok">${pl ? '変更' : '追加'}</button></div>`, d => {
       if (d === 'x'){ closeDlg(); return; }
+      if (d === 'del'){ ask(`「${pl.name}」を削除しますか？ ランキングの記録は残ります。`, '削除する', 'キャンセル').then(y => { if (y){ LS.set('sc:players', players().filter(p => p.id !== pid)); if (LS.get('sc:player', '') === pid) LS.set('sc:player', ''); } closeDlg(); renderGames(); }); return; }
       const v = ($('#gnk').value || '').trim().slice(0, 10); if (!v){ SFX.err(); toast('ニックネームを入力してください'); return; }
-      LS.set('sc:nick', v); SFX.ok(); closeDlg(); then ? then() : renderGames();
+      const l = players();
+      if (l.some(p => p.name === v && p.id !== pid)){ SFX.err(); toast('同じニックネームのプレイヤーがいます'); return; }
+      if (pl){ l.find(p => p.id === pid).name = v; }
+      else { const id = 'p' + Date.now().toString(36); l.push({id, name:v}); LS.set('sc:player', id); }
+      LS.set('sc:players', l); SFX.ok(); closeDlg(); then ? then() : renderGames();
     });
   setTimeout(() => { const i = $('#gnk'); if (i) i.focus(); }, 50);
 }
+/* だれが遊ぶか えらぶ */
+function playerPick(k){
+  const l = players();
+  if (!l.length){ nickDlg(() => gameStart(k, true)); return; }
+  dialog(`<h2>どなたが遊びますか？</h2><div class="pnames">${l.map(p => `<button class="btn ${curPlayer() && curPlayer().id === p.id ? 'green' : 'gray'}" data-d="p:${p.id}">${esc(p.name)}</button>`).join('')}</div>
+    <div class="btns"><button class="btn gray" data-d="x">キャンセル</button><button class="btn blue" data-d="add">＋ プレイヤーを追加</button></div>`, d => {
+      SFX.tap(); if (d === 'x'){ closeDlg(); return; }
+      if (d === 'add'){ nickDlg(() => gameStart(k, true)); return; }
+      LS.set('sc:player', d.slice(2)); closeDlg(); gameStart(k, true);
+    });
+}
 /* ---------- ゲームのはじまり ---------- */
-function gameStart(k){
-  if (!nick()){ nickDlg(() => gameStart(k)); return; }
+function gameStart(k, picked){
+  if (!picked){ playerPick(k); return; }
   G.kind = k; G.n = 0; G.last = ''; G.lastT = 0; G.st = 'ready'; G.target = null;
   if (k === 'find'){
     const own = CUSTOM().filter(p => !p.loose), pool = own.length ? own : CATALOG;
@@ -99,7 +124,7 @@ function gameResult(score){
   const msg = score == null ? '時間切れです' : fmtScore(k, score);
   const rk = G.rankAt >= 0 && score != null ? `<p class="grk">ランキング第<b>${G.rankAt + 1}位</b>です</p>` : '<p class="grk">ランキング10位以内には入りませんでした</p>';
   dialog(`<div class="gres"><small>${GAMES[k].name}</small><h1>${msg}</h1>${score == null ? '' : rk}${rankHTML(k, 10, score == null ? -1 : G.rankAt)}</div>
-    <div class="btns"><button class="btn gray" data-d="menu">ゲーム選択</button><button class="btn green" data-d="again">もう一度</button></div>`, d => { SFX.tap(); closeDlg(); d === 'again' ? gameStart(k) : renderGames(); });
+    <div class="btns"><button class="btn gray" data-d="menu">ゲーム選択</button><button class="btn green" data-d="again">もう一度</button></div>`, d => { SFX.tap(); closeDlg(); d === 'again' ? gameStart(k, true) : renderGames(); });
   if (score != null && G.rankAt === 0) say('第1位です。おめでとうございます');
 }
 /* ---------- 画面のカードをスライド ---------- */
@@ -120,7 +145,9 @@ document.addEventListener('click', e => {
   if (curScreen !== 'games' && curScreen !== 'game') return;
   const t = e.target;
   const st = t.closest('[data-gstart]'); if (st){ SFX.tap(); gameStart(st.dataset.gstart); return; }
-  if (t.closest('[data-gnick]')){ SFX.tap(); nickDlg(); return; }
+  const ps = t.closest('[data-gpsel]'); if (ps){ SFX.tap(); LS.set('sc:player', ps.dataset.gpsel); renderGames(); return; }
+  const pe = t.closest('[data-gpedit]'); if (pe){ SFX.tap(); nickDlg(null, pe.dataset.gpedit); return; }
+  if (t.closest('[data-gpadd]')){ SFX.tap(); nickDlg(); return; }
   if (t.closest('[data-gmode]')){ SFX.tap(); renderMode(); return; }
   if (t.closest('[data-gquit]')){ SFX.tap(); G.st = ''; clearInterval(G.tick); renderGames(); return; }
   if (t.closest('[data-ggive]')){ SFX.tap(); G.st = ''; clearInterval(G.tick); camStop(); renderGames(); return; }
