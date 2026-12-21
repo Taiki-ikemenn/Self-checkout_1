@@ -101,30 +101,6 @@ async function camStop(){
 }
 /* 読み取りの準備（WASMを先に読みこむ） */
 setTimeout(() => { getDet().then(d => { const c = document.createElement('canvas'); c.width = c.height = 8; return d.detect(c.getContext('2d').getImageData(0, 0, 8, 8)); }).catch(() => {}); }, 800);
-/* ---------- もう1台とつなぐ（PeerJS） ---------- */
-const NETP = {peer:null, conns:[], id:'', onData:null};
-function peerOpen(id, onData){
-  return new Promise((res, rej) => {
-    if (typeof Peer !== 'function') return rej(new Error('nolib'));
-    if (NETP.peer && NETP.id === id && !NETP.peer.destroyed){ NETP.onData = onData; return res(NETP.peer); }
-    try { if (NETP.peer) NETP.peer.destroy(); } catch(e){}
-    const p = new Peer(id, {debug:0}); NETP.peer = p; NETP.id = id; NETP.onData = onData; NETP.conns = [];
-    p.on('open', () => res(p)); p.on('error', err => rej(err));
-    p.on('connection', c => { NETP.conns.push(c); c.on('data', d => NETP.onData && NETP.onData(d, c)); c.on('close', () => { NETP.conns = NETP.conns.filter(x => x !== c); }); });
-  });
-}
-function peerSendTo(targetId, msg, wait){
-  return new Promise(res0 => {
-    let fin0 = false; const res = v => { if (!fin0){ fin0 = true; res0(v); } }; setTimeout(() => res(null), (wait || 4000) + 1500);
-    try {
-      const mine = NETP.peer && !NETP.peer.destroyed ? NETP.peer : new Peer(undefined, {debug:0});
-      const go = () => { const c = mine.connect(targetId, {reliable:true}); let done = false; const fin = v => { if (!done){ done = true; res(v); } };
-        c.on('open', () => { c.send(msg); if (!wait) setTimeout(() => fin(true), 300); });
-        c.on('data', d => fin(d)); c.on('error', () => fin(null)); setTimeout(() => fin(null), wait || 4000); };
-      if (mine.open) go(); else { mine.on('open', go); mine.on('error', () => res(null)); }
-    } catch(e){ res(null); }
-  });
-}
 /* ---------- 時計 ---------- */
 const clockText = () => { const d = new Date(); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 setInterval(() => { const t = clockText(); $$('.clock').forEach(e => e.textContent = t); }, 1000);

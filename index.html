@@ -8,7 +8,9 @@
 <meta name="theme-color" content="#0b3a6e">
 <title>なかよしマート セルフレジ</title>
 <script src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.6/dist/iife/ponyfill.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.18.0/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <style>
 :root{--navy:#0b3a6e;--navy2:#0f4c8f;--blue:#1d6fd8;--blue2:#e8f1fd;--green:#13a05a;--green2:#0d8a4c;--orange:#f08a00;--red:#d93025;--ink:#1d2733;--sub:#5d6b7a;--line:#d6dde6;--bg:#eef2f6;--card:#fff;--yellow:#ffd23f;--safe-b:env(safe-area-inset-bottom,0px)}
@@ -362,6 +364,81 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cards.big .bc{width:100%;max-width:none}
 .cards.big .pcard.staffc .pqr{width:150px}
 @media print{.cards.big{gap:4mm;padding:0}.cards.big .pcard{padding:3mm}}
+
+/* v1.3.0β つながり */
+.netinfo{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;opacity:.95;white-space:nowrap}
+.netinfo b{font-size:17px;letter-spacing:.12em}
+.netdot{width:11px;height:11px;border-radius:50%;background:#e0453a;box-shadow:0 0 0 2px rgba(255,255,255,.35);display:inline-block}
+.netdot.on{background:#2ee06f}
+#mode .main{grid-template-columns:repeat(3,1fr)}
+#mode .main button{padding:16px 10px}#mode .main button svg{width:76px;height:76px}
+/* クーポン行・ポイント */
+.row.cpn{background:#fff8e6}.row.cpn i{color:#e8222e}.row.cpn .nm small{color:#c0392b}.row.cpn .am{color:#e8222e}
+.ptcard{width:min(420px,100%);border-radius:18px;padding:18px;color:#fff;background:linear-gradient(135deg,#1c4f9c,#3c86d8);box-shadow:0 6px 16px rgba(28,79,156,.35)}
+.ptcard .pth{display:flex;justify-content:space-between;align-items:center;font-size:13px}.ptcard .pth b{font-size:18px}
+.ptcard .ptnum{margin-top:14px;text-align:right}.ptcard .ptnum small{display:block;font-weight:700;opacity:.9}.ptcard .ptnum b{font-size:48px;font-weight:900}.ptcard .ptnum b span{font-size:22px;margin-left:4px}
+.cpns{width:min(420px,100%);display:grid;gap:12px}
+.cpn{position:relative;display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:14px 16px;border:2px dashed #ff8a3d;box-shadow:0 3px 10px rgba(0,0,0,.06)}
+.cpn .cpl{flex:1;display:flex;flex-direction:column;gap:4px}.cpn b{font-size:19px;color:#d4431a}.cpn small{font-weight:700;color:var(--sub)}
+.cpn .btn{padding:10px 16px;font-size:16px}.cpn em{font-style:normal;font-weight:900;color:#8a96a3;border:2px solid #b9c3cf;border-radius:8px;padding:4px 8px;transform:rotate(-8deg)}
+.cpn.used{opacity:.6;border-color:#c9d3de}
+.whist .hasrec{cursor:pointer}.rtag{font-style:normal;font-size:12px;background:#e8f0fe;color:#1c4f9c;border-radius:6px;padding:1px 6px;margin-left:6px}
+.wtabs{overflow-x:auto}.wtabs button{font-size:14px;padding:10px 4px;white-space:nowrap}
+.recwrap{display:flex;justify-content:center;max-height:70vh;overflow:auto}.recwrap .receipt{animation:none}
+/* 売上 */
+.sales h3{margin:16px 0 8px;font-size:18px;color:var(--navy)}
+.ssum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ssum div{background:#f4f7fb;border-radius:12px;padding:10px 14px;display:flex;flex-direction:column}.ssum small{font-weight:800;color:var(--sub)}.ssum b{font-size:28px;font-weight:900;color:var(--navy)}
+.scols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.stop{margin:0;padding-left:22px}.stop li{padding:4px 0;font-weight:800}.stop li span{display:inline-block;min-width:60%}
+.skind{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eef2f6;font-weight:800}
+.srec{display:grid;gap:6px;max-height:36vh;overflow:auto}
+.srec button{display:grid;grid-template-columns:110px 60px 1fr auto;gap:8px;align-items:center;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:800;font-size:15px;text-align:left}
+.sales .none{color:#8a96a3;font-weight:700}
+/* お客さま用画面・店員端末 */
+#display,#staff{background:#eef2f7;display:none;flex-direction:column}
+#display.on,#staff.on{display:flex}
+.dtop{flex:none;display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:linear-gradient(180deg,var(--navy2),var(--navy));color:#fff;font-weight:900;font-size:18px}
+.dtop>span:first-child{flex:1}
+.pairbox{margin:auto;background:#fff;border-radius:20px;padding:24px;width:min(460px,92vw);text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.1)}
+.pairbox .pair{display:flex;gap:10px;justify-content:center;margin:14px 0}.pairbox input{font-size:30px;width:150px;text-align:center;letter-spacing:.2em;border:2px solid var(--line);border-radius:12px;padding:8px}
+.pairbox .st{font-weight:800;color:var(--sub);min-height:1.4em}
+.dwait{margin:auto;text-align:center;font-weight:800;font-size:18px;color:var(--sub);padding:20px}
+.dbody{flex:1;display:flex;flex-direction:column;min-height:0}
+.dbig{margin:auto;text-align:center;padding:20px}.dbig h1{font-size:clamp(34px,7vw,64px);color:var(--navy);margin:10px 0}.dbig p{font-size:22px;font-weight:800;color:var(--sub)}.dbig .sub{font-size:18px}
+.dsum{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:16px 0}.dsum div{background:#fff;border-radius:16px;padding:14px 24px;display:flex;flex-direction:column}.dsum small{font-weight:800;color:var(--sub)}.dsum b{font-size:40px;font-weight:900;color:var(--navy)}
+.dlist{flex:1;overflow:auto;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+.drow{display:grid;grid-template-columns:52px 1fr auto auto;gap:10px;align-items:center;background:#fff;border-radius:12px;padding:8px 14px;font-size:20px;font-weight:800}
+.drow i{width:46px;height:46px;display:block}.drow i svg,.drow i img{width:100%;height:100%;object-fit:cover;border-radius:8px}.drow .q{color:var(--sub)}
+.drow.cp{background:#fff8e6}.drow.cp b{color:#e8222e}.drow small{display:block;font-size:13px;color:#c0392b}
+.dtot{flex:none;background:#fff;border-top:3px solid var(--navy);padding:12px 18px calc(12px + env(safe-area-inset-bottom))}
+.dtot>div:last-child{display:flex;align-items:baseline;gap:14px;justify-content:flex-end}.dtot small{font-size:18px;font-weight:800;color:var(--sub)}.dtot span{font-size:24px;font-weight:900}.dtot b{font-size:clamp(44px,9vw,72px);font-weight:900;color:#e8222e}
+.dmsg{font-size:20px;font-weight:900;color:var(--navy);text-align:center;margin-bottom:6px}
+.sthead{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700}.sthead .lamp{width:22px;height:22px}.sthead .lamp i{width:12px;height:12px}
+.stabs{flex:none;display:flex;gap:6px;padding:10px 12px 0}
+.stabs button{flex:1;border:none;border-radius:12px 12px 0 0;padding:12px 6px;font-size:16px;font-weight:900;background:#d9e1ea;color:var(--ink)}.stabs button.on{background:#fff}
+.stbody{flex:1;background:#fff;margin:0 12px 12px;border-radius:0 0 14px 14px;overflow:auto;display:flex;flex-direction:column;min-height:0}
+.spad2{padding:14px}
+.slive{flex:1;display:grid;grid-template-columns:1fr minmax(240px,320px);gap:12px;padding:12px;min-height:0}
+@media (max-width:700px){.slive{grid-template-columns:1fr}.scols{grid-template-columns:1fr}.ssum b{font-size:22px}}
+.sl-items{display:flex;flex-direction:column;gap:6px;overflow:auto}
+.srow{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:17px;font-weight:800;text-align:left}
+.srow.on{border-color:var(--orange);background:#fff4e5}.srow i{width:40px;height:40px}.srow i svg,.srow i img{width:100%;height:100%}
+.sl-tot{display:flex;justify-content:space-between;align-items:baseline;padding:10px 6px;border-top:2px solid var(--line);font-weight:900}.sl-tot b{font-size:30px;color:#e8222e}
+.sl-btns{display:flex;flex-direction:column;gap:8px}.sl-btns .btn{padding:12px;font-size:17px}.sl-btns .dk{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sl-btns small{color:var(--sub);font-weight:700}
+.btn.red{background:#e0453a;color:#fff;border-color:#e0453a}
+.alarm{position:fixed;inset:0;z-index:40;background:rgba(160,20,20,.85);display:none;align-items:center;justify-content:center;text-align:center;color:#fff}
+.alarm.on{display:flex}.alarm h1{font-size:44px;margin:10px 0}.alarm p{font-size:22px;font-weight:800}.alarm .btn{font-size:22px;padding:14px 30px}
+.sbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.sbar b{font-size:18px}.sbar span{flex:1;color:var(--sub);font-weight:700}.sbar .btn{padding:10px 14px;font-size:15px}
+.slist2{display:grid;gap:8px}
+.sitem{display:grid;grid-template-columns:48px 1fr;gap:4px 10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:12px}
+.sitem i{width:44px;height:44px;grid-row:span 2}.sitem i svg,.sitem i img{width:100%;height:100%}
+.sitem span{font-weight:800}.sitem small{display:block;color:var(--sub);font-weight:700}
+.sitem .kinds{display:flex;gap:6px;flex-wrap:wrap}.sitem .tog{padding:5px 10px;font-size:14px}
+
+.pcodes2{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.pcodes2>div{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.pcodes2 input{flex:1;min-width:160px}
+.bookhint{color:#1c4f9c;font-weight:700;font-size:13px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -374,10 +451,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 <section class="screen" id="wallet"></section>
 <section class="screen" id="scanner"></section>
 <section class="screen" id="print"></section>
+<section class="screen" id="display"></section>
+<section class="screen" id="staff"></section>
 <div id="ov"></div><div id="toast"></div><div id="upd"></div>
 <script>
 /* ===================== 絵・商品・お金 ===================== */
-const VERSION = '1.2.0β';
+const VERSION = '1.3.0β';
 const sv = (vb, body) => `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
 const SH = '<ellipse cx="50" cy="94" rx="30" ry="4" fill="rgba(0,0,0,.12)"/>';
 /* 商品の絵（種類 × 色） */
@@ -606,30 +685,6 @@ async function camStop(){
 }
 /* 読み取りの準備（WASMを先に読みこむ） */
 setTimeout(() => { getDet().then(d => { const c = document.createElement('canvas'); c.width = c.height = 8; return d.detect(c.getContext('2d').getImageData(0, 0, 8, 8)); }).catch(() => {}); }, 800);
-/* ---------- もう1台とつなぐ（PeerJS） ---------- */
-const NETP = {peer:null, conns:[], id:'', onData:null};
-function peerOpen(id, onData){
-  return new Promise((res, rej) => {
-    if (typeof Peer !== 'function') return rej(new Error('nolib'));
-    if (NETP.peer && NETP.id === id && !NETP.peer.destroyed){ NETP.onData = onData; return res(NETP.peer); }
-    try { if (NETP.peer) NETP.peer.destroy(); } catch(e){}
-    const p = new Peer(id, {debug:0}); NETP.peer = p; NETP.id = id; NETP.onData = onData; NETP.conns = [];
-    p.on('open', () => res(p)); p.on('error', err => rej(err));
-    p.on('connection', c => { NETP.conns.push(c); c.on('data', d => NETP.onData && NETP.onData(d, c)); c.on('close', () => { NETP.conns = NETP.conns.filter(x => x !== c); }); });
-  });
-}
-function peerSendTo(targetId, msg, wait){
-  return new Promise(res0 => {
-    let fin0 = false; const res = v => { if (!fin0){ fin0 = true; res0(v); } }; setTimeout(() => res(null), (wait || 4000) + 1500);
-    try {
-      const mine = NETP.peer && !NETP.peer.destroyed ? NETP.peer : new Peer(undefined, {debug:0});
-      const go = () => { const c = mine.connect(targetId, {reliable:true}); let done = false; const fin = v => { if (!done){ done = true; res(v); } };
-        c.on('open', () => { c.send(msg); if (!wait) setTimeout(() => fin(true), 300); });
-        c.on('data', d => fin(d)); c.on('error', () => fin(null)); setTimeout(() => fin(null), wait || 4000); };
-      if (mine.open) go(); else { mine.on('open', go); mine.on('error', () => res(null)); }
-    } catch(e){ res(null); }
-  });
-}
 /* ---------- 時計 ---------- */
 const clockText = () => { const d = new Date(); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 setInterval(() => { const t = clockText(); $$('.clock').forEach(e => e.textContent = t); }, 1000);
@@ -652,22 +707,106 @@ function doUpdate(){
 document.addEventListener('click', e => { if (e.target.closest('[data-upd="go"]')) doUpdate(); });
 setInterval(() => checkUpdate(false), 10 * 60 * 1000);
 
+/* ===================== もう1台とつなぐ（Firebase ＋ 予備の中継サーバー MQTT） =====================
+   Firebase（Firestore の selfreg コレクション）と 無料の中継サーバー2つに 同時につなぎ、
+   同じメッセージは 1回だけ 受け取る。送るのは 商品名・金額などの ごっこ遊びのデータだけ。 */
+const FB_CFG = {apiKey:'AIzaSyDNKPM8KCe6RGWuaQOUDorBtjCD3IGoe1E', authDomain:'tai-account.firebaseapp.com', projectId:'tai-account', storageBucket:'tai-account.firebasestorage.app', messagingSenderId:'579819210756', appId:'1:579819210756:web:7eba19a9d4c2ac7697cd51'};
+const FB = {db:null, ok:false, subs:{}};
+const fbKey = t => t.replace(/[^A-Za-z0-9_-]/g, '_');
+function fbStart(){
+  if (FB.db || LS.get('sc:nofb', false) || typeof firebase === 'undefined') return;
+  try { const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(FB_CFG); FB.db = firebase.firestore(app); } catch(e){ return; }
+  FB.db.collection('selfreg').doc('_ping').set({at:firebase.firestore.FieldValue.serverTimestamp()}).then(() => { FB.ok = true; busState(); }).catch(() => {});
+  Object.keys(BUS.subs).concat('rep/' + BUS.me).forEach(fbListen);
+}
+function fbListen(topic){
+  if (!FB.db || FB.subs[topic]) return;
+  const ref = FB.db.collection('selfreg').doc(fbKey(topic));
+  if (topic.startsWith('st/')){ FB.subs[topic] = ref.onSnapshot(d => { const v = d.data(); if (v && v.s) busIn(topic, v.s); }, () => {}); return; }
+  const since = firebase.firestore.Timestamp.fromMillis(Date.now() - 10000);
+  FB.subs[topic] = ref.collection('m').where('at', '>', since).onSnapshot(q => q.docChanges().forEach(ch => { if (ch.type === 'added'){ const v = ch.doc.data(); if (v && v.s) busIn(topic, v.s); } }), () => {});
+  /* 古いメッセージの おそうじ */
+  if (!topic.startsWith('rep/')) ref.collection('m').where('at', '<', firebase.firestore.Timestamp.fromMillis(Date.now() - 3600e3)).limit(100).get().then(q => q.forEach(d => d.ref.delete().catch(() => {}))).catch(() => {});
+}
+function fbUnlisten(topic){ const u = FB.subs[topic]; if (u){ try { u(); } catch(e){} delete FB.subs[topic]; } }
+function fbPub(topic, s, retain){
+  if (!FB.db) return;
+  const ref = FB.db.collection('selfreg').doc(fbKey(topic)), at = firebase.firestore.FieldValue.serverTimestamp();
+  (retain ? ref.set({s, at}) : ref.collection('m').add({s, at})).catch(() => {});
+}
+const BROKERS = LS.get('sc:brokers', null) || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+const TP = 'nakayoshi-selfreg-1/';
+const BUS = {cli:[], subs:{}, seen:new Set(), seenQ:[], me:'c' + Math.random().toString(36).slice(2, 10), wait:{}, up:-1, onUp:[]};
+function busStart(){
+  fbStart();
+  if (BUS.cli.length || typeof mqtt === 'undefined') return;
+  BROKERS.forEach(u => {
+    let c;
+    try { c = mqtt.connect(u, {clientId:BUS.me + Math.random().toString(36).slice(2, 6), keepalive:30, reconnectPeriod:3000, connectTimeout:9000, clean:true}); } catch(e){ return; }
+    c._ok = false;
+    c.on('connect', () => { c._ok = true; c.subscribe(Object.keys(BUS.subs).map(t => TP + t).concat(TP + 'rep/' + BUS.me)); busState(); });
+    c.on('close', () => { c._ok = false; busState(); });
+    c.on('offline', () => { c._ok = false; busState(); });
+    c.on('error', () => {});
+    c.on('message', (topic, buf) => busIn(topic.slice(TP.length), buf));
+    BUS.cli.push(c);
+  });
+}
+const busOK = () => FB.ok || BUS.cli.some(c => c._ok);
+function busState(){
+  const n = BUS.cli.filter(c => c._ok).length + (FB.ok ? 1 : 0); if (n === BUS.up) return; BUS.up = n;
+  $$('.netdot').forEach(e => e.classList.toggle('on', n > 0));
+  BUS.onUp.forEach(f => { try { f(n > 0); } catch(e){} });
+}
+function busIn(topic, buf){
+  let m; try { m = JSON.parse(typeof buf === 'string' ? buf : new TextDecoder().decode(buf)); } catch(e){ return; }
+  if (!m || !m._id || m._from === BUS.me || BUS.seen.has(m._id)) return;
+  BUS.seen.add(m._id); BUS.seenQ.push(m._id); if (BUS.seenQ.length > 500) BUS.seen.delete(BUS.seenQ.shift());
+  if (topic === 'rep/' + BUS.me){ const w = BUS.wait[m._re]; if (w){ delete BUS.wait[m._re]; w(m); } return; }
+  const h = BUS.subs[topic]; if (!h) return;
+  try { h(m, r => busPub('rep/' + m._from, Object.assign({}, r, {_re:m._id}))); } catch(e){ console.error(e); }
+}
+function busSub(topic, h){ const isNew = !BUS.subs[topic]; BUS.subs[topic] = h; busStart(); if (isNew){ BUS.cli.forEach(c => c._ok && c.subscribe(TP + topic)); fbListen(topic); } }
+function busUnsub(topic){ if (!BUS.subs[topic]) return; delete BUS.subs[topic]; BUS.cli.forEach(c => c._ok && c.unsubscribe(TP + topic)); fbUnlisten(topic); }
+function busPub(topic, msg, retain){
+  busStart();
+  const id = BUS.me + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const s = JSON.stringify(Object.assign({}, msg, {_id:id, _from:BUS.me}));
+  BUS.cli.forEach(c => { if (c._ok) c.publish(TP + topic, s, {qos:0, retain:!!retain}); });
+  fbPub(topic, s, retain);
+  return id;
+}
+function busReq(topic, msg, ms){
+  return new Promise(res => {
+    if (!busOK()) return res(null);
+    const id = busPub(topic, msg);
+    const t = setTimeout(() => { delete BUS.wait[id]; res(null); }, ms || 4000);
+    BUS.wait[id] = r => { clearTimeout(t); res(r); };
+  });
+}
+/* つながるまで 少し待つ */
+function busReady(ms){ busStart(); return new Promise(res => { if (busOK()) return res(true); const f = ok => { if (ok){ BUS.onUp = BUS.onUp.filter(x => x !== f); res(true); } }; BUS.onUp.push(f); setTimeout(() => { BUS.onUp = BUS.onUp.filter(x => x !== f); res(busOK()); }, ms || 8000); }); }
+const netDot = () => `<i class="netdot ${busOK() ? 'on' : ''}"></i>`;
+
 /* ===================== レジ ===================== */
 const CUSTOM = () => LS.get('sc:prods', []);
-const findProd = code => CATALOG.find(p => p.code === code) || CUSTOM().find(p => p.code === code) || LOOSE_ALL.find(p => p.code === code);
-const R = {cart:[], bag:null, point:false, pay:null, lastAdd:'', busyScan:false};
+const findProd = code => CATALOG.find(p => p.code === code) || CUSTOM().find(p => p.code === code || (p.codes || []).includes(code)) || LOOSE_ALL.find(p => p.code === code);
+/* 本の 2段目の バーコード（192…）から 税込みの 値段 */
+const bookPrice = codes => { for (const c of codes){ const m = String(c).match(/^19[12]\d{4}(\d{5})\d$/); if (m && +m[1]) return Math.floor(+m[1] * 1.1); } return 0; };
+const isBookCode = c => /^97[89]\d{10}$|^19[12]\d{10}$/.test(c);
+const R = {cart:[], bag:null, point:false, pay:null, lastAdd:'', busyScan:false, coupons:[], walletId:'', pointWid:'', codeHook:null};
 const STEPS = ['商品スキャン', 'お支払い方法', 'お支払い', '完了'];
-const total = () => R.cart.reduce((s, x) => s + x.p.price * x.q, 0) + (R.bag ? R.bag.price : 0);
+const total = () => Math.max(0, R.cart.reduce((s, x) => s + x.p.price * x.q, 0) + (R.bag ? R.bag.price : 0) - couponOff());
 const count = () => R.cart.reduce((s, x) => s + x.q, 0);
 function hdr(){
-  return `<header class="hdr"><div class="logo" data-logo><i>${IC.logo()}</i>${esc(SET.store)}</div><span class="regno">セルフレジ ${esc(SET.regno)}</span><span class="sp"></span><span class="lamp ${LAMP}" title="呼び出しランプ"><i></i></span><span class="clock">${clockText()}</span><button class="hbtn call" data-call>${IC.bell()}店員を呼ぶ</button></header>`;
+  return `<header class="hdr"><div class="logo" data-logo><i>${IC.logo()}</i>${esc(SET.store)}</div><span class="regno">セルフレジ ${esc(SET.regno)}</span><span class="sp"></span><span class="netinfo" title="もう1台と つなぐ番号">${netDot()}つなぐ番号 <b>${pairCode()}</b></span><span class="lamp ${LAMP}" title="呼び出しランプ"><i></i></span><span class="clock">${clockText()}</span><button class="hbtn call" data-call>${IC.bell()}店員を呼ぶ</button></header>`;
 }
 const CHK = '<svg viewBox="0 0 24 24" width="14" height="14"><path d="M5 12l5 5 9-10" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function stepsHTML(n){ return `<div class="steps">${STEPS.map((s, i) => `<div class="${i === n ? 'on' : i < n ? 'fin' : ''}"><b>${i < n ? CHK : i + 1}</b>${s}</div>`).join('')}</div>`; }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
 /* ---------- はじめの画面 ---------- */
 function renderStart(){
-  camStop(); R.cart = []; R.bag = null; R.point = false; R.pay = null;
+  camStop(); R.cart = []; R.bag = null; R.point = false; R.pay = null; R.coupons = []; R.walletId = ''; R.pointWid = ''; R.codeHook = null;
   if (LAMP === 'y') setLamp('g');
   $('#start').innerHTML = `${hdr()}<div class="main"><div class="sign" id="sign">${signSlides().map((h, i) => `<div class="slide ${i ? '' : 'on'}">${h}</div>`).join('')}<div class="dots">${signSlides().map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div></div>
     <button class="startbtn" data-go="scan">${IC.cart()}お会計を はじめる<small>画面に タッチしてください</small></button></div>`;
@@ -679,6 +818,8 @@ function rng(seed){ let s = seed % 2147483647 || 1; return () => (s = s * 16807 
 const SALE_KINDS = [['半額', p => Math.round(p / 2)], ['20%引', p => Math.round(p * .8)], ['30円引', p => Math.max(1, p - 30)], ['10%引', p => Math.round(p * .9)]];
 let SALE_CACHE = null;
 function sales(){
+  const ov = LS.get('sc:saleset', null);
+  if (ov){ const m = {}, all = CATALOG.concat(CUSTOM()); Object.entries(ov).forEach(([code, k]) => { const p = all.find(x => x.code === code), s = SALE_KINDS[k]; if (p && s) m[code] = {label:s[0], price:s[1](p.price)}; }); return m; }
   const k = DAYKEY(); if (SALE_CACHE && SALE_CACHE.k === k) return SALE_CACHE.m;
   const r = rng(k * 7 + 13), pool = CATALOG.slice(), m = {};
   for (let i = 0; i < 4 && pool.length; i++){ const p = pool.splice(Math.floor(r() * pool.length), 1)[0], s = SALE_KINDS[i % SALE_KINDS.length]; m[p.code] = {label:s[0], price:s[1](p.price)}; }
@@ -686,11 +827,11 @@ function sales(){
 }
 function withSale(p){ const s = sales()[p.code]; return s && !p.orig ? Object.assign({}, p, {orig:p.price, price:s.price, sale:s.label}) : p; }
 function signSlides(){
-  const sm = sales(), sp = CATALOG.filter(p => sm[p.code]), r = rng(DAYKEY() + 99), rec = CATALOG[Math.floor(r() * CATALOG.length)];
+  const sm = sales(), sp = CATALOG.concat(CUSTOM()).filter(p => sm[p.code]), r = rng(DAYKEY() + 99), rec = CATALOG[Math.floor(r() * CATALOG.length)];
   return [
     `<div class="welcome"><h1>いらっしゃいませ</h1><p>セルフレジをご利用いただき ありがとうございます</p>
       <div class="notes"><div>${IC.scan()}商品のバーコードを スキャナーに かざしてください</div><div>${IC.bag()}マイバッグを ご用意ください</div><div>${IC.person()}わからないときは「店員を呼ぶ」を 押してください</div></div></div>`,
-    `<div class="ad sale"><div class="adh"><b>本日の 特売</b><span>${new Date().getMonth() + 1}月${new Date().getDate()}日 かぎり</span></div><div class="sgrid">${sp.map(p => `<div><i>${art(p)}</i><em>${sm[p.code].label}</em><b>${esc(p.name)}</b><span><s>${yen(p.price)}</s> → <strong>${yen(sm[p.code].price)}</strong></span></div>`).join('')}</div></div>`,
+    `<div class="ad sale"><div class="adh"><b>本日の 特売</b><span>${new Date().getMonth() + 1}月${new Date().getDate()}日 かぎり</span></div><div class="sgrid">${sp.length ? '' : '<p style="grid-column:1/-1;text-align:center;font-weight:800">きょうの 特売は ありません</p>'}${sp.map(p => `<div><i>${art(p)}</i><em>${sm[p.code].label}</em><b>${esc(p.name)}</b><span><s>${yen(p.price)}</s> → <strong>${yen(sm[p.code].price)}</strong></span></div>`).join('')}</div></div>`,
     `<div class="ad rec"><div class="adh"><b>今週の おすすめ</b><span>${esc(SET.store)} イチオシ！</span></div><div class="recb"><i>${art(rec)}</i><div><b>${esc(rec.name)}</b><strong>${yen(rec.price)}</strong><small>税込</small></div></div></div>`,
     `<div class="ad point"><div class="adh"><b>ポイントカード</b><span>お会計のときに 出してね</span></div><div class="big1">100円で <strong>1ポイント</strong></div><p>${IC.bag()}レジ袋は 有料です。マイバッグに ご協力ください</p></div>`
   ];
@@ -724,9 +865,10 @@ async function startScanCam(){
   try { await camStart('reader', SET.cam, code => onScan(code)); if (w) w.classList.add('ok'); }
   catch(e){ if (off) off.innerHTML = `<span>カメラが使えません</span><small>「設定」でカメラを許可してください</small><button data-go="camretry">もう一度</button>`; }
 }
+const cpRows = () => couponCalc().map((x, i) => `<div class="row cpn"><i>${IC.qr()}</i><span class="nm">クーポン ${esc(x.d.name)}${x.why ? `<small>${esc(x.why)}</small>` : ''}</span><span></span><span class="qty"><button data-cpdel="${i}" style="width:auto;padding:0 10px">取消</button></span><span class="am yen">-${yen(x.off)}</span></div>`).join('');
 function drawRows(){
   const rows = $('#rows'); if (!rows) return;
-  rows.innerHTML = R.cart.length ? R.cart.map((x, i) => `<div class="row ${x.p.code === R.lastAdd ? 'new' : ''}"><i>${art(x.p)}</i><span class="nm">${esc(x.p.name)}${x.p.sale ? `<em class="saletag">${esc(x.p.sale)}</em>` : ''}${x.p.loose ? '<small>バーコードのない商品</small>' : ''}</span><span class="pr yen">${x.p.orig ? `<s>${yen(x.p.orig)}</s>` : ''}${yen(x.p.price)}</span><span class="qty"><button data-q="-${i}">−</button><b>${x.q}</b><button data-q="+${i}">＋</button></span><span class="am yen">${yen(x.p.price * x.q)}</span></div>`).join('')
+  rows.innerHTML = R.cart.length ? R.cart.map((x, i) => `<div class="row ${x.p.code === R.lastAdd ? 'new' : ''}"><i>${art(x.p)}</i><span class="nm">${esc(x.p.name)}${x.p.sale ? `<em class="saletag">${esc(x.p.sale)}</em>` : ''}${x.p.loose ? '<small>バーコードのない商品</small>' : ''}</span><span class="pr yen">${x.p.orig ? `<s>${yen(x.p.orig)}</s>` : ''}${yen(x.p.price)}</span><span class="qty"><button data-q="-${i}">−</button><b>${x.q}</b><button data-q="+${i}">＋</button></span><span class="am yen">${yen(x.p.price * x.q)}</span></div>`).join('') + cpRows()
     : `<div class="empty">${IC.scan()}<span>まだ 商品が ありません<br>バーコードを スキャンしてください</span></div>`;
   const n = $('#cnt'), t = $('#tot'), b = $('#ckbtn'); if (n) n.textContent = count() + '点'; if (t) t.textContent = yen(total()); if (b) b.disabled = !R.cart.length;
   if (R.lastAdd){ const r = rows.querySelector('.row.new'); if (r) r.scrollIntoView({block:'nearest'}); }
@@ -740,16 +882,27 @@ function addProd(p, q){
 /* 読んだバーコード */
 function onScan(code){
   if (code === 'NKSTAFF'){ SFX.beep(); staffMenu(); return; }
+  if (R.codeHook){ R.codeHook(code); return; }
   if (curScreen === 'start'){ renderScan(); }
   if (curScreen === 'pay' && R.pay && R.pay.onCode){ R.pay.onCode(code); return; }
   if (curScreen !== 'scan') return;
   if ($('#ov').classList.contains('on')) return;
+  const cp = code.match(/^NKCPN:([A-Z]):(\d{10})$/); if (cp){ applyCoupon(cp[1], cp[2]); return; }
+  if (/^NKPOINT:|^21\d{11}$/.test(code)){ SFX.err(); toast('ポイントカードは お会計のときに 読みます'); return; }
   if (/^NKPAY:|^NKCARD:|^20\d{11}$/.test(code)){ SFX.err(); toast('お支払いの画面で 読んでください'); return; }
   const p = findProd(code);
   if (p){ addProd(p); return; }
   SFX.err(); setLamp('y'); say('この商品は、登録されていません');
   dialog(`<h2>登録されていない商品です</h2><p>バーコード：<b>${esc(code)}</b></p><p>この商品を レジに登録して 追加できます（おうちの人と いっしょに）。</p>
-    <div class="btns"><button class="btn gray" data-d="x">やめる</button><button class="btn blue" data-d="reg">登録して追加</button></div>`, d => { if (d === 'x') closeDlg(); else regProdDlg(code, p2 => { closeDlg(); addProd(p2); }); });
+    <div class="btns"><button class="btn gray" data-d="x">やめる</button>${CUSTOM().length ? '<button class="btn orange" data-d="link">登録した商品に バーコードを 追加</button>' : ''}<button class="btn blue" data-d="reg">新しく 登録して 追加</button></div>`, d => {
+      if (d === 'x') closeDlg(); else if (d === 'link') linkCodeDlg(code); else regProdDlg(code, p2 => { closeDlg(); addProd(p2); }); });
+}
+function linkCodeDlg(code){
+  dialog(`<h2>どの商品に 追加しますか？</h2><p>バーコード <b>${esc(code)}</b> を、登録した商品に 追加します（本の 2つめの バーコード など）</p><div class="slist">${CUSTOM().map((p, i) => `<button data-d="p${i}"><i>${art(p)}</i><span>${esc(p.name)}</span><b>${yen(p.price)}</b></button>`).join('')}</div><div class="btns"><button class="btn gray" data-d="x">やめる</button></div>`, d => {
+    if (d === 'x'){ closeDlg(); return; }
+    const l = CUSTOM(), p = l[+d.slice(1)]; if (!p) return;
+    p.codes = [...new Set((p.codes || []).concat(code))]; LS.set('sc:prods', l); SFX.ok(); toast(`「${p.name}」に バーコードを 追加しました`); closeDlg(); addProd(p);
+  });
 }
 /* ---------- バーコードのない商品 ---------- */
 let looseCat = 0;
@@ -796,9 +949,22 @@ function checkout(){
     SFX.tap(); R.bag = d === 'no' ? null : {name:`レジ袋 ${d}`, price:{S:3, M:5, L:7}[d]};
     say('ポイントカードは、お持ちですか');
     dialog(`<h2>ポイントカードは お持ちですか？</h2><p>お買い物 100円ごとに 1ポイント たまります。</p><div class="btns"><button class="btn gray" data-d="no">持っていない</button><button class="btn blue" data-d="yes">持っている</button></div>`, d2 => {
-      SFX.tap(); R.point = d2 === 'yes'; closeDlg(); if (R.point) toast(`ポイントカードを 読みました（+${Math.floor(total() / 100)}ポイント）`); renderMethod();
+      SFX.tap(); if (d2 !== 'yes'){ R.point = false; closeDlg(); renderMethod(); return; } pointScan();
     });
   });
+}
+function pointScan(){
+  say('ポイントカードを、スキャナーにかざしてください');
+  dialog(`<h2>ポイントカードを かざしてください</h2><p>お財布アプリの「ポイント」の画面を スキャナーに かざしてください</p><div class="cam ok" style="width:min(380px,80vw);height:240px;max-height:none;margin:0 auto"><div id="ptreader" class="reader"></div><div class="laser"></div><span class="camlabel">スキャナー</span></div><div class="btns"><button class="btn gray" data-d="skip">カードを 読まずに すすむ</button></div>`, () => {
+    SFX.tap(); R.codeHook = null; camStop(); R.point = true; closeDlg(); renderMethod();
+  });
+  R.codeHook = code => {
+    const m = code.match(/^NKPOINT:(\d{10})$/) || code.match(/^21(\d{10})\d$/);
+    if (!m){ SFX.err(); toast('ポイントカードを かざしてください'); return; }
+    R.codeHook = null; camStop(); SFX.ok(); R.point = true; R.pointWid = m[1]; closeDlg(); say('ポイントカードを、読みました');
+    toast(`ポイントカードを 読みました（+${Math.floor(total() / 100)}ポイント）`); renderMethod();
+  };
+  camStart('ptreader', SET.cam, code => onScan(code)).catch(() => {});
 }
 /* ---------- お支払い方法 ---------- */
 function renderMethod(){
@@ -879,7 +1045,7 @@ function cardKey(k){
 }
 function cardApproved(){
   const p = R.pay; p.st = 'ok'; termScr(); SFX.ok();
-  if (p.wid && NETP.peer && NETP.peer.open) peerSendTo('nkself-w-' + p.wid, {t:'pay', kind:'card', amount:total(), store:SET.store});
+  if (p.wid){ R.walletId = p.wid; busPub('w/' + p.wid, {t:'pay', kind:'card', amount:total(), store:SET.store}); }
   if (p.via === 'slot'){ guide('カードを お抜きください'); say('カードを、お抜きください'); }
   else setTimeout(() => finish({kind:'クレジットカード', card:'****3456'}), 1500);
 }
@@ -902,18 +1068,15 @@ async function qrCode(code){
 async function qrPay(wid){
   const p = R.pay; p.st = 'proc'; SFX.beep(); camStop(); guide('お支払い中です…');
   $('#payr').innerHTML = `<div class="done"><div class="spinner"></div><p>お支払い中です</p></div>`;
-  let res = null; if (wid && NETP.peer && NETP.peer.open) res = await peerSendTo('nkself-w-' + wid, {t:'pay', kind:'qr', amount:total(), store:SET.store}, 3000); else await new Promise(r => setTimeout(r, 1200));
+  let res = null; if (wid){ R.walletId = wid; res = await busReq('w/' + wid, {t:'pay', kind:'qr', amount:total(), store:SET.store}, 5000); } if (!res) await new Promise(r => setTimeout(r, 800));
   if (res && res.ok === false){ SFX.err(); say('残高が足りません'); $('#payr').innerHTML = `<div class="done"><h1>残高が 足りません</h1><p>お財布アプリで チャージするか、ほかの お支払い方法を えらんでください</p><button class="btn blue" data-go="method">お支払い方法を 変える</button></div>`; return; }
   SFX.pay(); setTimeout(() => finish({kind:'QRコード決済'}), 900);
 }
 /* ---------- 完了・レシート ---------- */
 function finish(info){
   camStop(); R.pay = null; const t = total(), d = new Date();
-  const lines = R.cart.map(x => x.p.orig ? `<div class="ln"><span>${esc(x.p.name)}${x.q > 1 ? ` ×${x.q}` : ''}</span><span>${yen(x.p.orig * x.q)}</span></div><div class="ln disc"><span>　割引 ${esc(x.p.sale)}</span><span>-${yen((x.p.orig - x.p.price) * x.q)}</span></div>` : `<div class="ln"><span>${esc(x.p.name)}${x.q > 1 ? ` ×${x.q}` : ''}</span><span>${yen(x.p.price * x.q)}</span></div>`).join('') + (R.bag ? `<div class="ln"><span>${R.bag.name}</span><span>${yen(R.bag.price)}</span></div>` : '');
-  const rc = `<div class="receipt"><h3>${esc(SET.store)}</h3><div style="text-align:center">${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}<br>セルフレジ ${esc(SET.regno)}</div><hr>${lines}<hr>
-    <div class="ln"><span>点数</span><span>${count()}点</span></div><div class="ln tot"><span>合計</span><span>${yen(t)}</span></div><div class="ln"><span>（内消費税等</span><span>${yen(Math.floor(t * 8 / 108))}）</span></div><hr>
-    <div class="ln"><span>${info.kind}</span><span>${yen(info.paid || t)}</span></div>${info.change != null ? `<div class="ln"><span>おつり</span><span>${yen(info.change)}</span></div>` : ''}${info.card ? `<div class="ln"><span>カード番号</span><span>${info.card}</span></div>` : ''}
-    ${R.point ? `<hr><div class="ln"><span>今回のポイント</span><span>${Math.floor(t / 100)}P</span></div>` : ''}<hr><div style="text-align:center">お買い上げ ありがとうございました</div></div>`;
+  const rec = makeRecord(info); REG_DONE = {total:rec.total, change:rec.change, points:rec.points, kind:rec.kind};
+  const rc = receiptHTML(rec);
   let left = SET.back;
   $('#done').innerHTML = `${hdr()}${stepsHTML(3)}<div class="done"><h1>ありがとうございました</h1><p>またの ご来店を お待ちしております</p>${rc}<span class="backin" id="backin">${left}秒後に はじめの画面に もどります</span></div>`;
   show('done'); SFX.chime(); setTimeout(() => say('ありがとうございました。またのご来店を、お待ちしております'), 400);
@@ -951,6 +1114,7 @@ function staffMenu(){
     <button data-d="del" ${inCart ? '' : 'disabled'}>${IC.cart()}商品の 取り消し<small>スキャンした商品を 消す</small></button>
     <button data-d="disc" ${inCart ? '' : 'disabled'}>${IC.scan()}値引き<small>半額シール など</small></button>
     <button data-d="stop">${IC.arrowDown()}お会計を 中止<small>はじめの画面へ</small></button>
+    <button data-d="sales">${IC.printer()}売上・履歴<small>お会計の 記録</small></button>
     <button data-d="set">${IC.handy()}設定<small>おとな用</small></button></div>`, d => {
       SFX.tap();
       if (d === 'ok'){ closeDlg(); resumeCam(); say('お待たせしました'); }
@@ -958,11 +1122,12 @@ function staffMenu(){
       else if (d === 'disc') staffPick('disc');
       else if (d === 'stop'){ closeDlg(); renderStart(); }
       else if (d === 'set') openAdmin();
+      else if (d === 'sales') localSales();
     });
 }
 function resumeCam(){ if (curScreen === 'scan') startScanCam(); }
 function staffPick(mode){
-  const kinds = [['半額', p => Math.round(p / 2)], ['20%引', p => Math.round(p * .8)], ['50円引', p => Math.max(1, p - 50)], ['10円引', p => Math.max(1, p - 10)]];
+  const kinds = STAFF_KINDS;
   let sel = -1;
   const draw = () => dialog(`<h2>${mode === 'del' ? '取り消す 商品を えらぶ' : '値引きする 商品を えらぶ'}</h2><div class="slist">${R.cart.map((x, i) => `<button data-d="i${i}" class="${i === sel ? 'on' : ''}"><i>${art(x.p)}</i><span>${esc(x.p.name)}${x.p.sale ? ` <em class="saletag">${esc(x.p.sale)}</em>` : ''}</span><b>${yen(x.p.price)} ×${x.q}</b></button>`).join('')}</div>
     ${mode === 'disc' && sel >= 0 ? `<div class="dkinds">${kinds.map((k, j) => `<button class="btn orange" data-d="k${j}">${k[0]}</button>`).join('')}</div>` : ''}
@@ -990,6 +1155,7 @@ document.addEventListener('click', e => {
   const q = t.closest('[data-q]'); if (q){ SFX.tap(); const s = q.dataset.q, i = +s.slice(1), x = R.cart[i]; if (!x) return;
     if (s[0] === '+') x.q++; else if (x.q > 1) x.q--; else { ask(`「${x.p.name}」を 取り消しますか？`, '取り消す', 'やめる').then(y => { if (y){ R.cart.splice(i, 1); R.lastAdd = ''; drawRows(); } }); return; }
     R.lastAdd = ''; drawRows(); return; }
+  const cd = t.closest('[data-cpdel]'); if (cd){ SFX.tap(); R.coupons.splice(+cd.dataset.cpdel, 1); drawRows(); return; }
   const k = t.closest('[data-k]'); if (k){ cardKey(k.dataset.k); return; }
 });
 document.addEventListener('pointerdown', e => {
@@ -1000,36 +1166,31 @@ document.addEventListener('pointerdown', e => {
   const ic = t.closest('#incard'); if (ic && R.pay && R.pay.kind === 'card' && R.pay.st === 'ok'){ startDrag(e, ic, 1, () => { SFX.tap(); finish({kind:'クレジットカード', card:'****3456'}); }); ic.style.visibility = 'hidden'; return; }
   const ph = t.closest('[data-phone]'); if (ph && R.pay && R.pay.kind === 'qr' && R.pay.st === 'wait'){ startDrag(e, ph, 1, w => { if (w === 'qr') qrPay(null); }); return; }
 });
-/* ---------- ハンディスキャナーから ---------- */
-function regPeerData(d, c){
-  if (!d || d.t !== 'scan') return;
-  if (curScreen === 'start') renderScan();
-  if (curScreen === 'pay' && R.pay && R.pay.onCode){ R.pay.onCode(d.code); c.send({t:'res', ok:true, msg:'お支払いに 使いました'}); return; }
-  if (curScreen !== 'scan'){ c.send({t:'res', ok:false, msg:'いまは 読めません'}); return; }
-  const p = findProd(d.code);
-  onScan(d.code);
-  c.send(p ? {t:'res', ok:true, name:p.name, price:p.price} : {t:'res', ok:false, msg:'登録されていない商品です'});
-}
 
 /* ===================== お財布アプリ（もう1台） ===================== */
 const W = {id:LS.get('sc:wid', ''), tab:'pay', t:0};
 if (!/^\d{10}$/.test(W.id)){ W.id = String(Math.floor(1e9 + Math.random() * 9e9)); LS.set('sc:wid', W.id); }
 const wbal = () => LS.get('sc:wbal', 5000), wsetBal = v => LS.set('sc:wbal', Math.max(0, Math.round(v)));
 const whist = () => LS.get('sc:whist', []);
-function whistAdd(name, v){ const h = whist(); h.unshift({name, v, at:Date.now()}); LS.set('sc:whist', h.slice(0, 30)); }
+function whistAdd(name, v, extra){ const h = whist(); h.unshift(Object.assign({name, v, at:Date.now()}, extra || {})); LS.set('sc:whist', h.slice(0, 40)); }
+const wpts = () => LS.get('sc:wpt', 0);
+function wcpn(){ const d = new Date().toDateString(), c = LS.get('sc:wcpn', null); return c && c.day === d ? c : {day:d, used:[]}; }
 function renderWallet(){
   const b = wbal(), cardNo = `4980 ${W.id.slice(0, 4)} ${W.id.slice(4, 8)} ${W.id.slice(8)}00`;
-  const ean = '20' + W.id, ean13 = ean + janCheck(ean);
+  const ean = '20' + W.id, ean13 = ean + janCheck(ean), pt = '21' + W.id, pt13 = pt + janCheck(pt), cu = wcpn().used, hl = whist();
   const body = {
     pay:`<div class="wcode"><small>お店の人に この画面を 見せてください</small><div class="bc">${eanSVG(ean13)}</div><div class="qr">${qrSVG('NKPAY:' + W.id)}</div><small>レジの カメラに かざすと お支払い</small></div>`,
     card:`<div class="ccard"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-family:sans-serif">なかよしカード</b><span>CREDIT</span></div><div class="chip"></div><div class="no">${cardNo}</div><div class="nm"><span>NAKAYOSHI TARO</span><span>12/30</span></div></div>
       <div class="wcode"><small>レジで「もう1台のカード画面を読む」を押して、このコードを かざす</small><div class="qr">${qrSVG('NKCARD:' + W.id)}</div></div>`,
     charge:`<div class="wcode"><small>チャージ（おうちの人と いっしょに）</small>${[1000, 3000, 5000, 10000].map(v => `<button class="btn blue" style="width:100%" data-wc="${v}">＋${v.toLocaleString()}円</button>`).join('')}</div>`,
-    hist:`<div class="whist">${whist().map(h => `<div><span>${esc(h.name)}<br><small style="color:#8a97a6">${new Date(h.at).toLocaleString('ja-JP')}</small></span><b class="yen" style="color:${h.v < 0 ? '#d93025' : '#13a05a'}">${h.v < 0 ? '−' : '＋'}${yen(Math.abs(h.v))}</b></div>`).join('') || '<div>まだ ありません</div>'}</div>`
+    point:`<div class="ptcard"><div class="pth"><b>なかよし ポイントカード</b><span>No.${W.id}</span></div><div class="ptnum"><small>いまの ポイント</small><b>${wpts()}<span>P</span></b></div></div>
+      <div class="wcode"><small>お会計で「ポイントカードを 持っている」を えらんで、ここを かざす</small><div class="bc">${eanSVG(pt13)}</div><div class="qr">${qrSVG('NKPOINT:' + W.id)}</div></div>`,
+    coupon:`<div class="cpns">${COUPONS.map(c => { const u = cu.includes(c.id); return `<div class="cpn ${u ? 'used' : ''}"><div class="cpl"><b>${esc(c.name)}</b><small>${c.min ? yen(c.min) + ' 以上の お買い物で' : c.what + 'に 使えます'}　きょう 1回だけ</small></div>${u ? '<em>使用済み</em>' : `<button class="btn orange" data-wcp="${c.id}">使う</button>`}</div>`; }).join('')}</div>`,
+    hist:`<div class="whist">${hl.map((h, i) => `<div ${h.rec ? `data-wrec="${i}" class="hasrec"` : ''}><span>${esc(h.name)}${h.rec ? '<em class="rtag">レシート</em>' : ''}<br><small style="color:#8a97a6">${new Date(h.at).toLocaleString('ja-JP')}</small></span>${h.v ? `<b class="yen" style="color:${h.v < 0 ? '#d93025' : '#13a05a'}">${h.v < 0 ? '−' : '＋'}${yen(Math.abs(h.v))}</b>` : `<b class="yen" style="color:#5d6b7a">${esc(h.note || '')}</b>`}</div>`).join('') || '<div>まだ ありません</div>'}</div>`
   }[W.tab];
-  $('#wallet').innerHTML = `<div class="wtop"><span class="t">なかよしペイ</span><button class="hbtn" data-wmode>モード</button></div>
+  $('#wallet').innerHTML = `<div class="wtop"><span class="t">なかよしペイ</span><span class="netinfo">${netDot()}</span><button class="hbtn" data-wmode>モード</button></div>
     <div class="wbal"><small>残高</small><b class="yen">${yen(b)}</b></div>
-    <div class="wtabs">${[['pay', '支払う'], ['card', 'カード'], ['charge', 'チャージ'], ['hist', '履歴']].map(([k, n]) => `<button data-wt="${k}" class="${W.tab === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+    <div class="wtabs">${[['pay', '支払う'], ['card', 'カード'], ['point', 'ポイント'], ['coupon', 'クーポン'], ['charge', 'チャージ'], ['hist', '履歴']].map(([k, n]) => `<button data-wt="${k}" class="${W.tab === k ? 'on' : ''}">${n}</button>`).join('')}</div>
     <div class="wbody">${body}</div><div class="wpaid" id="wpaid"></div>`;
   show('wallet');
 }
@@ -1037,28 +1198,41 @@ function walletPaid(t){
   const ov = $('#wpaid'); if (!ov) return;
   ov.innerHTML = t; ov.classList.add('on'); setTimeout(() => { ov.classList.remove('on'); renderWallet(); }, 3200);
 }
-function walletData(d, c){
-  if (!d || d.t !== 'pay') return;
-  if (d.kind === 'card'){ whistAdd(`${d.store}（カード）`, -d.amount); SFX.pay(); walletPaid(`<span>カードで お支払い</span><b class="yen">${yen(d.amount)}</b><span>${esc(d.store)}</span>`); c.send({ok:true}); return; }
-  const b = wbal();
-  if (b < d.amount){ SFX.err(); walletPaid(`<span>残高が 足りません</span><b class="yen">${yen(d.amount)}</b><span>チャージしてね</span>`); c.send({ok:false, bal:b}); return; }
-  wsetBal(b - d.amount); whistAdd(d.store, -d.amount); SFX.pay(); say('お支払いが完了しました');
-  walletPaid(`<span>お支払い 完了</span><b class="yen">${yen(d.amount)}</b><span>${esc(d.store)}　残高 ${yen(b - d.amount)}</span>`); c.send({ok:true, bal:b - d.amount});
+function walletBus(m, reply){
+  if (m.t === 'pay'){
+    const amt = Math.max(0, Math.round(+m.amount || 0)), store = String(m.store || 'お店');
+    if (m.kind === 'card'){ whistAdd(`${store}（クレジットカード）`, -amt, {kind:'card'}); SFX.pay(); walletPaid(`<span>カードで お支払い</span><b class="yen">${yen(amt)}</b><span>${esc(store)}</span>`); return reply({ok:true}); }
+    const b = wbal();
+    if (b < amt){ SFX.err(); walletPaid(`<span>残高が 足りません</span><b class="yen">${yen(amt)}</b><span>チャージしてね</span>`); return reply({ok:false, bal:b}); }
+    wsetBal(b - amt); whistAdd(`${store}（QRコード決済）`, -amt, {kind:'qr'}); SFX.pay(); say('お支払いが完了しました');
+    walletPaid(`<span>お支払い 完了</span><b class="yen">${yen(amt)}</b><span>${esc(store)}　残高 ${yen(b - amt)}</span>`); return reply({ok:true, bal:b - amt});
+  }
+  if (m.t === 'receipt' && m.rec && Array.isArray(m.rec.items)){
+    const r = m.rec, h = whist();
+    const hit = h.find(x => !x.rec && Date.now() - x.at < 180000 && -x.v === r.total);
+    if (hit) hit.rec = r; else h.unshift({name:`${r.store}（${r.kind}）`, v:0, note:yen(r.total), at:Date.now(), rec:r});
+    LS.set('sc:whist', h.slice(0, 40));
+    let pts = 0; if (r.points && r.pointWid === W.id){ pts = Math.max(0, Math.round(+r.points || 0)); LS.set('sc:wpt', wpts() + pts); }
+    const used = (r.coupons || []).filter(c => c.off).map(c => c.id); if (used.length){ const c = wcpn(); c.used = [...new Set(c.used.concat(used))]; LS.set('sc:wcpn', c); }
+    setTimeout(() => { SFX.chime(); toast(`電子レシートが 届きました${pts ? `　ポイント +${pts}P` : ''}`, 3500); if (curScreen === 'wallet' && !$('#wpaid.on')) renderWallet(); }, 3400);
+  }
 }
 document.addEventListener('click', e => {
   if (curScreen !== 'wallet') return;
   const t = e.target.closest('[data-wt]'); if (t){ SFX.tap(); W.tab = t.dataset.wt; renderWallet(); return; }
   const c = e.target.closest('[data-wc]'); if (c){ const v = +c.dataset.wc; wsetBal(wbal() + v); whistAdd('チャージ', v); SFX.coin(); toast(`${yen(v)} チャージしました`); renderWallet(); return; }
+  const cp = e.target.closest('[data-wcp]'); if (cp){ SFX.tap(); const c = COUPONS.find(x => x.id === cp.dataset.wcp); dialog(`<h2>クーポン</h2><p style="font-size:20px;font-weight:900">${esc(c.name)}</p><div class="qr" style="width:240px;margin:0 auto">${qrSVG('NKCPN:' + c.id + ':' + W.id)}</div><p>レジで 商品を スキャンするときに、この QR を かざしてね</p><div class="btns"><button class="btn gray" data-d="x">とじる</button></div>`, () => closeDlg()); return; }
+  const wr = e.target.closest('[data-wrec]'); if (wr){ const h = whist()[+wr.dataset.wrec]; if (h && h.rec){ SFX.tap(); recDlg(h.rec); } return; }
   if (e.target.closest('[data-wmode]')) renderMode();
 });
-function startWallet(){ renderWallet(); peerOpen('nkself-w-' + W.id, walletData).catch(() => toast('つなぐ準備が できませんでした（インターネットを確認）', 3000)); }
+function startWallet(){ renderWallet(); busSub('w/' + W.id, walletBus); }
 
 /* ===================== ハンディスキャナー（もう1台） ===================== */
-const HS = {code:'', conn:null};
+const HS = {code:'', ok:false};
 function renderScanner(){
-  $('#scanner').innerHTML = `<div class="top">${IC.handy()}<span style="flex:1">ハンディスキャナー</span><button class="hbtn" data-smode>モード</button></div>
+  $('#scanner').innerHTML = `<div class="top">${IC.handy()}<span style="flex:1">ハンディスキャナー</span><span class="netinfo">${netDot()}</span><button class="hbtn" data-smode>モード</button></div>
     <div class="camwrap"><div id="sreader"></div></div>
-    <div class="bottom"><div class="last" id="slast">${HS.conn ? 'バーコードを 読んでください' : 'レジと つないでください'}</div><div class="st" id="sst"></div>
+    <div class="bottom"><div class="last" id="slast">${HS.ok ? 'バーコードを 読んでください' : 'レジと つないでください'}</div><div class="st" id="sst"></div>
       <div class="pair"><span>レジの番号</span><input id="scode" inputmode="numeric" maxlength="4" value="${esc(HS.code)}"><button class="btn green" data-sconnect style="padding:10px 16px;font-size:17px">つなぐ</button></div></div>`;
   show('scanner');
   camStart('sreader', 'environment', code => scannerSend(code)).catch(() => { $('#sst').textContent = 'カメラが 使えません'; });
@@ -1066,20 +1240,19 @@ function renderScanner(){
 async function scannerConnect(){
   const code = ($('#scode').value || '').trim(); if (!/^\d{4}$/.test(code)){ toast('4けたの番号を 入れてください'); return; }
   HS.code = code; LS.set('sc:hscode', code); $('#sst').textContent = 'つないでいます…';
-  try {
-    const p = NETP.peer && !NETP.peer.destroyed ? NETP.peer : await peerOpen('nkself-h-' + Math.random().toString(36).slice(2, 10), () => {});
-    const c = p.connect('nkself-reg-' + code, {reliable:true});
-    c.on('open', () => { HS.conn = c; $('#sst').textContent = `レジ ${code} と つながりました`; $('#slast').textContent = 'バーコードを 読んでください'; SFX.ok(); });
-    c.on('data', d => { if (d && d.t === 'res'){ $('#slast').textContent = d.ok ? (d.name ? `${d.name}　${yen(d.price)}` : d.msg) : d.msg; if (!d.ok) SFX.err(); } });
-    c.on('close', () => { HS.conn = null; $('#sst').textContent = 'レジとの つながりが 切れました'; });
-    c.on('error', () => { $('#sst').textContent = 'つなげませんでした。番号を 確かめてください'; });
-    setTimeout(() => { if (!HS.conn) $('#sst').textContent = 'つなげませんでした。レジが「レジ」の画面か 確かめてください'; }, 6000);
-  } catch(e){ $('#sst').textContent = 'つなげませんでした（インターネットを確認）'; }
+  await busReady(8000);
+  const r = await busReq('reg/' + code, {t:'hello'}, 6000);
+  if (curScreen !== 'scanner') return;
+  if (r){ HS.ok = true; $('#sst').textContent = `${r.store} セルフレジ${r.regno}（${code}）と つながりました`; $('#slast').textContent = 'バーコードを 読んでください'; SFX.ok(); }
+  else { HS.ok = false; SFX.err(); $('#sst').textContent = busOK() ? 'レジが 見つかりません。レジで「レジ」の画面を ひらいて、番号を 確かめてください' : 'インターネットに つながりません'; }
 }
-function scannerSend(code){
+async function scannerSend(code){
   SFX.beep();
-  if (!HS.conn || !HS.conn.open){ $('#slast').textContent = `読みました：${code}（レジと つないでください）`; return; }
-  HS.conn.send({t:'scan', code}); $('#slast').textContent = '送りました…';
+  if (!HS.ok){ $('#slast').textContent = `読みました：${code}（レジと つないでください）`; return; }
+  $('#slast').textContent = '送っています…';
+  const d = await busReq('reg/' + HS.code, {t:'scan', code}, 5000);
+  if (!d){ SFX.err(); $('#slast').textContent = 'レジに 届きませんでした'; return; }
+  $('#slast').textContent = d.ok ? (d.name ? `${d.name}　${yen(d.price)}` : d.msg) : d.msg; if (!d.ok) SFX.err();
 }
 document.addEventListener('click', e => {
   if (curScreen !== 'scanner') return;
@@ -1105,15 +1278,15 @@ function openAdmin(){
     <div class="rowa"><span class="lab">お店の名前</span><input id="aStore" value="${esc(SET.store)}" maxlength="16"><span class="lab" style="min-width:auto">レジ番号</span><input id="aReg" value="${esc(SET.regno)}" maxlength="3" style="width:70px"></div>
     <div class="rowa"><span class="lab">店員番号（4けた）</span><input id="aStaff" inputmode="numeric" maxlength="4" value="${esc(SET.staff || '0000')}" style="width:110px"><small style="font-weight:700;color:#5d6b7a">「店員を呼ぶ」→「店員の方はこちら」で使う</small></div>
     <div class="rowa"><span class="lab">終わってから もどるまで</span><input id="aBack" type="number" min="3" max="30" value="${SET.back}" style="width:90px">秒</div>
-    <div class="rowa"><span class="lab">ハンディスキャナー</span>レジの番号 <b style="font-size:28px;letter-spacing:.2em">${pairCode()}</b><span style="width:110px;display:inline-block">${qrSVG(url)}</span><small>もう1台で このQRを読むか、番号を入れる</small></div>
+    <div class="rowa"><span class="lab">ハンディスキャナー</span>レジの番号 <b style="font-size:28px;letter-spacing:.2em">${pairCode()}</b><span style="width:110px;display:inline-block">${qrSVG(url)}</span><small>ハンディスキャナー・お客さま用画面・店員端末は この番号で つなぐ（ハンディは QRでも OK）</small></div>
     <div class="rowa"><span class="lab">登録した商品</span><button class="btn gray" style="font-size:16px;padding:10px 14px" data-d="newp">商品を登録</button><button class="btn gray" style="font-size:16px;padding:10px 14px" data-d="print">バーコードを印刷</button></div>
-    <div class="plist">${CUSTOM().map((p, i) => `<div><i>${art(p)}</i><span>${esc(p.name)}</span><code>${esc(p.code)}</code><span class="sp"></span><b class="yen">${yen(p.price)}</b><button class="tog" data-d="del${i}">けす</button></div>`).join('') || '<div>まだ ありません（読めない本物のバーコードを登録できます）</div>'}</div>
+    <div class="plist">${CUSTOM().map((p, i) => `<div><i>${art(p)}</i><span>${esc(p.name)}</span><code>${esc(p.code)}${(p.codes || []).length ? ` ほか${p.codes.length}こ` : ''}</code><span class="sp"></span><b class="yen">${yen(p.price)}</b><button class="tog" data-d="edit${i}">編集</button><button class="tog" data-d="del${i}">けす</button></div>`).join('') || '<div>まだ ありません（読めない本物のバーコードを登録できます）</div>'}</div>
     <div class="rowa"><span class="lab">モード</span><button class="tog" data-d="mode">モードをえらぶ（レジ・お財布・スキャナー）</button></div>
     </div><div class="btns"><button class="btn green" data-d="close">とじる</button></div>`, d => {
       SFX.tap();
       if (d === 'sound'){ SET.sound = !SET.sound; } else if (d === 'voice'){ SET.voice = !SET.voice; } else if (d.startsWith('zm')) SET.zoom = +d.slice(2); else if (d === 'mir1') SET.mirror = true; else if (d === 'mir0') SET.mirror = false; else if (d === 'camu') SET.cam = 'user'; else if (d === 'came') SET.cam = 'environment';
       else if (d === 'upd'){ checkUpdate(true); return; } else if (d === 'newp'){ regProdDlg('', () => openAdmin()); return; } else if (d === 'print'){ closeDlg(); renderPrint(); return; }
-      else if (d === 'mode'){ closeDlg(); renderMode(); return; } else if (d.startsWith('del')){ const l = CUSTOM(); l.splice(+d.slice(3), 1); LS.set('sc:prods', l); }
+      else if (d === 'mode'){ closeDlg(); renderMode(); return; } else if (d.startsWith('edit')){ const p = CUSTOM()[+d.slice(4)]; if (p) regProdDlg(p.code, () => openAdmin(), p); return; } else if (d.startsWith('del')){ const l = CUSTOM(); l.splice(+d.slice(3), 1); LS.set('sc:prods', l); }
       else if (d === 'close'){ SET.staff = (($('#aStaff').value || '').replace(/\D/g, '') + '0000').slice(0, 4); SET.store = ($('#aStore').value || 'なかよしマート').trim(); SET.regno = ($('#aReg').value || '01').trim(); SET.back = Math.max(3, Math.min(30, +$('#aBack').value || 5)); saveSet(); closeDlg(); if (curScreen === 'scan') renderScan(); else renderStart(); return; }
       saveSet(); draw();
     });
@@ -1122,13 +1295,21 @@ function openAdmin(){
 document.addEventListener('input', e => { if (e.target.id !== 'aVol') return; SET.vol = +e.target.value; saveSet(); const t = $('#aVolT'); if (t) t.textContent = SET.vol; });
 document.addEventListener('change', e => { if (e.target.id === 'aVol'){ SFX.beep(); say('音量を変えました'); } });
 /* 商品を登録 */
-function regProdDlg(code, done){
+function regProdDlg(code, done, edit){
   const cols = ['#d8343a', '#ff9a1f', '#f2c21b', '#3e9b4f', '#2f8fd8', '#8e44ad', '#f06fa0', '#6b3d1e', '#7a8794'];
-  let a = 'box', c = cols[0], img = '', f = {code:code || '', name:'', price:'100'};
-  const keep = () => { if ($('#pc')) f = {code:$('#pc').value, name:$('#pn').value, price:$('#pp').value}; };
+  let a = 'box', c = cols[0], img = '', codes = [code || ''], f = {name:'', price:'100'}, priceTouched = false, camOn = false, usedCam = false;
+  if (edit){ codes = [edit.code].concat(edit.codes || []); f = {name:edit.name, price:String(edit.price)}; priceTouched = true; c = edit.c || c; if (edit.img){ img = edit.img; a = 'img'; } else a = edit.art || 'box'; }
+  else if (isBookCode(code)){ a = 'book'; c = '#2f8fd8'; f.name = '本'; }
+  const auto = () => { const bp = bookPrice(codes); if (bp && !priceTouched) f.price = String(bp); };
+  auto();
+  const keep = () => { if (!$('#pn')) return; codes = $$('.pcx').map(e => e.value.trim()); f = {name:$('#pn').value, price:$('#pp').value}; };
+  const stopCam = () => { if (camOn){ camOn = false; camStop(); } };
   const draw = () => {
-    dialog(`<h2>商品を 登録</h2><div class="adm">
-    <div class="rowa"><span class="lab">バーコード</span><input id="pc" inputmode="numeric" value="${esc(f.code)}" placeholder="13けた など"></div>
+    dialog(`<h2>${edit ? '商品を 編集' : '商品を 登録'}</h2><div class="adm">
+    <div class="rowa" style="align-items:flex-start"><span class="lab">バーコード<small style="display:block;font-size:12px;color:#5d6b7a">いくつでも OK</small></span><div class="pcodes2">${codes.map((x, i) => `<div><input class="pcx" inputmode="numeric" value="${esc(x)}" placeholder="13けた など">${codes.length > 1 ? `<button class="tog" data-d="rc${i}">けす</button>` : ''}</div>`).join('')}
+      <div><button class="tog" data-d="addc">＋ 入力して 追加</button><button class="tog" data-d="camc">${camOn ? 'カメラを とめる' : 'カメラで 読んで 追加'}</button></div>
+      ${camOn ? `<div class="cam ok" style="width:min(340px,70vw);height:200px;max-height:none"><div id="rpreader" class="reader"></div><div class="laser"></div><span class="camlabel">追加する バーコード</span></div>` : ''}
+      ${codes.some(isBookCode) ? '<small class="bookhint">本は うらの 上と下、2つの バーコードを 両方 登録すると、どっちを 読んでも OK。下の段（192…）から 値段も 自動で 入ります。</small>' : ''}</div></div>
     <div class="rowa"><span class="lab">商品名</span><input id="pn" maxlength="20" value="${esc(f.name)}" placeholder="れい：ノート"></div>
     <div class="rowa"><span class="lab">ねだん（円）</span><input id="pp" type="number" min="1" max="99999" value="${esc(f.price)}" style="width:120px"></div>
     <div class="rowa"><span class="lab">絵</span>
@@ -1136,20 +1317,29 @@ function regProdDlg(code, done){
       <button class="tog ${a === 'none' ? 'on' : ''}" data-d="a:none">なし</button></div>
     <div class="artgrid">${ART_GROUPS.map(([g, l]) => `<div class="artsec">${g}</div>` + l.map(x => `<button class="tog ${x === a ? 'on' : ''}" data-d="a:${x}"><span>${ART[x](c)}</span></button>`).join('')).join('')}</div>
     <div class="rowa"><span class="lab">色</span>${cols.map(x => `<button class="tog ${x === c ? 'on' : ''}" data-d="c:${x}" style="width:40px;height:40px;padding:0;background:${x}"></button>`).join('')}</div></div>
-    <div class="btns"><button class="btn gray" data-d="x">やめる</button><button class="btn green" data-d="ok">登録する</button></div>`, d => {
+    <div class="btns"><button class="btn gray" data-d="x">やめる</button><button class="btn green" data-d="ok">${edit ? '保存する' : '登録する'}</button></div>`, d => {
       keep();
       if (d.startsWith('a:')){ SFX.tap(); a = d.slice(2); draw(); return; }
       if (d.startsWith('c:')){ SFX.tap(); c = d.slice(2); if (a === 'img' || a === 'none') a = 'box'; draw(); return; }
-      if (d === 'x'){ closeDlg(); return; }
+      if (d === 'addc'){ SFX.tap(); codes.push(''); draw(); const l = $$('.pcx'); l[l.length - 1].focus(); return; }
+      if (d.startsWith('rc')){ SFX.tap(); codes.splice(+d.slice(2), 1); draw(); return; }
+      if (d === 'camc'){ SFX.tap(); if (camOn){ stopCam(); draw(); return; } camOn = true; usedCam = true; draw(); return; }
+      if (d === 'x'){ stopCam(); closeDlg(); if (usedCam && curScreen === 'scan') startScanCam(); return; }
       if (d === 'ok'){
-        const p = {code:f.code.trim(), name:f.name.trim(), price:Math.max(1, Math.min(99999, Math.round(+f.price || 0))), art:a === 'img' ? 'box' : a, c};
+        const list = [...new Set(codes.map(x => x.trim()).filter(Boolean))];
+        const p = {code:list[0] || '', codes:list.slice(1), name:f.name.trim(), price:Math.max(1, Math.min(99999, Math.round(+f.price || 0))), art:a === 'img' ? 'box' : a, c};
         if (a === 'img' && img) p.img = img;
         if (!p.code || !p.name){ SFX.err(); toast('バーコードと 商品名を 入れてください'); return; }
-        const l = CUSTOM().filter(x => x.code !== p.code); l.push(p); LS.set('sc:prods', l);
+        stopCam();
+        const l = CUSTOM().filter(x => !list.includes(x.code) && !(edit && x.code === edit.code)); if (edit){ const i = CUSTOM().findIndex(x => x.code === edit.code); l.splice(Math.max(0, Math.min(l.length, i)), 0, p); } else l.push(p); LS.set('sc:prods', l);
         if (!CUSTOM().some(x => x.code === p.code)){ SFX.err(); toast('保存できませんでした（画像が多すぎるかも）'); return; }
-        SFX.ok(); toast('登録しました'); done(p);
+        SFX.ok(); toast(edit ? '保存しました' : list.length > 1 ? `登録しました（バーコード ${list.length}こ）` : '登録しました'); done(p);
+        if (usedCam && curScreen === 'scan' && !$('#ov').classList.contains('on')) startScanCam();
       }
     });
+    $('#pp').oninput = () => { priceTouched = true; };
+    $$('.pcx').forEach(e => e.onchange = () => { keep(); const before = f.price; auto(); if (f.price !== before) $('#pp').value = f.price; });
+    if (camOn) camStart('rpreader', SET.cam, x => { keep(); if (codes.includes(x)){ SFX.err(); toast('その バーコードは もう 入っています'); return; } SFX.beep(); if (codes.length === 1 && !codes[0]) codes[0] = x; else codes.push(x); if (isBookCode(x) && a === 'box'){ a = 'book'; if (!f.name) f.name = '本'; } auto(); stopCam(); draw(); toast('バーコードを 追加しました'); }).catch(() => { camOn = false; toast('カメラが 使えません'); });
     $('#pf').onchange = e => {
       const file = e.target.files && e.target.files[0]; if (!file) return;
       keep();
@@ -1182,6 +1372,8 @@ function renderMode(){
     <button data-mode="register">${IC.scan()}レジ<small>iPadで セルフレジ</small></button>
     <button data-mode="wallet">${IC.phone()}お財布アプリ<small>もう1台で QR決済・カード</small></button>
     <button data-mode="scanner">${IC.handy()}ハンディスキャナー<small>もう1台の カメラで 読んで レジへ</small></button>
+    <button data-mode="display">${IC.person()}お客さま用 画面<small>もう1台に 商品と 合計を 表示</small></button>
+    <button data-mode="staff">${IC.bell()}店員端末<small>呼び出し・売上・特売を 管理</small></button>
     <button data-mode="print">${IC.printer()}バーコード印刷<small>商品カードを 印刷</small></button></div>
     <div style="text-align:center;padding:0 0 20px;color:#5d6b7a;font-weight:700">v${VERSION}　あとで変えるときは、レジの お店の名前を 2秒 長押し →「モードをえらぶ」</div>`;
   show('mode');
@@ -1190,18 +1382,256 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-mode
 function go(m, arg){
   ac();
   if (m !== 'print') LS.set('sc:mode', m);
-  if (m === 'register'){ renderStart(); peerOpen('nkself-reg-' + pairCode(), regPeerData).catch(() => {}); }
+  if (m === 'register'){ renderStart(); busSub('reg/' + pairCode(), regBus); regStateLoop(); }
+  else if (m === 'display') startDisplay(arg);
+  else if (m === 'staff') startStaff(arg);
   else if (m === 'wallet') startWallet();
   else if (m === 'scanner'){ if (arg) HS.code = arg; else HS.code = LS.get('sc:hscode', ''); renderScanner(); if (arg) setTimeout(scannerConnect, 300); }
   else if (m === 'print') renderPrint();
   else renderMode();
 }
 
+/* ===================== クーポン ===================== */
+const COUPONS = [
+  {id:'A', name:'お会計から 50円引', min:300, off:s => 50},
+  {id:'B', name:'お会計から 10%引', min:500, off:s => Math.floor(s * .1)},
+  {id:'C', name:'飲みもの 1本 30円引', arts:['bottle', 'can', 'carton', 'juicebox'], each:30, what:'飲みもの'},
+  {id:'D', name:'おかし 1こ 20円引', arts:['snack', 'candy', 'ice'], each:20, what:'おかし'}
+];
+const subtotal = () => R.cart.reduce((s, x) => s + x.p.price * x.q, 0);
+/* それぞれのクーポンで いくら引けるか（条件に合わないときは 0 と 理由） */
+function couponCalc(){
+  const sub = subtotal();
+  return (R.coupons || []).map(c => {
+    const d = COUPONS.find(x => x.id === c.id); if (!d) return {c, d:{name:'クーポン'}, off:0, why:'使えません'};
+    if (d.min && sub < d.min) return {c, d, off:0, why:`${yen(d.min)} 以上で 使えます`};
+    if (d.arts){ const x = R.cart.find(x => d.arts.includes(x.p.art)); if (!x) return {c, d, off:0, why:`${d.what}が ありません`}; return {c, d, off:Math.min(d.each, x.p.price)}; }
+    return {c, d, off:Math.min(sub, d.off(sub))};
+  });
+}
+const couponOff = () => couponCalc().reduce((s, x) => s + x.off, 0);
+function applyCoupon(id, wid){
+  const d = COUPONS.find(x => x.id === id); if (!d){ SFX.err(); toast('使えない クーポンです'); return; }
+  R.coupons = R.coupons || [];
+  if (R.coupons.some(c => c.id === id)){ SFX.err(); toast('この クーポンは もう 読みました'); return; }
+  R.coupons.push({id, wid}); if (!R.walletId) R.walletId = wid;
+  SFX.ok(); say('クーポンを、読みました'); drawRows();
+  const g = $('#guide span'); if (g) g.textContent = `クーポン「${d.name}」`;
+}
+/* ===================== 売上の記録・レシート ===================== */
+const jrnl = () => LS.get('sc:jrnl', []);
+function jrnlAdd(r){ const l = jrnl(); l.unshift(r); LS.set('sc:jrnl', l.slice(0, 200)); }
+function receiptHTML(r){
+  const d = new Date(r.at), two = n => String(n).padStart(2, '0');
+  const lines = r.items.map(x => x.orig ? `<div class="ln"><span>${esc(x.name)}${x.q > 1 ? ` ×${x.q}` : ''}</span><span>${yen(x.orig * x.q)}</span></div><div class="ln disc"><span>　割引 ${esc(x.sale)}</span><span>-${yen((x.orig - x.price) * x.q)}</span></div>` : `<div class="ln"><span>${esc(x.name)}${x.q > 1 ? ` ×${x.q}` : ''}</span><span>${yen(x.price * x.q)}</span></div>`).join('')
+    + (r.bag ? `<div class="ln"><span>${esc(r.bag.name)}</span><span>${yen(r.bag.price)}</span></div>` : '')
+    + (r.coupons || []).filter(c => c.off).map(c => `<div class="ln disc"><span>クーポン ${esc(c.name)}</span><span>-${yen(c.off)}</span></div>`).join('');
+  return `<div class="receipt"><h3>${esc(r.store)}</h3><div style="text-align:center">${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${two(d.getHours())}:${two(d.getMinutes())}<br>セルフレジ ${esc(r.regno)}　No.${String(r.no || 0).padStart(4, '0')}</div><hr>${lines}<hr>
+    <div class="ln"><span>点数</span><span>${r.count}点</span></div><div class="ln tot"><span>合計</span><span>${yen(r.total)}</span></div><div class="ln"><span>（内消費税等</span><span>${yen(Math.floor(r.total * 8 / 108))}）</span></div><hr>
+    <div class="ln"><span>${esc(r.kind)}</span><span>${yen(r.paid || r.total)}</span></div>${r.change != null ? `<div class="ln"><span>おつり</span><span>${yen(r.change)}</span></div>` : ''}${r.card ? `<div class="ln"><span>カード番号</span><span>${esc(r.card)}</span></div>` : ''}
+    ${r.points ? `<hr><div class="ln"><span>今回のポイント</span><span>${r.points}P</span></div>${r.pointWid ? `<div class="ln"><span>ポイントカード</span><span>****${esc(String(r.pointWid).slice(-4))}</span></div>` : ''}` : ''}<hr><div style="text-align:center">お買い上げ ありがとうございました</div></div>`;
+}
+/* レジで 会計が終わったら：記録して、お財布アプリへ 電子レシート */
+function makeRecord(info){
+  const t = total(), no = (LS.get('sc:recno', 0) + 1) % 10000; LS.set('sc:recno', no);
+  const r = {id:Date.now().toString(36), no, at:Date.now(), store:SET.store, regno:SET.regno,
+    items:R.cart.map(x => ({code:x.p.code, name:x.p.name, price:x.p.price, orig:x.p.orig || 0, sale:x.p.sale || '', q:x.q})),
+    bag:R.bag, coupons:couponCalc().map(x => ({id:x.c.id, name:x.d.name, off:x.off})), count:count(), total:t,
+    kind:info.kind, paid:info.paid || t, change:info.change == null ? null : info.change, card:info.card || '',
+    points:R.point ? Math.floor(t / 100) : 0, pointWid:R.pointWid || '', wid:R.walletId || R.pointWid || ''};
+  jrnlAdd(r);
+  if (r.wid) busPub('w/' + r.wid, {t:'receipt', rec:r});
+  return r;
+}
+/* 売上の画面（レジでも 店員端末でも 使う） */
+let SALES_VIEW = [];
+function salesHTML(list){
+  SALES_VIEW = list;
+  const today = new Date().toDateString(), td = list.filter(r => new Date(r.at).toDateString() === today);
+  const sum = td.reduce((s, r) => s + r.total, 0), top = {}, kinds = {};
+  td.forEach(r => { r.items.forEach(x => top[x.name] = (top[x.name] || 0) + x.q); kinds[r.kind] = (kinds[r.kind] || 0) + r.total; });
+  const tops = Object.entries(top).sort((a, b) => b[1] - a[1]).slice(0, 5), two = n => String(n).padStart(2, '0');
+  return `<div class="sales"><div class="ssum"><div><small>今日の 売上</small><b class="yen">${yen(sum)}</b></div><div><small>お客さん</small><b>${td.length}人</b></div><div><small>1人あたり</small><b class="yen">${yen(td.length ? Math.round(sum / td.length) : 0)}</b></div></div>
+    <div class="scols"><div><h3>よく売れた 商品</h3>${tops.length ? `<ol class="stop">${tops.map(([n, q]) => `<li><span>${esc(n)}</span><b>${q}こ</b></li>`).join('')}</ol>` : '<p class="none">まだ ありません</p>'}</div>
+    <div><h3>お支払い方法</h3>${Object.keys(kinds).length ? Object.entries(kinds).map(([k, v]) => `<div class="skind"><span>${esc(k)}</span><b class="yen">${yen(v)}</b></div>`).join('') : '<p class="none">まだ ありません</p>'}</div></div>
+    <h3>レシート（${list.length}まい）</h3><div class="srec">${list.slice(0, 80).map((r, i) => { const d = new Date(r.at); return `<button data-rec="${i}"><span>${d.getMonth() + 1}/${d.getDate()} ${two(d.getHours())}:${two(d.getMinutes())}</span><span>${r.count}点</span><span>${esc(r.kind)}</span><b class="yen">${yen(r.total)}</b></button>`; }).join('') || '<p class="none">まだ ありません</p>'}</div></div>`;
+}
+function recDlg(r, back){
+  dialog(`<div class="recwrap">${receiptHTML(r)}</div><div class="btns"><button class="btn gray" data-d="x">もどる</button></div>`, () => { SFX.tap(); back ? back() : closeDlg(); });
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-rec]'); if (!b) return; const r = SALES_VIEW[+b.dataset.rec]; if (!r) return; SFX.tap(); recDlg(r, b.closest('#ov') ? localSales : null); });
+/* レジ本体の「売上・履歴」 */
+function localSales(){
+  dialog(`<h2>売上・お会計の 履歴</h2>${salesHTML(jrnl())}<div class="btns"><button class="btn gray" data-d="clr">記録を 消す</button><button class="btn blue" data-d="back">店員メニューへ</button></div>`, d => {
+    SFX.tap();
+    if (d === 'back') staffMenu();
+    if (d === 'clr') ask('売上の記録を ぜんぶ 消しますか？', '消す', 'やめる').then(y => { if (y) LS.set('sc:jrnl', []); localSales(); });
+  });
+}
+/* ===================== レジ：もう1台からの メッセージ ===================== */
+const STAFF_KINDS = [['半額', p => Math.round(p / 2)], ['20%引', p => Math.round(p * .8)], ['50円引', p => Math.max(1, p - 50)], ['10円引', p => Math.max(1, p - 10)]];
+function regBus(m, reply){
+  if (m.t === 'hello') return reply({t:'hi', store:SET.store, regno:SET.regno});
+  if (m.t === 'scan'){
+    const code = String(m.code || '');
+    if (curScreen === 'start') renderScan();
+    if (R.codeHook){ R.codeHook(code); return reply({t:'res', ok:true, msg:'読みました'}); }
+    if (curScreen === 'pay' && R.pay && R.pay.onCode){ R.pay.onCode(code); return reply({t:'res', ok:true, msg:'お支払いに 使いました'}); }
+    if (curScreen !== 'scan') return reply({t:'res', ok:false, msg:'いまは 読めません'});
+    const p = findProd(code); onScan(code);
+    return reply(p ? {t:'res', ok:true, name:p.name, price:withSale(p).price} : /^NKCPN:/.test(code) ? {t:'res', ok:true, msg:'クーポンを 読みました'} : {t:'res', ok:false, msg:'登録されていない商品です'});
+  }
+  if (m.t === 'staff'){
+    const c = m.cmd;
+    if (c === 'clear'){ setLamp('g'); if ($('.callbox')) closeDlg(); say('お待たせしました'); }
+    else if (c === 'del'){ const x = R.cart[m.i]; if (x){ if (x.q > 1) x.q--; else R.cart.splice(m.i, 1); R.lastAdd = ''; drawRows(); toast(`店員が「${x.p.name}」を 取り消しました`); } }
+    else if (c === 'disc'){ const x = R.cart[m.i], k = STAFF_KINDS[m.k]; if (x && k){ const base = x.p.orig || x.p.price; x.p = Object.assign({}, x.p, {orig:base, price:k[1](base), sale:k[0]}); drawRows(); SFX.beep(); toast(`店員が「${x.p.name}」を ${k[0]} にしました`); } }
+    else if (c === 'stop'){ closeDlg(); renderStart(); toast('店員が お会計を 中止しました'); }
+    return reply({ok:true});
+  }
+  if (m.t === 'sales') return reply({list:jrnl().slice(0, 80)});
+  if (m.t === 'catalog') return reply({set:LS.get('sc:saleset', null), sales:sales(), custom:CUSTOM().map(p => Object.assign({}, p, {img:''}))});
+  if (m.t === 'setSale'){ const s = LS.get('sc:saleset', null) || Object.fromEntries(Object.entries(sales()).map(([c, v]) => [c, SALE_KINDS.findIndex(k => k[0] === v.label)])); if (m.k < 0) delete s[m.code]; else s[m.code] = m.k; LS.set('sc:saleset', s); SALE_CACHE = null; if (curScreen === 'start') renderStart(); return reply({ok:true}); }
+  if (m.t === 'saleAuto'){ LS.set('sc:saleset', null); SALE_CACHE = null; if (curScreen === 'start') renderStart(); return reply({ok:true}); }
+  if (m.t === 'addProd'){ const p = m.p || {}; if (!p.code || !p.name) return reply({ok:false}); const q = {code:String(p.code).slice(0, 20), name:String(p.name).slice(0, 20), price:Math.max(1, Math.min(99999, Math.round(+p.price || 0))), art:String(p.art || 'box').slice(0, 20), c:String(p.c || '#d8343a').slice(0, 9)}; if (typeof p.img === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.img) && p.img.length < 60000) q.img = p.img; if (Array.isArray(p.codes)) q.codes = p.codes.map(String).filter(x => /^[0-9A-Za-z:-]{1,30}$/.test(x)).slice(0, 8); const old = m.old ? CUSTOM().find(x => x.code === m.old) : null; if (!q.img && m.keepImg && old && old.img) q.img = old.img; const l = CUSTOM().filter(x => x.code !== q.code && x.code !== m.old); l.push(q); LS.set('sc:prods', l); toast(`店員が「${q.name}」を ${old ? '編集' : '登録'}しました`); return reply({ok:true}); }
+  if (m.t === 'delProd'){ LS.set('sc:prods', CUSTOM().filter(x => x.code !== m.code)); return reply({ok:true}); }
+}
+/* レジの様子を 送りつづける（お客さん用画面・店員端末が 見る） */
+let REG_LAST = '', REG_T = 0, REG_DONE = null;
+function regState(){
+  const cc = couponCalc();
+  return {t:'st', scr:curScreen, store:SET.store, regno:SET.regno, lamp:LAMP,
+    items:R.cart.map(x => ({n:x.p.name, pr:x.p.price, o:x.p.orig || 0, s:x.p.sale || '', q:x.q, a:x.p.art, c:x.p.c, c2:x.p.c2, img:x.p.img && x.p.img.length < 40000 ? x.p.img : ''})),
+    cps:cc.map(x => ({n:x.d.name, off:x.off, why:x.why || ''})), bag:R.bag, total:total(), cnt:count(), last:R.lastAdd,
+    pay:R.pay ? {k:R.pay.kind, st:R.pay.st || '', paid:R.pay.paid || 0} : null, done:curScreen === 'done' ? REG_DONE : null};
+}
+function regStateLoop(){
+  clearInterval(REG_T);
+  REG_T = setInterval(() => { if (!busOK() || !['start', 'scan', 'method', 'pay', 'done'].includes(curScreen)) return; const s = JSON.stringify(regState()); if (s === REG_LAST) return; REG_LAST = s; busPub('st/' + pairCode(), JSON.parse(s), true); }, 500);
+  BUS.onUp.push(ok => { if (ok) REG_LAST = ''; });
+}
+/* ===================== もう1台：つなぐ画面（共通） ===================== */
+function pairForm(key, title){
+  return `<div class="pairbox"><h2>${title}</h2><p>レジの 右上の 番号（4けた）を 入れてください</p><div class="pair"><input id="rcode" inputmode="numeric" maxlength="4" value="${esc(LS.get(key, ''))}" placeholder="1234"><button class="btn green" data-rconnect>つなぐ</button></div><div class="st" id="rst">${busOK() ? '' : 'インターネットに つないでいます…'}</div></div>`;
+}
+/* ===================== お客さん用画面 ===================== */
+const DSP = {code:'', st:null, t:0};
+function startDisplay(code){
+  if (code) DSP.code = code; else DSP.code = LS.get('sc:dspcode', '');
+  if (!/^\d{4}$/.test(DSP.code)) return renderDisplayPair();
+  LS.set('sc:dspcode', DSP.code); DSP.st = null;
+  Object.keys(BUS.subs).filter(t => t.startsWith('st/')).forEach(busUnsub);
+  busSub('st/' + DSP.code, m => { if (m.t !== 'st') return; DSP.st = m; if (curScreen === 'display') drawDisplay(); else if (curScreen === 'staff') drawStaff(); });
+  drawDisplay();
+  clearTimeout(DSP.t); DSP.t = setTimeout(() => { if (!DSP.st && curScreen === 'display') drawDisplay(true); }, 9000);
+}
+function renderDisplayPair(){ $('#display').innerHTML = `<div class="dtop"><span>お客さま用 画面</span><button class="hbtn" data-rmode>モード</button></div>${pairForm('sc:dspcode', 'レジと つなぐ')}`; show('display'); }
+function drawDisplay(lost){
+  const s = DSP.st, el = $('#display');
+  const top = `<div class="dtop"><span>${s ? esc(s.store) + '　セルフレジ ' + esc(s.regno) : 'お客さま用 画面'}</span><span class="netinfo">${netDot()}${DSP.code}</span><button class="hbtn" data-rmode>モード</button></div>`;
+  if (!s){ el.innerHTML = top + `<div class="dwait"><div class="spinner"></div><p>${lost ? 'レジが 見つかりません。<br>レジで「レジ」の画面を ひらいて、番号を 確かめてください' : 'レジと つないでいます…'}</p>${lost ? '<button class="btn gray" data-rre>番号を 入れなおす</button>' : ''}</div>`; show('display'); return; }
+  let body;
+  if (s.lamp === 'r') body = `<div class="dbig"><span class="lamp big r"><i></i></span><h1>店員を 呼んでいます</h1><p>少々 お待ちください</p></div>`;
+  else if (s.scr === 'start' || (!s.items.length && s.scr === 'scan')) body = `<div class="dbig"><h1>いらっしゃいませ</h1><p>${esc(s.store)}へ ようこそ</p><p class="sub">商品の バーコードを スキャンしてください</p></div>`;
+  else if (s.scr === 'done' && s.done) body = `<div class="dbig"><h1>ありがとうございました</h1><div class="dsum"><div><small>合計</small><b class="yen">${yen(s.done.total)}</b></div>${s.done.change != null ? `<div><small>おつり</small><b class="yen">${yen(s.done.change)}</b></div>` : ''}${s.done.points ? `<div><small>ポイント</small><b>+${s.done.points}P</b></div>` : ''}</div><p class="sub">${esc(s.done.kind)}</p></div>`;
+  else {
+    const msg = s.scr === 'method' ? 'お支払い方法を お選びください' : s.scr === 'pay' ? (s.pay && s.pay.k === 'cash' ? `お預かり ${yen(s.pay.paid)}` : 'お支払い中です') : '';
+    body = `<div class="dlist">${s.items.map(x => `<div class="drow"><i>${x.img ? `<img src="${esc(x.img)}" alt="">` : art({art:x.a, c:x.c, c2:x.c2})}</i><span>${esc(x.n)}${x.s ? `<em class="saletag">${esc(x.s)}</em>` : ''}</span><span class="q">${x.q > 1 ? '×' + x.q : ''}</span><b class="yen">${yen(x.pr * x.q)}</b></div>`).join('')}
+      ${s.bag ? `<div class="drow"><i>${IC.bag()}</i><span>${esc(s.bag.name)}</span><span></span><b class="yen">${yen(s.bag.price)}</b></div>` : ''}${s.cps.map(c => `<div class="drow cp"><i>${IC.qr()}</i><span>クーポン ${esc(c.n)}${c.why ? `<small>${esc(c.why)}</small>` : ''}</span><span></span><b class="yen">-${yen(c.off)}</b></div>`).join('')}</div>
+      <div class="dtot">${msg ? `<div class="dmsg">${msg}</div>` : ''}<div><small>${s.cnt}点</small><span>合計</span><b class="yen">${yen(s.total)}</b></div></div>`;
+  }
+  el.innerHTML = top + `<div class="dbody">${body}</div>`; show('display');
+  const l = el.querySelector('.dlist'); if (l) l.scrollTop = l.scrollHeight;
+}
+/* ===================== 店員端末 ===================== */
+const STF = {tab:'live', drawn:'', sel:-1, prevLamp:'', alarmT:0};
+function startStaff(code){
+  STF.tab = 'live'; STF.drawn = '';
+  if (code) DSP.code = code; else DSP.code = LS.get('sc:stfcode', '');
+  if (!/^\d{4}$/.test(DSP.code)){ $('#staff').innerHTML = `<div class="dtop"><span>店員端末</span><button class="hbtn" data-rmode>モード</button></div>${pairForm('sc:stfcode', '店員端末を レジと つなぐ')}`; show('staff'); return; }
+  LS.set('sc:stfcode', DSP.code); DSP.st = null;
+  Object.keys(BUS.subs).filter(t => t.startsWith('st/')).forEach(busUnsub);
+  busSub('st/' + DSP.code, m => { if (m.t !== 'st') return; DSP.st = m; if (curScreen === 'staff') drawStaff(); });
+  drawStaff();
+  clearTimeout(DSP.t); DSP.t = setTimeout(() => { if (!DSP.st && curScreen === 'staff') drawStaff(); }, 9000);
+}
+const SCR_NAME = {start:'待っています', scan:'商品スキャン中', method:'お支払い方法を えらんでいます', pay:'お支払い中', done:'お会計 おわり'};
+function drawStaff(){
+  const s = DSP.st;
+  if (s && s.lamp === 'r' && STF.prevLamp !== 'r') staffAlarm(true);
+  if (s && s.lamp !== 'r' && STF.prevLamp === 'r') staffAlarm(false);
+  STF.prevLamp = s ? s.lamp : '';
+  if (STF.tab !== 'live' && STF.drawn === STF.tab && $('#stbody')){ const h = $('#sthead'); if (h) h.innerHTML = staffHead(); return; }
+  STF.drawn = STF.tab;
+  let body;
+  if (STF.tab === 'live'){
+    if (!s) body = `<div class="dwait"><div class="spinner"></div><p>レジの ようすを 待っています…<br><small>レジで「レジ」の画面を ひらいてね</small></p><button class="btn gray" data-rre>番号を 入れなおす</button></div>`;
+    else {
+      STF.sel = Math.min(STF.sel, s.items.length - 1);
+      body = `<div class="slive"><div class="sl-items">${s.items.length ? s.items.map((x, i) => `<button class="srow ${i === STF.sel ? 'on' : ''}" data-ssel="${i}"><i>${x.img ? `<img src="${esc(x.img)}" alt="">` : art({art:x.a, c:x.c, c2:x.c2})}</i><span>${esc(x.n)}${x.s ? `<em class="saletag">${esc(x.s)}</em>` : ''}</span><b>${yen(x.pr)} ×${x.q}</b></button>`).join('') : '<p class="none">まだ 商品は ありません</p>'}
+        <div class="sl-tot"><span>${s.cnt}点</span><b class="yen">${yen(s.total)}</b></div></div>
+        <div class="sl-btns"><button class="btn ${s.lamp === 'r' ? 'red' : 'gray'}" data-scmd="clear">呼び出しを 解除</button>
+          <button class="btn orange" data-scmd="del" ${STF.sel >= 0 ? '' : 'disabled'}>えらんだ商品を 取り消す</button>
+          <div class="dk">${STAFF_KINDS.map((k, j) => `<button class="btn blue" data-scmd="disc" data-k="${j}" ${STF.sel >= 0 ? '' : 'disabled'}>${k[0]}</button>`).join('')}</div>
+          <button class="btn gray" data-scmd="stop">お会計を 中止</button><small>商品を タッチして えらんでから「取り消す」や「値引き」</small></div></div>`;
+    }
+  } else body = '<div class="dwait"><div class="spinner"></div></div>';
+  $('#staff').innerHTML = `<div class="dtop"><span>店員端末</span><span id="sthead" class="sthead">${staffHead()}</span><button class="hbtn" data-rmode>モード</button></div>
+    <div class="stabs">${[['live', 'レジの ようす'], ['sales', '売上'], ['sale', '特売・商品']].map(([k, n]) => `<button data-stab="${k}" class="${STF.tab === k ? 'on' : ''}">${n}</button>`).join('')}</div><div class="stbody" id="stbody">${body}</div><div class="alarm" id="alarm"></div>`;
+  show('staff');
+  if (STF.tab === 'sales') staffSales(); if (STF.tab === 'sale') staffSale();
+}
+function staffHead(){ const s = DSP.st; return `${netDot()}レジ ${DSP.code}${s ? `　<span class="lamp ${s.lamp}"><i></i></span> ${SCR_NAME[s.scr] || ''}` : '　（まだ つながっていません）'}`; }
+function staffAlarm(on){
+  clearInterval(STF.alarmT); const a = $('#alarm');
+  if (!on){ if (a) a.classList.remove('on'); return; }
+  const ring = () => { SFX.chime(); try { navigator.vibrate && navigator.vibrate([300, 150, 300]); } catch(e){} };
+  ring(); STF.alarmT = setInterval(ring, 4000); say(`セルフレジ${DSP.st ? DSP.st.regno : ''}で、呼び出しです`);
+  setTimeout(() => { const a2 = $('#alarm'); if (!a2) return; a2.innerHTML = `<div><span class="lamp big r"><i></i></span><h1>呼び出しです！</h1><p>セルフレジ ${esc(DSP.st ? DSP.st.regno : '')}</p><button class="btn green" data-salarm>対応する</button></div>`; a2.classList.add('on'); }, 50);
+}
+async function staffCmd(cmd, extra){
+  const r = await busReq('reg/' + DSP.code, Object.assign({t:'staff', cmd}, extra || {}), 4000);
+  if (!r){ SFX.err(); toast('レジに 届きませんでした'); return; }
+  SFX.ok(); if (cmd !== 'clear') STF.sel = -1;
+}
+async function staffSales(){
+  const b = $('#stbody'); const r = await busReq('reg/' + DSP.code, {t:'sales'}, 6000);
+  if (STF.tab !== 'sales' || !$('#stbody')) return;
+  $('#stbody').innerHTML = r ? `<div class="spad2"><button class="btn gray" data-stab="sales" style="float:right;padding:8px 14px;font-size:15px">更新</button>${salesHTML(r.list || [])}</div>` : `<div class="dwait"><p>レジから 売上を もらえませんでした</p><button class="btn gray" data-stab="sales">もう一度</button></div>`;
+}
+async function staffSale(){
+  const r = await busReq('reg/' + DSP.code, {t:'catalog'}, 6000);
+  if (STF.tab !== 'sale' || !$('#stbody')) return;
+  if (!r){ $('#stbody').innerHTML = `<div class="dwait"><p>レジから 商品を もらえませんでした</p><button class="btn gray" data-stab="sale">もう一度</button></div>`; return; }
+  const all = CATALOG.concat(r.custom || []), sm = r.sales || {};
+  $('#stbody').innerHTML = `<div class="spad2"><div class="sbar"><b>特売の 商品</b><span>${r.set ? '店員が 決めた 特売' : '毎日 おまかせ'}</span><button class="btn gray" data-sauto ${r.set ? '' : 'disabled'}>毎日 おまかせに もどす</button><button class="btn green" data-snew>商品を 登録</button></div>
+    <div class="slist2">${all.map(p => { const cur = sm[p.code] ? SALE_KINDS.findIndex(k => k[0] === sm[p.code].label) : -1; const isC = (r.custom || []).some(x => x.code === p.code);
+      return `<div class="sitem"><i>${art(p)}</i><span>${esc(p.name)}<small>${yen(p.price)}${isC ? '　登録した商品' : ''}</small></span><div class="kinds"><button class="tog ${cur < 0 ? 'on' : ''}" data-sset="${esc(p.code)}" data-k="-1">なし</button>${SALE_KINDS.map((k, j) => `<button class="tog ${cur === j ? 'on' : ''}" data-sset="${esc(p.code)}" data-k="${j}">${k[0]}</button>`).join('')}${isC ? `<button class="tog" data-sedit="${esc(p.code)}">編集</button><button class="tog" data-sdel="${esc(p.code)}">削除</button>` : ''}</div></div>`; }).join('')}</div></div>`;
+}
+document.addEventListener('click', async e => {
+  if (curScreen !== 'staff' && curScreen !== 'display') return;
+  const t = e.target;
+  if (t.closest('[data-rmode]')){ SFX.tap(); renderMode(); return; }
+  if (t.closest('[data-rre]')){ SFX.tap(); DSP.code = ''; LS.set(curScreen === 'staff' ? 'sc:stfcode' : 'sc:dspcode', ''); curScreen === 'staff' ? startStaff() : startDisplay(); return; }
+  if (t.closest('[data-rconnect]')){ const c = ($('#rcode').value || '').trim(); if (!/^\d{4}$/.test(c)){ SFX.err(); toast('4けたの 番号を 入れてください'); return; } SFX.ok(); curScreen === 'staff' ? startStaff(c) : startDisplay(c); return; }
+  if (curScreen !== 'staff') return;
+  const tab = t.closest('[data-stab]'); if (tab){ SFX.tap(); STF.tab = tab.dataset.stab; STF.drawn = ''; drawStaff(); return; }
+  const sel = t.closest('[data-ssel]'); if (sel){ SFX.tap(); const i = +sel.dataset.ssel; STF.sel = STF.sel === i ? -1 : i; drawStaff(); return; }
+  const cm = t.closest('[data-scmd]'); if (cm && !cm.disabled){ SFX.tap(); const c = cm.dataset.scmd; if (c === 'stop' && !(await ask('お会計を 中止しますか？', '中止する', 'やめる'))) return; await staffCmd(c, {i:STF.sel, k:+(cm.dataset.k || 0)}); drawStaff(); return; }
+  if (t.closest('[data-salarm]')){ SFX.tap(); clearInterval(STF.alarmT); $('#alarm').classList.remove('on'); return; }
+  const ss = t.closest('[data-sset]'); if (ss){ SFX.tap(); const r = await busReq('reg/' + DSP.code, {t:'setSale', code:ss.dataset.sset, k:+ss.dataset.k}, 4000); if (!r){ SFX.err(); toast('レジに 届きませんでした'); } staffSale(); return; }
+  if (t.closest('[data-sauto]')){ SFX.tap(); await busReq('reg/' + DSP.code, {t:'saleAuto'}, 4000); staffSale(); return; }
+  const sd = t.closest('[data-sdel]'); if (sd){ if (!(await ask('この商品を 削除しますか？', '削除', 'やめる'))) return; await busReq('reg/' + DSP.code, {t:'delProd', code:sd.dataset.sdel}, 4000); staffSale(); return; }
+  const se = t.closest('[data-sedit]'); if (se){ SFX.tap(); const r0 = await busReq('reg/' + DSP.code, {t:'catalog'}, 5000); const orig = r0 && (r0.custom || []).find(x => x.code === se.dataset.sedit); if (!orig){ SFX.err(); toast('レジから 商品を もらえませんでした'); return; }
+    regProdDlg(orig.code, async p => { closeDlg(); const r = await busReq('reg/' + DSP.code, {t:'addProd', p, old:orig.code, keepImg:!p.img}, 6000); r && r.ok ? toast('レジの 商品を 保存しました') : (SFX.err(), toast('レジに 届きませんでした')); staffSale(); }, orig); return; }
+  if (t.closest('[data-snew]')){ SFX.tap(); regProdDlg('', async p => { closeDlg(); const r = await busReq('reg/' + DSP.code, {t:'addProd', p}, 6000); r && r.ok ? toast('レジに 登録しました') : (SFX.err(), toast('レジに 届きませんでした')); staffSale(); }); return; }
+});
+
 /* ===================== はじまり ===================== */
 (function boot(){
-  const h = decodeURIComponent(location.hash.slice(1)), m = h.match(/^scanner\/(\d{4})$/);
-  if (m) go('scanner', m[1]);
-  else if (['register', 'wallet', 'scanner', 'print', 'mode'].includes(h)) go(h);
+  const h = decodeURIComponent(location.hash.slice(1)), m = h.match(/^(scanner|display|staff)\/(\d{4})$/);
+  if (m) go(m[1], m[2]);
+  else if (['register', 'wallet', 'scanner', 'print', 'mode', 'display', 'staff'].includes(h)) go(h);
   else { const s = LS.get('sc:mode', ''); if (s) go(s); else renderMode(); }
   setTimeout(() => checkUpdate(false), 3000);
   /* 長い時間さわらないと はじめの画面へ（レジのとき） */
@@ -1209,7 +1639,7 @@ function go(m, arg){
   setInterval(() => { if (curScreen === 'scan' && !R.cart.length && Date.now() - idle > 90000) renderStart(); }, 5000);
   document.addEventListener('visibilitychange', () => { if (document.hidden) camStop(); else if (curScreen === 'scan') startScanCam(); else if (curScreen === 'scanner') renderScanner(); });
 })();
-addEventListener('hashchange', () => { const h = decodeURIComponent(location.hash.slice(1)), m = h.match(/^scanner\/(\d{4})$/); if (m) go('scanner', m[1]); else if (['register', 'wallet', 'scanner', 'print', 'mode'].includes(h)) go(h); });
+addEventListener('hashchange', () => { const h = decodeURIComponent(location.hash.slice(1)), m = h.match(/^(scanner|display|staff)\/(\d{4})$/); if (m) go(m[1], m[2]); else if (['register', 'wallet', 'scanner', 'print', 'mode', 'display', 'staff'].includes(h)) go(h); });
 
 </script>
 </body>

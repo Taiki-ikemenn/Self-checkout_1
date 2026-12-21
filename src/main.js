@@ -1,8 +1,8 @@
 /* ===================== はじまり ===================== */
 (function boot(){
-  const h = decodeURIComponent(location.hash.slice(1)), m = h.match(/^scanner\/(\d{4})$/);
-  if (m) go('scanner', m[1]);
-  else if (['register', 'wallet', 'scanner', 'print', 'mode'].includes(h)) go(h);
+  const h = decodeURIComponent(location.hash.slice(1)), m = h.match(/^(scanner|display|staff)\/(\d{4})$/);
+  if (m) go(m[1], m[2]);
+  else if (['register', 'wallet', 'scanner', 'print', 'mode', 'display', 'staff'].includes(h)) go(h);
   else { const s = LS.get('sc:mode', ''); if (s) go(s); else renderMode(); }
   setTimeout(() => checkUpdate(false), 3000);
   /* 長い時間さわらないと はじめの画面へ（レジのとき） */
@@ -10,4 +10,4 @@
   setInterval(() => { if (curScreen === 'scan' && !R.cart.length && Date.now() - idle > 90000) renderStart(); }, 5000);
   document.addEventListener('visibilitychange', () => { if (document.hidden) camStop(); else if (curScreen === 'scan') startScanCam(); else if (curScreen === 'scanner') renderScanner(); });
 })();
-addEventListener('hashchange', () => { const h = decodeURIComponent(location.hash.slice(1)), m = h.match(/^scanner\/(\d{4})$/); if (m) go('scanner', m[1]); else if (['register', 'wallet', 'scanner', 'print', 'mode'].includes(h)) go(h); });
+addEventListener('hashchange', () => { const h = decodeURIComponent(location.hash.slice(1)), m = h.match(/^(scanner|display|staff)\/(\d{4})$/); if (m) go(m[1], m[2]); else if (['register', 'wallet', 'scanner', 'print', 'mode', 'display', 'staff'].includes(h)) go(h); });

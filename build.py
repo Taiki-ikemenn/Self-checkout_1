@@ -3,7 +3,7 @@
 import os, json, re
 D = os.path.dirname(os.path.abspath(__file__)); S = os.path.join(D, 'src')
 r = lambda f: open(os.path.join(S, f), encoding='utf-8').read()
-html = r('head.html') + r('style.css') + r('body.html') + '\n'.join(r(f) for f in ['data.js', 'core.js', 'register.js', 'modes.js', 'main.js']) + '\n</script>\n</body>\n</html>\n'
+html = r('head.html') + r('style.css') + r('body.html') + '\n'.join(r(f) for f in ['data.js', 'core.js', 'net.js', 'register.js', 'modes.js', 'remote.js', 'main.js']) + '\n</script>\n</body>\n</html>\n'
 open(os.path.join(D, 'index.html'), 'w', encoding='utf-8').write(html)
 ver = re.search(r"const VERSION = '([^']+)'", r('data.js')).group(1)
 vj = os.path.join(D, 'version.json'); old = json.load(open(vj, encoding='utf-8')) if os.path.exists(vj) else {}
