@@ -448,3 +448,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .gobtns{display:grid;grid-template-columns:1fr 2fr;gap:8px}.gobtns .btn{padding:14px;font-size:18px}
 .wgo .none{text-align:center;color:var(--sub);font-weight:700}
 .wbody{min-height:0}.wbody>*{flex:none}
+
+/* v1.4.1β カードを スワイプ */
+.cswipe{width:min(360px,100%);display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:6px}
+.cswipe .ccard{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.swipehint{font-weight:900;color:#1f3c88;animation:swh 1.4s ease-in-out infinite}
+@keyframes swh{50%{transform:translateY(-6px);opacity:.6}}
+.cpair{display:flex;align-items:center;gap:8px;font-weight:800}.cpair input{width:120px;font-size:22px;text-align:center;letter-spacing:.15em;border:2px solid var(--line);border-radius:10px;padding:6px}
+.cst{font-weight:800;color:var(--sub);min-height:1.2em;text-align:center}
+.touchhint{display:flex;align-items:center;gap:6px;font-weight:800;color:#33475b;max-width:240px;text-align:left}.touchhint svg{width:30px;height:30px;flex:none}

@@ -234,13 +234,18 @@ function payCard(){
   payShell('カードを 差し込んでください', `<div style="flex:1;display:flex;align-items:center;justify-content:center;gap:24px;padding:16px;flex-wrap:wrap">
       <div class="term"><div class="scr" id="tscr"></div><div class="keys" id="tkeys">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-k="${n}">${n}</button>`).join('')}<button class="cn" data-k="cn">取消</button><button data-k="0">0</button><button class="ok" data-k="ok">確定</button></div><div class="cslot" data-drop="cslot" id="cslot"></div></div>
       <div class="cardpick" id="cpick"><span class="money" data-card="1" style="width:200px">${cardSVG()}</span><small style="font-weight:800;color:#33475b">カードを 端末の 差し込み口へ</small>
-        <button class="btn gray" data-go="cardcam" style="font-size:16px;padding:12px">${IC.phone()}もう1台の カード画面を 読む</button></div></div>`);
+        <small class="touchhint">${IC.phone()}もう1台の なかよしペイの「カード」を 上に スワイプしても 払えます</small></div></div>`);
   amt([['お支払い金額', yen(total())]]); termScr(); say('カードを、差し込んでください');
 }
 const cardSVG = () => `<svg viewBox="0 0 200 126" width="200" height="126"><rect x="1" y="1" width="198" height="124" rx="12" fill="#2f5bc4" stroke="#123076" stroke-width="2"/><rect x="18" y="36" width="34" height="26" rx="4" fill="#e6c25a"/><text x="18" y="92" font-size="15" fill="#fff" font-family="monospace" letter-spacing="2">1234 5678 9012 3456</text><text x="18" y="112" font-size="10" fill="#cfe0ff" font-family="monospace">NAKAYOSHI CARD</text><circle cx="160" cy="104" r="12" fill="#f39c12" opacity=".9"/><circle cx="176" cy="104" r="12" fill="#e74c3c" opacity=".8"/></svg>`;
 function termScr(){
   const s = $('#tscr'), p = R.pay; if (!s) return;
   s.innerHTML = {insert:`<span>カードを</span><span>差し込んでください</span>`, pin:`<span>暗証番号を入力</span><b>${'＊'.repeat(p.pin.length)}${'＿'.repeat(4 - p.pin.length)}</b><small>${yen(total())}</small>`, proc:`<span>処理中です</span><span>カードを抜かないで ください</span>`, ok:`<b>承認されました</b><span>カードを お抜きください</span>`}[p.st] || '';
+}
+function cardTouch(wid){
+  const p = R.pay; if (!p || p.kind !== 'card' || p.st !== 'insert') return false;
+  p.via = 'touch'; p.wid = wid; p.st = 'proc'; SFX.beep(); const cp = $('#cpick'); if (cp) cp.style.visibility = 'hidden'; termScr(); guide('処理中です…'); say('カードを、読み取りました');
+  setTimeout(cardApproved, 1600); return true;
 }
 function cardInserted(via){
   const p = R.pay; if (!p || p.st !== 'insert') return;

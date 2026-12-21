@@ -105,6 +105,13 @@ function regBus(m, reply){
     const p = findProd(code); onScan(code);
     return reply(p ? {t:'res', ok:true, name:p.name, price:withSale(p).price} : /^NKCPN:/.test(code) ? {t:'res', ok:true, msg:'クーポンを 読みました'} : {t:'res', ok:false, msg:'登録されていない商品です'});
   }
+  if (m.t === 'card'){
+    const wid = String(m.wid || '');
+    if (curScreen === 'method' && R.cart.length) payCard();
+    if (curScreen === 'pay' && R.pay && R.pay.kind === 'card' && R.pay.st === 'insert'){ cardTouch(wid); return reply({ok:true}); }
+    if (curScreen === 'pay' && R.pay && R.pay.kind === 'card') return reply({ok:false, msg:'レジで カードの 処理中です'});
+    return reply({ok:false, msg:curScreen === 'scan' && R.cart.length ? 'レジで「お会計へ すすむ」→「クレジットカード」を えらんでね' : 'レジで お会計を すすめてから スワイプしてね'});
+  }
   if (m.t === 'go'){
     if (curScreen === 'start') renderScan();
     if (curScreen !== 'scan' || $('#ov').classList.contains('on')) return reply({ok:false, msg:'レジが いま 受け取れません（はじめの画面か スキャンの画面で）'});

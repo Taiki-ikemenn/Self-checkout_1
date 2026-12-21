@@ -11,9 +11,9 @@ function renderWallet(){
   const ean = '20' + W.id, ean13 = ean + janCheck(ean), pt = '21' + W.id, pt13 = pt + janCheck(pt), cu = wcpn().used, hl = whist();
   const body = {
     pay:`<div class="wcode"><small>お店の人に この画面を 見せてください</small><div class="bc">${eanSVG(ean13)}</div><div class="qr">${qrSVG('NKPAY:' + W.id)}</div><small>レジの カメラに かざすと お支払い</small></div>`,
-    card:`<div class="ccard"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-family:sans-serif">なかよしカード</b><span>CREDIT</span></div><div class="chip"></div><div class="no">${cardNo}</div><div class="nm"><span>NAKAYOSHI TARO</span><span>12/30</span></div></div>
-      <div class="wcode"><small>レジで「もう1台のカード画面を読む」を押して、このコードを かざす</small><div class="qr">${qrSVG('NKCARD:' + W.id)}</div></div>`,
-    charge:`<div class="wcode"><small>チャージ（おうちの人と いっしょに）</small>${[1000, 3000, 5000, 10000].map(v => `<button class="btn blue" style="width:100%" data-wc="${v}">＋${v.toLocaleString()}円</button>`).join('')}</div>`,
+    card:`<div class="cswipe"><div class="swipehint">↑ 上に スワイプして お支払い</div><div class="ccard" data-cswipe><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-family:sans-serif">なかよしカード</b><span>CREDIT</span></div><div class="chip"></div><div class="no">${cardNo}</div><div class="nm"><span>NAKAYOSHI TARO</span><span>12/30</span></div></div>
+      </div>
+      <div class="wcode"><small>レジで「クレジットカード」を えらんでから、カードを 上に スワイプ（タッチ決済）</small><div class="cpair"><span>レジの番号</span><input id="ccode" inputmode="numeric" maxlength="4" value="${esc(HS.code || LS.get('sc:hscode', ''))}"></div><div class="cst" id="cst"></div></div>`,
     point:`<div class="ptcard"><div class="pth"><b>なかよし ポイントカード</b><span>No.${W.id}</span></div><div class="ptnum"><small>いまの ポイント</small><b>${wpts()}<span>P</span></b></div></div>
       <div class="wcode"><small>お会計で「ポイントカードを 持っている」を えらんで、ここを かざす</small><div class="bc">${eanSVG(pt13)}</div><div class="qr">${qrSVG('NKPOINT:' + W.id)}</div></div>`,
     coupon:`<div class="cpns">${COUPONS.map(c => { const u = cu.includes(c.id); return `<div class="cpn ${u ? 'used' : ''}"><div class="cpl"><b>${esc(c.name)}</b><small>${c.min ? yen(c.min) + ' 以上の お買い物で' : c.what + 'に 使えます'}　きょう 1回だけ</small></div>${u ? '<em>使用済み</em>' : `<button class="btn orange" data-wcp="${c.id}">使う</button>`}</div>`; }).join('')}</div>`,
@@ -69,6 +69,23 @@ document.addEventListener('click', e => {
 });
 function startWallet(){ renderWallet(); busSub('w/' + W.id, walletBus); }
 
+/* ===================== カードを スワイプして レジへ（タッチ決済） ===================== */
+const SW = {y:0, dy:0, on:false, busy:false};
+document.addEventListener('pointerdown', e => { if (curScreen !== 'wallet' || W.tab !== 'card' || SW.busy) return; const c = e.target.closest('[data-cswipe]'); if (!c) return; SW.on = true; SW.y = e.clientY; SW.dy = 0; c.style.transition = 'none'; try { c.setPointerCapture(e.pointerId); } catch(_){} });
+document.addEventListener('pointermove', e => { if (!SW.on) return; const c = $('[data-cswipe]'); if (!c) return; SW.dy = Math.min(0, e.clientY - SW.y); c.style.transform = `translateY(${SW.dy}px) rotate(${SW.dy / 40}deg)`; });
+document.addEventListener('pointerup', e => { if (!SW.on) return; SW.on = false; const c = $('[data-cswipe]'); if (!c) return; c.style.transition = 'transform .35s'; if (SW.dy < -70) cardSwipe(c); else c.style.transform = ''; });
+async function cardSwipe(c){
+  const st = $('#cst'), code = ($('#ccode').value || '').trim();
+  if (!/^\d{4}$/.test(code)){ c.style.transform = ''; SFX.err(); st.textContent = 'レジの番号（4けた）を 入れてね'; return; }
+  HS.code = code; LS.set('sc:hscode', code); SW.busy = true;
+  c.style.transform = 'translateY(-120vh) rotate(-8deg)'; SFX.beep(); try { navigator.vibrate && navigator.vibrate(60); } catch(_){}
+  st.textContent = 'レジに 送っています…';
+  await busReady(6000);
+  const r = await busReq('reg/' + code, {t:'card', wid:W.id}, 6000);
+  SW.busy = false;
+  if (r && r.ok){ st.textContent = 'レジで 処理しています…'; setTimeout(() => { const c2 = $('[data-cswipe]'); if (c2 && !$('#wpaid.on')){ c2.style.transform = ''; } }, 4000); return; }
+  SFX.err(); st.textContent = r ? r.msg : (busOK() ? 'レジに 届きませんでした。番号を 確かめてね' : 'インターネットに つながりません'); c.style.transform = '';
+}
 /* ===================== なかよしGO（カゴに 入れるときに スキャン） ===================== */
 const GO = {cat:null};
 const wgo = () => LS.get('sc:wgo', []);
