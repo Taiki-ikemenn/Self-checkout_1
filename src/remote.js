@@ -53,7 +53,7 @@ function receiptHTML(r){
   return `<div class="receipt"><h3>${esc(r.store)}</h3><div style="text-align:center">${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${two(d.getHours())}:${two(d.getMinutes())}<br>セルフレジ ${esc(r.regno)}　No.${String(r.no || 0).padStart(4, '0')}</div><hr>${lines}<hr>
     <div class="ln"><span>点数</span><span>${r.count}点</span></div><div class="ln tot"><span>合計</span><span>${yen(r.total)}</span></div><div class="ln"><span>（内消費税等</span><span>${yen(Math.floor(r.total * 8 / 108))}）</span></div><hr>
     <div class="ln"><span>${esc(r.kind)}</span><span>${yen(r.paid || r.total)}</span></div>${r.change != null ? `<div class="ln"><span>おつり</span><span>${yen(r.change)}</span></div>` : ''}${r.card ? `<div class="ln"><span>カード番号</span><span>${esc(r.card)}</span></div>` : ''}
-    ${r.points ? `<hr><div class="ln"><span>今回のポイント</span><span>${r.points}P</span></div>${r.pointWid ? `<div class="ln"><span>ポイントカード</span><span>****${esc(String(r.pointWid).slice(-4))}</span></div>` : ''}` : ''}<hr><div style="text-align:center">お買い上げ ありがとうございました</div></div>`;
+    ${r.points ? `<hr><div class="ln"><span>今回のポイント</span><span>${r.points}P</span></div>${r.pointWid ? `<div class="ln"><span>ポイントカード</span><span>****${esc(String(r.pointWid).slice(-4))}</span></div>` : ''}${r.pointTotal != null ? `<div class="ln"><span>ポイント残高</span><span>${r.pointTotal}P</span></div>` : ''}` : ''}<hr><div style="text-align:center">お買い上げ ありがとうございました</div></div>`;
 }
 /* レジで 会計が終わったら：記録して、お財布アプリへ 電子レシート */
 function makeRecord(info){
@@ -63,6 +63,7 @@ function makeRecord(info){
     bag:R.bag, coupons:couponCalc().map(x => ({id:x.c.id, name:x.d.name, off:x.off})), count:count(), total:t,
     kind:info.kind, paid:info.paid || t, change:info.change == null ? null : info.change, card:info.card || '',
     points:R.point ? Math.floor(t / 100) : 0, pointWid:R.pointWid || '', wid:R.walletId || R.pointWid || '', go:!!R.goWid};
+  if (r.points && r.pointWid){ const pm = LS.get('sc:points', {}); pm[r.pointWid] = (pm[r.pointWid] || 0) + r.points; LS.set('sc:points', pm); r.pointTotal = pm[r.pointWid]; }
   jrnlAdd(r);
   if (r.wid) busPub('w/' + r.wid, {t:'receipt', rec:r});
   return r;
@@ -96,8 +97,11 @@ function localSales(){
 const STAFF_KINDS = [['半額', p => Math.round(p / 2)], ['20%引', p => Math.round(p * .8)], ['50円引', p => Math.max(1, p - 50)], ['10円引', p => Math.max(1, p - 10)]];
 function regBus(m, reply){
   if (m.t === 'hello') return reply({t:'hi', store:SET.store, regno:SET.regno});
+  if (m.t === 'points') return reply({pts:LS.get('sc:points', {})[String(m.wid || '')] || 0});
   if (m.t === 'scan'){
     const code = String(m.code || '');
+    if (curScreen === 'game'){ gameCode(code); return reply({t:'res', ok:true, msg:'ゲームで 読みました'}); }
+    if (curScreen === 'games') return reply({t:'res', ok:false, msg:'ゲームを えらんでね'});
     if (curScreen === 'start') renderScan();
     if (R.codeHook){ R.codeHook(code); return reply({t:'res', ok:true, msg:'読みました'}); }
     if (curScreen === 'pay' && R.pay && R.pay.onCode){ R.pay.onCode(code); return reply({t:'res', ok:true, msg:'お支払いに 使いました'}); }
@@ -107,6 +111,7 @@ function regBus(m, reply){
   }
   if (m.t === 'card'){
     const wid = String(m.wid || '');
+    if (curScreen === 'game' && G.kind === 'card'){ const ok = gameCard(); return reply(ok ? {ok:true, game:true, n:G.n} : {ok:false, msg:'スタートを 待ってね'}); }
     if (curScreen === 'method' && R.cart.length) payCard();
     if (curScreen === 'pay' && R.pay && R.pay.kind === 'card' && R.pay.st === 'insert'){ cardTouch(wid); return reply({ok:true}); }
     if (curScreen === 'pay' && R.pay && R.pay.kind === 'card') return reply({ok:false, msg:'レジで カードの 処理中です'});
