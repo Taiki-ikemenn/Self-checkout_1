@@ -270,3 +270,12 @@ button{font:inherit;color:inherit;cursor:pointer}
   .totalbox .r{font-size:15px}.totalbox .big b{font-size:32px}.totalbox .big span{font-size:18px}
   .sideb{gap:8px}.sideb .btn{min-height:52px;font-size:16px}.sideb .full{min-height:60px;font-size:22px}
 }
+
+/* v1.0.2β 商品登録の絵 */
+.dlg{max-height:94vh;overflow:auto}
+.artgrid{display:flex;flex-wrap:wrap;gap:6px;max-height:min(300px,34vh);overflow:auto;padding:6px 8px;border:2px solid var(--line);border-radius:14px;margin:8px 0}
+.artgrid .artsec{width:100%;font-size:14px;font-weight:800;color:#5d6b7a;margin-top:4px}
+.artgrid .tog{padding:4px}
+.artgrid .tog span{width:44px;height:44px;display:block}
+.artimg{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.artimg img{width:40px;height:40px;object-fit:cover;border-radius:8px;margin:-4px 0}

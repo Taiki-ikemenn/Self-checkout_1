@@ -104,25 +104,47 @@ function openAdmin(){
 }
 /* 商品を登録 */
 function regProdDlg(code, done){
-  const arts = ['box', 'bottle', 'can', 'snack', 'cup', 'carton', 'juicebox', 'bread', 'onigiri', 'bento', 'pack', 'candy', 'ice', 'yogurt'], cols = ['#d8343a', '#ff9a1f', '#f2c21b', '#3e9b4f', '#2f8fd8', '#8e44ad', '#f06fa0', '#6b3d1e'];
-  let a = 'box', c = cols[0];
-  const draw = () => dialog(`<h2>商品を 登録</h2><div class="adm">
-    <div class="rowa"><span class="lab">バーコード</span><input id="pc" inputmode="numeric" value="${esc(code)}" placeholder="13けた など"></div>
-    <div class="rowa"><span class="lab">商品名</span><input id="pn" maxlength="20" placeholder="れい：おかし"></div>
-    <div class="rowa"><span class="lab">ねだん（円）</span><input id="pp" type="number" min="1" max="99999" value="100" style="width:120px"></div>
-    <div class="rowa"><span class="lab">絵</span>${arts.map(x => `<button class="tog ${x === a ? 'on' : ''}" data-d="a${x}" style="padding:4px"><span style="width:40px;height:40px;display:block">${ART[x](c)}</span></button>`).join('')}</div>
-    <div class="rowa"><span class="lab">色</span>${cols.map(x => `<button class="tog ${x === c ? 'on' : ''}" data-d="c${x}" style="width:40px;height:40px;background:${x}"></button>`).join('')}</div></div>
+  const cols = ['#d8343a', '#ff9a1f', '#f2c21b', '#3e9b4f', '#2f8fd8', '#8e44ad', '#f06fa0', '#6b3d1e', '#7a8794'];
+  let a = 'box', c = cols[0], img = '', f = {code:code || '', name:'', price:'100'};
+  const keep = () => { if ($('#pc')) f = {code:$('#pc').value, name:$('#pn').value, price:$('#pp').value}; };
+  const draw = () => {
+    dialog(`<h2>商品を 登録</h2><div class="adm">
+    <div class="rowa"><span class="lab">バーコード</span><input id="pc" inputmode="numeric" value="${esc(f.code)}" placeholder="13けた など"></div>
+    <div class="rowa"><span class="lab">商品名</span><input id="pn" maxlength="20" value="${esc(f.name)}" placeholder="れい：ノート"></div>
+    <div class="rowa"><span class="lab">ねだん（円）</span><input id="pp" type="number" min="1" max="99999" value="${esc(f.price)}" style="width:120px"></div>
+    <div class="rowa"><span class="lab">絵</span>
+      <label class="tog artimg ${a === 'img' ? 'on' : ''}">${img ? `<img src="${img}" alt="">` : ''}写真・画像を えらぶ<input type="file" id="pf" accept="image/*" hidden></label>
+      <button class="tog ${a === 'none' ? 'on' : ''}" data-d="a:none">なし</button></div>
+    <div class="artgrid">${ART_GROUPS.map(([g, l]) => `<div class="artsec">${g}</div>` + l.map(x => `<button class="tog ${x === a ? 'on' : ''}" data-d="a:${x}"><span>${ART[x](c)}</span></button>`).join('')).join('')}</div>
+    <div class="rowa"><span class="lab">色</span>${cols.map(x => `<button class="tog ${x === c ? 'on' : ''}" data-d="c:${x}" style="width:40px;height:40px;padding:0;background:${x}"></button>`).join('')}</div></div>
     <div class="btns"><button class="btn gray" data-d="x">やめる</button><button class="btn green" data-d="ok">登録する</button></div>`, d => {
-      const keep = {code:$('#pc').value, name:$('#pn').value, price:$('#pp').value};
-      if (d[0] === 'a' && d !== 'ok'){ a = d.slice(1); draw(); Object.assign($('#pc'), {value:keep.code}); $('#pn').value = keep.name; $('#pp').value = keep.price; return; }
-      if (d[0] === 'c' && d.length > 2){ c = d.slice(1); draw(); $('#pc').value = keep.code; $('#pn').value = keep.name; $('#pp').value = keep.price; return; }
+      keep();
+      if (d.startsWith('a:')){ SFX.tap(); a = d.slice(2); draw(); return; }
+      if (d.startsWith('c:')){ SFX.tap(); c = d.slice(2); if (a === 'img' || a === 'none') a = 'box'; draw(); return; }
       if (d === 'x'){ closeDlg(); return; }
       if (d === 'ok'){
-        const p = {code:keep.code.trim(), name:keep.name.trim(), price:Math.max(1, Math.min(99999, Math.round(+keep.price || 0))), art:a, c};
+        const p = {code:f.code.trim(), name:f.name.trim(), price:Math.max(1, Math.min(99999, Math.round(+f.price || 0))), art:a === 'img' ? 'box' : a, c};
+        if (a === 'img' && img) p.img = img;
         if (!p.code || !p.name){ SFX.err(); toast('バーコードと 商品名を 入れてください'); return; }
-        const l = CUSTOM().filter(x => x.code !== p.code); l.push(p); LS.set('sc:prods', l); SFX.ok(); toast('登録しました'); done(p);
+        const l = CUSTOM().filter(x => x.code !== p.code); l.push(p); LS.set('sc:prods', l);
+        if (!CUSTOM().some(x => x.code === p.code)){ SFX.err(); toast('保存できませんでした（画像が多すぎるかも）'); return; }
+        SFX.ok(); toast('登録しました'); done(p);
       }
     });
+    $('#pf').onchange = e => {
+      const file = e.target.files && e.target.files[0]; if (!file) return;
+      keep();
+      const u = URL.createObjectURL(file), im = new Image();
+      im.onload = () => {
+        const S = 200, cv = document.createElement('canvas'), k = Math.min(im.width, im.height), g = cv.getContext('2d');
+        cv.width = cv.height = S; g.fillStyle = '#fff'; g.fillRect(0, 0, S, S);
+        g.drawImage(im, (im.width - k) / 2, (im.height - k) / 2, k, k, 0, 0, S, S);
+        img = cv.toDataURL('image/jpeg', .8); a = 'img'; URL.revokeObjectURL(u); SFX.ok(); draw();
+      };
+      im.onerror = () => { URL.revokeObjectURL(u); SFX.err(); toast('この画像は 読みこめませんでした'); };
+      im.src = u;
+    };
+  };
   draw();
 }
 /* ===================== バーコード印刷 ===================== */
