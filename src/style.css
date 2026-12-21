@@ -549,3 +549,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 }
 .dtop>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 @media (max-width:600px){.dbig h1{font-size:26px}}
+
+/* v2.0.0 */
+.pd.cpnk{font-size:15px}.pd.cpnk.on{background:#fff;color:#e8222e;box-shadow:inset 0 0 0 3px #e8222e}
+.ulog{display:grid;gap:10px;max-height:56vh;overflow:auto}
+.ulog div{background:#f4f7fb;border-radius:12px;padding:10px 14px}.ulog b{font-size:18px;color:var(--navy)}.ulog small{margin-left:10px;color:var(--sub);font-weight:700}.ulog p{margin:6px 0 0;font-weight:600;line-height:1.6}
+.upage{display:flex;align-items:center;justify-content:center;gap:12px;font-weight:800}

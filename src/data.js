@@ -1,5 +1,8 @@
 /* ===================== 絵・商品・お金 ===================== */
-const VERSION = '1.7.0β';
+const VERSION = '2.0.0';
+const NOTES = /*NOTES*/[];
+/* ロゴ：かごに入った りんご・にんじん・パン */
+const LOGO_INNER = '<path d="M22.5 4.5l6.5 13-5.5 2.2z" fill="#ff8a1f" stroke="#c95f00" stroke-width="1"/><path d="M23 5q-1-3 1.5-3.5M23.5 4.6q2-2.6 4-1" fill="none" stroke="#2f9a3f" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="29.5" cy="15" rx="6.5" ry="4" transform="rotate(-25 29.5 15)" fill="#e0a85a" stroke="#a8692a" stroke-width="1"/><path d="M26.5 14.5l1.5 2.5M29.5 13l1.5 2.5M32.5 11.8l1.2 2.2" stroke="#a8692a" stroke-width="1" stroke-linecap="round"/><circle cx="13" cy="14.5" r="6.5" fill="#e8343a"/><path d="M13 8.5q.5-3 2.5-4" fill="none" stroke="#6b3d1e" stroke-width="1.6" stroke-linecap="round"/><path d="M14 8q3.5-2.5 5.5 0q-3 1.5-5.5 0z" fill="#3fb35a"/><circle cx="10.5" cy="12.5" r="1.6" fill="#fff" opacity=".6"/><path d="M4 19h32l-3.2 14.5a3 3 0 0 1-2.9 2.3H10.1a3 3 0 0 1-2.9-2.3z" fill="#13a05a"/><path d="M3 18.2h34" stroke="#0b7a42" stroke-width="2.6" stroke-linecap="round"/><path d="M13 23.5v8M20 23.5v8M27 23.5v8" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>';
 const sv = (vb, body) => `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
 const SH = '<ellipse cx="50" cy="94" rx="30" ry="4" fill="rgba(0,0,0,.12)"/>';
 /* 商品の絵（種類 × 色） */
@@ -94,7 +97,7 @@ function moneySVG(v, s){
 /* アイコン */
 const IC = {
   cart:() => sv('0 0 64 64', '<path d="M6 10h8l6 30h30l6-22H18" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="52" r="5" fill="currentColor"/><circle cx="48" cy="52" r="5" fill="currentColor"/>'),
-  logo:() => sv('0 0 40 40', '<circle cx="20" cy="20" r="18" fill="#13a05a"/><path d="M11 22q9 10 18 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="14" cy="15" r="3" fill="#fff"/><circle cx="26" cy="15" r="3" fill="#fff"/>'),
+  logo:() => sv('0 0 40 40', LOGO_INNER),
   bell:() => sv('0 0 24 24', '<path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6zM9 19a3 3 0 0 0 6 0" fill="currentColor"/>'),
   scan:() => sv('0 0 64 64', '<rect x="6" y="14" width="52" height="36" rx="5" fill="#fff" stroke="#333" stroke-width="3"/>' + [12, 17, 20, 26, 29, 34, 39, 42, 47, 52].map((x, i) => `<rect x="${x}" y="20" width="${i % 3 ? 2 : 3}" height="24" fill="#222"/>`).join('') + '<path d="M2 32h60" stroke="#ff2a2a" stroke-width="3"/>'),
   cash:() => sv('0 0 150 110', `<rect x="6" y="20" width="120" height="58" rx="6" fill="#9cc3e6" stroke="#1f4f84" stroke-width="3"/><text x="66" y="58" font-size="22" text-anchor="middle" fill="#1f4f84" font-weight="900">1000円</text><circle cx="112" cy="82" r="22" fill="#e6c25a" stroke="#8a6a12" stroke-width="3"/><text x="112" y="88" font-size="16" text-anchor="middle" fill="#8a6a12" font-weight="900">500</text><circle cx="78" cy="92" r="16" fill="#d9dde2" stroke="#6d747c" stroke-width="3"/>`),

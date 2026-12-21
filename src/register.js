@@ -40,10 +40,10 @@ function signSlides(){
   const sm = sales(), sp = CATALOG.concat(CUSTOM()).filter(p => sm[p.code]), r = rng(DAYKEY() + 99), rec = CATALOG[Math.floor(r() * CATALOG.length)];
   return [
     `<div class="welcome"><h1>いらっしゃいませ</h1><p>セルフレジをご利用いただきありがとうございます</p>
-      <div class="notes"><div>${IC.scan()}商品のバーコードをスキャナーにかざしてください</div><div>${IC.bag()}マイバッグをご用意ください</div><div>${IC.person()}ご不明な点は「店員を呼ぶ」を押してください</div></div></div>`,
+      <div class="notes"><div>${IC.scan()}商品のバーコードをスキャナーにかざしてください</div><div>${IC.qr()}クーポンは商品のスキャン中にかざしてください</div><div>${IC.person()}ご不明な点は「店員を呼ぶ」を押してください</div></div></div>`,
     `<div class="ad sale"><div class="adh"><b>本日の特売</b><span>${new Date().getMonth() + 1}月${new Date().getDate()}日限り</span></div><div class="sgrid">${sp.length ? '' : '<p style="grid-column:1/-1;text-align:center;font-weight:800">本日の特売はありません</p>'}${sp.map(p => `<div><i>${art(p)}</i><em>${sm[p.code].label}</em><b>${esc(p.name)}</b><span><s>${yen(p.price)}</s> → <strong>${yen(sm[p.code].price)}</strong></span></div>`).join('')}</div></div>`,
     `<div class="ad rec"><div class="adh"><b>今週のおすすめ</b><span>${esc(SET.store)} イチオシ</span></div><div class="recb"><i>${art(rec)}</i><div><b>${esc(rec.name)}</b><strong>${yen(rec.price)}</strong><small>税込</small></div></div></div>`,
-    `<div class="ad point"><div class="adh"><b>お知らせ</b><span>${esc(SET.store)}</span></div><div class="big1">レジ袋は有料です</div><p>${IC.bag()}マイバッグのご持参にご協力ください</p></div>`
+    `<div class="ad point"><div class="adh"><b>なかよしGO</b><span>${esc(SET.store)}</span></div><div class="big1">お買い物中にスキャン</div><p>${IC.phone()}なかよしペイの「なかよしGO」なら、レジではQRコードをかざすだけです</p></div>`
   ];
 }
 let SIGN_T = null;
@@ -154,11 +154,7 @@ function qtyDlg(p){
 /* ---------- お会計の前のしつもん ---------- */
 function checkout(){
   if (!R.cart.length) return;
-  camStop(); say('レジ袋は、ご利用ですか');
-  dialog(`<h2>レジ袋はご利用ですか？</h2><div class="pgrid">${[['不要', 0, ''], ['S サイズ', 3, 'S'], ['M サイズ', 5, 'M'], ['L サイズ', 7, 'L']].map(([n, pr, s]) => `<button data-d="${s || 'no'}"><i>${IC.bag()}</i>${n}<small>${pr ? yen(pr) : 'マイバッグ'}</small></button>`).join('')}</div>`, d => {
-    SFX.tap(); R.bag = d === 'no' ? null : {name:`レジ袋 ${d}`, price:{S:3, M:5, L:7}[d]};
-    closeDlg(); renderMethod();
-  });
+  camStop(); R.bag = null; renderMethod();
 }
 /* ---------- お支払い方法 ---------- */
 function renderMethod(){

@@ -1,11 +1,11 @@
 /* ===================== 有人レジ ===================== */
 const DEPTS = [['青果', 'carrot', '#3e9b4f'], ['精肉', 'pack', '#d8343a'], ['鮮魚', 'pack', '#2f8fd8'], ['惣菜', 'bento', '#ff9a1f'], ['パン', 'bread', '#a0642a'], ['菓子', 'snack', '#f06fa0'], ['飲料', 'bottle', '#2f8fd8'], ['日用品', 'tissue', '#8e44ad']];
 const POS = {clerk:LS.get('sc:posClerk', ''), phase:'reg', input:'', mult:0, sel:-1, method:'cash', rec:null, busy:false};
-const posItemCam = () => SET.posItemCam || 'environment', posPayCam = () => SET.posPayCam || 'user';
+const posItemCam = () => SET.posItemCam || 'user', posCpnCam = () => SET.posCpnCam || 'environment', posPayCam = () => SET.posPayCam || 'environment';
 const camName = f => f === 'user' ? '前のカメラ' : '後ろのカメラ';
 function posReset(){
   R.cart = []; R.bag = null; R.pay = null; R.coupons = []; R.walletId = ''; R.codeHook = null; R.goWid = ''; R.lastAdd = '';
-  Object.assign(POS, {phase:'reg', input:'', mult:0, sel:-1, method:'cash', rec:null, busy:false}); REG_DONE = null;
+  Object.assign(POS, {phase:'reg', input:'', mult:0, sel:-1, method:'cash', rec:null, busy:false, cpn:false}); REG_DONE = null;
 }
 function renderPos(){
   camStop(); setLamp('g');
@@ -33,7 +33,7 @@ function posDoLogin(name){
 /* ---------- 右側（スキャン・テンキー・部門キー／お支払い） ---------- */
 function posPanel(){
   const el = $('#pright'); if (!el) return;
-  const camLabel = POS.phase === 'pay' ? `QRコード決済（${camName(posPayCam())}）` : `商品・クーポン（${camName(posItemCam())}）`;
+  const camLabel = POS.phase === 'pay' ? `QRコード決済（${camName(posPayCam())}）` : POS.cpn ? `クーポン読み取り（${camName(posCpnCam())}）` : `商品読み取り（${camName(posItemCam())}）`;
   const cam = `<div class="cam ok pcam ${POS.phase === 'pay' && POS.method !== 'qr' ? 'idle' : ''}"><div id="pcreader" class="reader"></div><div class="laser"></div><span class="camlabel">${camLabel}</span><div class="camoff" id="pcoff">${POS.phase === 'pay' && POS.method !== 'qr' ? '<span>QRコード決済を選択すると、カメラが起動します</span>' : ''}</div></div>`;
   const lcd = `<div class="plcd" id="plcd"></div>`;
   const key = (k, cls) => `<button class="pk ${cls || ''}" data-pk="${k}">${k}</button>`;
@@ -44,14 +44,14 @@ function posPanel(){
       ${POS.method === 'cash' ? `<div class="pquick">${[1000, 5000, 10000].map(v => `<button class="pk q" data-pq="${v}">${v.toLocaleString()}円</button>`).join('')}<button class="pk q" data-pk="ちょうど">ちょうど</button></div>` : POS.method === 'card' ? `<div class="pcardw"><button class="btn blue" data-p="cardread">カードを読み取る</button><small>お客さまの なかよしペイで「カード」を上にスワイプしても読み取れます</small></div>` : `<div class="pcardw"><small>お客さまのスマートフォンのバーコードを、${camName(posPayCam())}にかざしていただいてください</small></div>`}
       <div class="pkeys">${['7', '8', '9'].map(k => key(k)).join('')}${key('C', 'fn')}${['4', '5', '6'].map(k => key(k)).join('')}${key('戻る', 'fn')}${['1', '2', '3'].map(k => key(k)).join('')}${key('00')}${key('0', 'w2')}${key('お預り', 'big w2')}</div>`;
   } else {
-    el.innerHTML = cam + lcd + `<div class="pdepts">${DEPTS.map((d, i) => `<button class="pd" data-pd="${i}" style="--c:${d[2]}">${d[0]}</button>`).join('')}<button class="pd" data-pd="bag" style="--c:#7a8794">レジ袋 5円</button></div>
+    el.innerHTML = cam + lcd + `<div class="pdepts">${DEPTS.map((d, i) => `<button class="pd" data-pd="${i}" style="--c:${d[2]}">${d[0]}</button>`).join('')}<button class="pd cpnk ${POS.cpn ? 'on' : ''}" data-p="cpn" style="--c:#e8222e">${POS.cpn ? '商品読み取りに戻る' : 'クーポン'}</button></div>
       <div class="pkeys">${['7', '8', '9'].map(k => key(k)).join('')}${key('×', 'fn')}${['4', '5', '6'].map(k => key(k)).join('')}${key('取消', 'fn red')}${['1', '2', '3'].map(k => key(k)).join('')}${key('C', 'fn')}${key('0')}${key('00')}${key('小計', 'big w2')}</div>`;
   }
   posLcd(); posCam();
 }
 function posCam(){
   if (curScreen !== 'pos') return;
-  if (POS.phase === 'reg') camStart('pcreader', posItemCam(), code => posCode(code)).catch(() => posOff());
+  if (POS.phase === 'reg') camStart('pcreader', POS.cpn ? posCpnCam() : posItemCam(), code => posCode(code)).catch(() => posOff());
   else if (POS.phase === 'pay' && POS.method === 'qr' && !POS.busy) camStart('pcreader', posPayCam(), code => posCode(code)).catch(() => posOff());
   else camStop();
 }
@@ -103,7 +103,6 @@ function posKey(k){
 }
 function posDept(i){
   if (POS.phase !== 'reg') return;
-  if (i === 'bag'){ addProd({code:'BAG5', name:'レジ袋', price:5, art:'pack', c:'#7a8794'}, POS.mult || 1); POS.mult = 0; POS.input = ''; POS.sel = -1; posDraw(); posLcd(); posMsg('レジ袋　¥5'); return; }
   const d = DEPTS[+i], v = +POS.input;
   if (!v) return posErr('金額を入力してから部門キーを押してください');
   addProd({code:`DEPT${i}-${v}`, name:d[0], price:v, art:d[1], c:d[2], dept:true}, POS.mult || 1);
@@ -114,7 +113,8 @@ function posCode(code){
   if (curScreen !== 'pos' || POS.busy) return;
   if (POS.phase === 'pay'){ if (POS.method === 'qr') posQR(code); return; }
   if (POS.phase !== 'reg') return;
-  const cp = code.match(/^NKCPN:([A-Z]):(\d{10})$/); if (cp){ applyCoupon(cp[1], cp[2]); posDraw(); posMsg('クーポンを読み取りました'); return; }
+  const cp = code.match(/^NKCPN:([A-Z]):(\d{10})$/); if (cp){ applyCoupon(cp[1], cp[2]); posDraw(); posMsg('クーポンを読み取りました'); if (POS.cpn){ POS.cpn = false; posPanel(); } return; }
+  if (POS.cpn) return posErr('クーポンのバーコードではありません');
   const gm = code.match(/^NKGO:(\d{10}):(.+)$/); if (gm){ goImport(gm[1], gm[2]).then(() => { posDraw(); posMsg('なかよしGOの商品を読み込みました'); }); return; }
   if (/^NK|^20\d{11}$/.test(code)) return posErr('お支払いの際に読み取ってください');
   const p = findProd(code); if (!p) return posErr(`登録されていない商品です（${code}）`);
@@ -179,6 +179,7 @@ document.addEventListener('click', e => {
   else if (a === 'mode') renderMode();
   else if (a === 'close') posClose();
   else if (a === 'cardread') posCard('');
+  else if (a === 'cpn'){ if (POS.phase !== 'reg') return; POS.cpn = !POS.cpn; posPanel(); posMsg(POS.cpn ? 'クーポンのバーコードを読み取ってください' : '商品をスキャンしてください'); }
   else if (a === 'drawer'){ $('#drawer').classList.remove('open'); SFX.coin(); }
   else if (a === 'next'){ const dr = $('#drawer'); if (dr) dr.classList.remove('open'); posReset(); renderPos(); }
 });
