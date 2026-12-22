@@ -58,9 +58,11 @@ async function getDet(){
   throw new Error('nolib');
 }
 async function camStart(elId, facing, onCode){
-  await camStop(); const run = CAM.run;
+  const fc0 = facing || 'user', prevF = CAM.facing;
+  await camStop(); if (prevF && prevF !== fc0) await new Promise(res => setTimeout(res, 400)); CAM.facing = fc0;
+  const run = CAM.run;
   const box = document.getElementById(elId); if (!box) return;
-  const det = await getDet(), fc = facing || 'user';
+  const det = await getDet(), fc = fc0;
   let stream;
   try { stream = await navigator.mediaDevices.getUserMedia({audio:false, video:{facingMode:fc, width:{ideal:3840}, height:{ideal:2160}}}); }
   catch(e){ stream = await navigator.mediaDevices.getUserMedia({audio:false, video:{facingMode:fc}}); }

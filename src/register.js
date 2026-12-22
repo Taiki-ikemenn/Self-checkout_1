@@ -17,7 +17,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '
 /* ---------- はじめの画面 ---------- */
 function renderStart(){
   if (KIOSK.on) return renderKiosk();
-  camStop(); R.cart = []; R.bag = null; R.pay = null; R.coupons = []; R.walletId = ''; R.codeHook = null; R.goWid = '';
+  camStop(); R.cart = []; R.bag = null; R.pay = null; R.coupons = []; R.walletId = ''; R.codeHook = null; R.goWid = ''; R.ageOK = false;
   if (LAMP === 'y') setLamp('g');
   $('#start').innerHTML = `${hdr()}<div class="main"><div class="sign" id="sign">${signSlides().map((h, i) => `<div class="slide ${i ? '' : 'on'}">${h}</div>`).join('')}<div class="dots">${signSlides().map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div></div>
     <button class="startbtn" data-go="scan">${IC.cart()}お会計を開始<small>画面にタッチしてください</small></button></div>`;
@@ -103,7 +103,7 @@ function onScan(code){
   if (/^NKBILL:/.test(code)){ SFX.err(); say('公共料金は、有人レジでお支払いください'); toast('公共料金は有人レジでお支払いください', 3000); return; }
   if (/^NKPAY:|^NKCARD:|^20\d{11}$/.test(code)){ SFX.err(); toast('お支払いの画面で読み取ってください'); return; }
   const p = findProd(code);
-  if (p){ addProd(p); return; }
+  if (p){ addProd(p); if (p.age && !R.ageOK) setTimeout(selfAgeAsk, 300); return; }
   SFX.err(); setLamp('y'); say('この商品は、登録されていません');
   dialog(`<h2>登録されていない商品です</h2><p>バーコード：<b>${esc(code)}</b></p><p>この商品をレジに登録して追加できます。</p>
     <div class="btns"><button class="btn gray" data-d="x">キャンセル</button>${CUSTOM().length ? '<button class="btn orange" data-d="link">登録した商品にバーコードを追加</button>' : ''}<button class="btn blue" data-d="reg">新しく登録して追加</button></div>`, d => {
@@ -156,6 +156,7 @@ function qtyDlg(p){
 /* ---------- お会計の前のしつもん ---------- */
 function checkout(){
   if (!R.cart.length) return;
+  if (ageWait()){ selfAgeAsk(); return; }
   camStop(); R.bag = null; renderMethod();
 }
 /* ---------- お支払い方法 ---------- */
@@ -306,11 +307,23 @@ function staffLogin(){
     });
   draw();
 }
+function selfAgeAsk(){
+  if (!ageWait()) return;
+  say('年齢確認が必要な商品です。店員をお呼びしています');
+  dialog(`<div class="agebox"><span class="lamp big y"><i></i></span><h2>年齢確認が必要な商品です</h2><p>店員が確認いたします。少々お待ちください。</p></div>
+    <div class="btns"><button class="btn gray" data-d="del">年齢確認商品を取り消す</button><button class="btn blue" data-d="staff">店員の方はこちら</button></div>`, d => {
+      SFX.tap();
+      if (d === 'del'){ R.cart = R.cart.filter(x => !x.p.age); drawRows(); closeDlg(); return; }
+      staffLogin();
+    });
+  setLamp('y');
+}
 function staffMenu(){
   setLamp('g'); if (curScreen === 'scan') camStop();
   const inCart = curScreen === 'scan' && R.cart.length;
   dialog(`<h2>店員メニュー</h2><div class="smenu">
     <button data-d="ok">${IC.person()}呼び出しを解除<small>お客さまの画面に戻る</small></button>
+    <button data-d="age" ${ageWait() ? '' : 'disabled'}>${IC.person()}年齢確認<small>20歳以上を確認しました</small></button>
     <button data-d="del" ${inCart ? '' : 'disabled'}>${IC.cart()}商品の取り消し<small>スキャンした商品を削除</small></button>
     <button data-d="disc" ${inCart ? '' : 'disabled'}>${IC.scan()}値引き<small>半額シールなど</small></button>
     <button data-d="stop">${IC.arrowDown()}お会計を中止<small>最初の画面へ</small></button>
@@ -323,6 +336,7 @@ function staffMenu(){
       else if (d === 'stop'){ closeDlg(); renderStart(); }
       else if (d === 'set') openAdmin();
       else if (d === 'sales') localSales();
+      else if (d === 'age'){ R.ageOK = true; closeDlg(); resumeCam(); toast('年齢確認が完了しました'); }
     });
 }
 function resumeCam(){ if (curScreen === 'scan') startScanCam(); }

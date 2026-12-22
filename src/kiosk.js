@@ -28,7 +28,7 @@ function renderKiosk(){
 function kioskStart(i){
   const t = KIOSK.q.splice(i, 1)[0]; if (!t) return;
   KIOSK.cur = t;
-  R.cart = t.items.map(x => ({p:x.p, q:x.q})); R.bag = null; R.coupons = t.coupons || []; R.walletId = t.walletId || ''; R.goWid = ''; R.codeHook = null;
+  R.cart = t.items.map(x => ({p:x.p, q:x.q})); R.bag = null; R.coupons = t.coupons || []; R.walletId = t.walletId || ''; R.goWid = ''; R.codeHook = null; R.ageOK = true;
   SFX.tap(); say(`お会計は、${total()}円です。お支払い方法を、選択してください`); renderMethod();
 }
 /* お支払いが終わったら（finish から呼ぶ） */

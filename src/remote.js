@@ -57,6 +57,7 @@ function receiptHTML(r){
   const lines = r.items.map(x => x.orig ? `<div class="ln"><span>${esc(x.name)}${x.q > 1 ? ` ×${x.q}` : ''}</span><span>${yen(x.orig * x.q)}</span></div><div class="ln disc"><span>　割引 ${esc(x.sale)}</span><span>-${yen((x.orig - x.price) * x.q)}</span></div>` : `<div class="ln"><span>${esc(x.name)}${x.q > 1 ? ` ×${x.q}` : ''}</span><span>${yen(x.price * x.q)}</span></div>`).join('')
     + (r.bag ? `<div class="ln"><span>${esc(r.bag.name)}</span><span>${yen(r.bag.price)}</span></div>` : '')
     + (r.coupons || []).filter(c => c.off).map(c => `<div class="ln disc"><span>クーポン ${esc(c.name)}</span><span>-${yen(c.off)}</span></div>`).join('');
+  if (r.ret) return `<div class="receipt"><h3>${esc(r.store)}</h3><div style="text-align:center">${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${two(d.getHours())}:${two(d.getMinutes())}<br>レジ ${esc(r.regno)}${r.clerk ? '　担当：' + esc(r.clerk) : ''}　No.${String(r.no || 0).padStart(4, '0')}</div><hr><div style="text-align:center;font-weight:900;font-size:1.2em">【返品】</div><div style="text-align:center">元のお会計 No.${String(r.origNo || 0).padStart(4, '0')}</div><hr>${r.items.map(x => `<div class="ln"><span>${esc(x.name)}${x.q > 1 ? ` ×${x.q}` : ''}</span><span>-${yen(x.price * x.q)}</span></div>`).join('')}<hr><div class="ln tot"><span>ご返金</span><span>${yen(-r.total)}</span></div><div class="ln"><span>${esc(r.kind)}</span><span>${yen(-r.total)}</span></div><hr><div style="text-align:center">またのご来店をお待ちしております</div></div>`;
   return `<div class="receipt"><h3>${esc(r.store)}</h3><div style="text-align:center">${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${two(d.getHours())}:${two(d.getMinutes())}<br>${r.staffed ? 'レジ' : 'セルフレジ'} ${esc(r.regno)}${r.clerk ? '　担当：' + esc(r.clerk) : ''}　No.${String(r.no || 0).padStart(4, '0')}</div><hr>${lines}<hr>
     <div class="ln"><span>点数</span><span>${r.count}点</span></div><div class="ln tot"><span>合計</span><span>${yen(r.total)}</span></div><div class="ln"><span>（内消費税等</span><span>${yen(Math.floor(r.total * 8 / 108))}）</span></div><hr>
     <div class="ln"><span>${esc(r.kind)}</span><span>${yen(r.paid || r.total)}</span></div>${r.change != null ? `<div class="ln"><span>おつり</span><span>${yen(r.change)}</span></div>` : ''}${r.card ? `<div class="ln"><span>カード番号</span><span>${esc(r.card)}</span></div>` : ''}
@@ -104,6 +105,7 @@ const STAFF_KINDS = [['半額', p => Math.round(p / 2)], ['20%引', p => Math.ro
 function regBus(m, reply){
   if (m.t === 'stock' || m.t === 'stockAdd' || m.t === 'stockSet') return stockBus(m, reply);
   if (m.t === 'kioskDone'){ posKioskDone(m); return; }
+  if (m.t === 'ageok'){ ageOKFromCustomer(); return reply({ok:true}); }
   if (m.t === 'hello') return reply({t:'hi', store:SET.store, regno:SET.regno});
   if (m.t === 'scan'){
     const code = String(m.code || '');
@@ -133,7 +135,8 @@ function regBus(m, reply){
   }
   if (m.t === 'staff'){
     const c = m.cmd;
-    if (c === 'clear'){ setLamp('g'); if ($('.callbox')) closeDlg(); say('お待たせしました'); }
+    if (c === 'age'){ R.ageOK = true; if ($('.agebox')) closeDlg(); setLamp('g'); toast('店員が年齢確認をしました'); }
+    else if (c === 'clear'){ setLamp('g'); if ($('.callbox')) closeDlg(); say('お待たせしました'); }
     else if (c === 'del'){ const x = R.cart[m.i]; if (x){ if (x.q > 1) x.q--; else R.cart.splice(m.i, 1); R.lastAdd = ''; drawRows(); toast(`店員が「${x.p.name}」を取り消しました`); } }
     else if (c === 'disc'){ const x = R.cart[m.i], k = STAFF_KINDS[m.k]; if (x && k){ const base = x.p.orig || x.p.price; x.p = Object.assign({}, x.p, {orig:base, price:k[1](base), sale:k[0]}); drawRows(); SFX.beep(); toast(`店員が「${x.p.name}」を ${k[0]} にしました`); } }
     else if (c === 'stop'){ closeDlg(); renderStart(); toast('店員がお会計を中止しました'); }
@@ -144,7 +147,7 @@ function regBus(m, reply){
   if (m.t === 'catalog') return reply({set:LS.get('sc:saleset', null), sales:sales(), custom:CUSTOM().map(p => Object.assign({}, p, {img:''}))});
   if (m.t === 'setSale'){ const s = LS.get('sc:saleset', null) || Object.fromEntries(Object.entries(sales()).map(([c, v]) => [c, SALE_KINDS.findIndex(k => k[0] === v.label)])); if (m.k < 0) delete s[m.code]; else s[m.code] = m.k; LS.set('sc:saleset', s); SALE_CACHE = null; if (curScreen === 'start') renderStart(); return reply({ok:true}); }
   if (m.t === 'saleAuto'){ LS.set('sc:saleset', null); SALE_CACHE = null; if (curScreen === 'start') renderStart(); return reply({ok:true}); }
-  if (m.t === 'addProd'){ const p = m.p || {}; if (!p.code || !p.name) return reply({ok:false}); const q = {code:String(p.code).slice(0, 20), name:String(p.name).slice(0, 20), price:Math.max(1, Math.min(99999, Math.round(+p.price || 0))), art:String(p.art || 'box').slice(0, 20), c:String(p.c || '#d8343a').slice(0, 9)}; if (typeof p.img === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.img) && p.img.length < 60000) q.img = p.img; if (Array.isArray(p.codes)) q.codes = p.codes.map(String).filter(x => /^[0-9A-Za-z:-]{1,30}$/.test(x)).slice(0, 8); const old = m.old ? CUSTOM().find(x => x.code === m.old) : null; if (!q.img && m.keepImg && old && old.img) q.img = old.img; const l = CUSTOM().filter(x => x.code !== q.code && x.code !== m.old); l.push(q); LS.set('sc:prods', l); toast(`店員が「${q.name}」を ${old ? '編集' : '登録'}しました`); return reply({ok:true}); }
+  if (m.t === 'addProd'){ const p = m.p || {}; if (!p.code || !p.name) return reply({ok:false}); const q = {code:String(p.code).slice(0, 20), name:String(p.name).slice(0, 20), price:Math.max(1, Math.min(99999, Math.round(+p.price || 0))), art:String(p.art || 'box').slice(0, 20), c:String(p.c || '#d8343a').slice(0, 9), age:!!p.age}; if (typeof p.img === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.img) && p.img.length < 60000) q.img = p.img; if (Array.isArray(p.codes)) q.codes = p.codes.map(String).filter(x => /^[0-9A-Za-z:-]{1,30}$/.test(x)).slice(0, 8); const old = m.old ? CUSTOM().find(x => x.code === m.old) : null; if (!q.img && m.keepImg && old && old.img) q.img = old.img; const l = CUSTOM().filter(x => x.code !== q.code && x.code !== m.old); l.push(q); LS.set('sc:prods', l); toast(`店員が「${q.name}」を ${old ? '編集' : '登録'}しました`); return reply({ok:true}); }
   if (m.t === 'delProd'){ LS.set('sc:prods', CUSTOM().filter(x => x.code !== m.code)); return reply({ok:true}); }
 }
 /* レジの様子を送りつづける（お客さま用画面・店員端末が見る） */
@@ -152,7 +155,7 @@ let REG_LAST = '', REG_T = 0, REG_DONE = null;
 function regState(){
   const cc = couponCalc();
   const pos = curScreen === 'pos';
-  return {t:'st', scr:pos ? ({reg:R.cart.length ? 'scan' : 'start', pay:'pay', done:'done'}[POS.phase]) : curScreen, staffed:pos, clerk:pos ? POS.clerk : '', store:SET.store, regno:SET.regno, lamp:LAMP,
+  return {t:'st', scr:pos ? ({reg:R.cart.length ? 'scan' : 'start', pay:'pay', done:'done'}[POS.phase]) : curScreen, staffed:pos, clerk:pos ? POS.clerk : '', ageWait:ageWait(), store:SET.store, regno:SET.regno, lamp:LAMP,
     items:R.cart.map(x => ({n:x.p.name, pr:x.p.price, o:x.p.orig || 0, s:x.p.sale || '', q:x.q, a:x.p.art, c:x.p.c, c2:x.p.c2, img:x.p.img && x.p.img.length < 40000 ? x.p.img : ''})),
     cps:cc.map(x => ({n:x.d.name, off:x.off, why:x.why || ''})), bag:R.bag, total:total(), cnt:count(), last:R.lastAdd,
     pay:R.pay ? {k:R.pay.kind, st:R.pay.st || '', paid:R.pay.paid || 0} : null, done:(curScreen === 'done' || (pos && POS.phase === 'done')) ? REG_DONE : null};
@@ -183,7 +186,8 @@ function drawDisplay(lost){
   const top = `<div class="dtop"><span>${s ? esc(s.store) + (s.staffed ? '　レジ ' : '　セルフレジ ') + esc(s.regno) + (s.clerk ? '　担当：' + esc(s.clerk) : '') : 'お客さま用画面'}</span><span class="netinfo">${netDot()}${DSP.code}</span><button class="hbtn" data-rmode>モード</button></div>`;
   if (!s){ el.innerHTML = top + `<div class="dwait"><div class="spinner"></div><p>${lost ? 'レジが見つかりません。<br>レジで「レジ」の画面を開き、番号をご確認ください' : 'レジと接続しています…'}</p>${lost ? '<button class="btn gray" data-rre>番号を入力し直す</button>' : ''}</div>`; show('display'); return; }
   let body;
-  if (s.lamp === 'r') body = `<div class="dbig"><span class="lamp big r"><i></i></span><h1>店員を呼んでいます</h1><p>少々お待ちください</p></div>`;
+  if (s.ageWait) body = s.staffed ? `<div class="dbig"><h1>年齢確認</h1><p>20歳以上の方ですか？</p><button class="btn green dage" data-dage>はい（20歳以上です）</button></div>` : `<div class="dbig"><span class="lamp big y"><i></i></span><h1>年齢確認</h1><p>店員が確認いたします。少々お待ちください</p></div>`;
+  else if (s.lamp === 'r') body = `<div class="dbig"><span class="lamp big r"><i></i></span><h1>店員を呼んでいます</h1><p>少々お待ちください</p></div>`;
   else if (s.scr === 'start' || (!s.items.length && s.scr === 'scan')) body = `<div class="dbig"><h1>いらっしゃいませ</h1><p>${esc(s.store)}へようこそ</p><p class="sub">商品のバーコードをスキャンしてください</p></div>`;
   else if (s.scr === 'done' && s.done) body = `<div class="dbig"><h1>ありがとうございました</h1><div class="dsum"><div><small>合計</small><b class="yen">${yen(s.done.total)}</b></div>${s.done.change != null ? `<div><small>おつり</small><b class="yen">${yen(s.done.change)}</b></div>` : ''}</div><p class="sub">${esc(s.done.kind)}</p></div>`;
   else {
@@ -225,7 +229,7 @@ function drawStaff(){
         <div class="sl-btns"><button class="btn ${s.lamp === 'r' ? 'red' : 'gray'}" data-scmd="clear">呼び出しを解除</button>
           <button class="btn orange" data-scmd="del" ${STF.sel >= 0 ? '' : 'disabled'}>選択した商品を取り消す</button>
           <div class="dk">${STAFF_KINDS.map((k, j) => `<button class="btn blue" data-scmd="disc" data-k="${j}" ${STF.sel >= 0 ? '' : 'disabled'}>${k[0]}</button>`).join('')}</div>
-          <button class="btn gray" data-scmd="stop">お会計を中止</button><small>商品をタッチして選択してから、「取り消す」または値引きのボタンを押してください</small></div></div>`;
+          ${s.ageWait ? '<button class="btn orange" data-scmd="age">年齢確認 OK</button>' : ''}<button class="btn gray" data-scmd="stop">お会計を中止</button><small>商品をタッチして選択してから、「取り消す」または値引きのボタンを押してください</small></div></div>`;
     }
   } else body = '<div class="dwait"><div class="spinner"></div></div>';
   $('#staff').innerHTML = `<div class="dtop"><span>店員端末</span><span id="sthead" class="sthead">${staffHead()}</span><button class="hbtn" data-rmode>モード</button></div>
@@ -264,6 +268,7 @@ document.addEventListener('click', async e => {
   if (curScreen !== 'staff' && curScreen !== 'display') return;
   const t = e.target;
   if (t.closest('[data-rmode]')){ SFX.tap(); renderMode(); return; }
+  if (t.closest('[data-dage]')){ SFX.ok(); busPub('reg/' + DSP.code, {t:'ageok'}); const b = t.closest('[data-dage]'); b.disabled = true; b.textContent = 'ありがとうございます'; return; }
   if (t.closest('[data-rre]')){ SFX.tap(); DSP.code = ''; LS.set(curScreen === 'staff' ? 'sc:stfcode' : 'sc:dspcode', ''); curScreen === 'staff' ? startStaff() : startDisplay(); return; }
   if (t.closest('[data-rconnect]')){ const c = ($('#rcode').value || '').trim(); if (!/^\d{4}$/.test(c)){ SFX.err(); toast('4桁の番号を入力してください'); return; } SFX.ok(); curScreen === 'staff' ? startStaff(c) : startDisplay(c); return; }
   if (curScreen !== 'staff') return;

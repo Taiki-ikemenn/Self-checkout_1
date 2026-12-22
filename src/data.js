@@ -1,5 +1,5 @@
 /* ===================== 絵・商品・お金 ===================== */
-const VERSION = '2.2.0';
+const VERSION = '2.3.0';
 const NOTES = /*NOTES*/[];
 /* ロゴ：かごに入った りんご・にんじん・パン */
 const LOGO_INNER = '<path d="M22.5 4.5l6.5 13-5.5 2.2z" fill="#ff8a1f" stroke="#c95f00" stroke-width="1"/><path d="M23 5q-1-3 1.5-3.5M23.5 4.6q2-2.6 4-1" fill="none" stroke="#2f9a3f" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="29.5" cy="15" rx="6.5" ry="4" transform="rotate(-25 29.5 15)" fill="#e0a85a" stroke="#a8692a" stroke-width="1"/><path d="M26.5 14.5l1.5 2.5M29.5 13l1.5 2.5M32.5 11.8l1.2 2.2" stroke="#a8692a" stroke-width="1" stroke-linecap="round"/><circle cx="13" cy="14.5" r="6.5" fill="#e8343a"/><path d="M13 8.5q.5-3 2.5-4" fill="none" stroke="#6b3d1e" stroke-width="1.6" stroke-linecap="round"/><path d="M14 8q3.5-2.5 5.5 0q-3 1.5-5.5 0z" fill="#3fb35a"/><circle cx="10.5" cy="12.5" r="1.6" fill="#fff" opacity=".6"/><path d="M4 19h32l-3.2 14.5a3 3 0 0 1-2.9 2.3H10.1a3 3 0 0 1-2.9-2.3z" fill="#13a05a"/><path d="M3 18.2h34" stroke="#0b7a42" stroke-width="2.6" stroke-linecap="round"/><path d="M13 23.5v8M20 23.5v8M27 23.5v8" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>';
@@ -74,8 +74,9 @@ const CATALOG = [
   ['ヨーグルト', 138, 'yogurt', '#3e7fd8'], ['とうふ', 88, 'tofu', '#7cc0ff'], ['たまご 6個入り', 198, 'egg'], ['バニラアイス', 128, 'ice', '#fff3d6'],
   ['チョコアイス', 128, 'ice', '#7a4a2b'], ['いちごアイス', 128, 'ice', '#f58fb0'], ['ぶどうあめ', 98, 'candy', '#8e44ad'], ['レモンあめ', 98, 'candy', '#ffd93b'],
   ['ツナおにぎり', 138, 'onigiri', '#f2c21b'], ['うめおにぎり', 128, 'onigiri', '#e2453c'], ['からあげ弁当', 498, 'bento', '#c9822b'], ['のり弁当', 398, 'bento', '#1e2b23', '#e2783c'],
-  ['ハム 4枚', 228, 'pack', '#f08a9a'], ['ソーセージ', 258, 'pack', '#c9573b'], ['チーズ 6個', 298, 'pack', '#f2c21b'], ['食パン 6枚切', 168, 'bread', '#e3b071', '#fff']
-].map((x, i) => ({code:jan(1001 + i), name:x[0], price:x[1], art:x[2], c:x[3], c2:x[4]}));
+  ['ハム 4枚', 228, 'pack', '#f08a9a'], ['ソーセージ', 258, 'pack', '#c9573b'], ['チーズ 6個', 298, 'pack', '#f2c21b'], ['食パン 6枚切', 168, 'bread', '#e3b071', '#fff'],
+  ['ワイン風ぶどうジュース', 398, 'bottle', '#7b1f3a', '#c04a6a', 1], ['ビール風サイダー', 168, 'can', '#e8a41b', '#fff3c4', 1]
+].map((x, i) => ({code:jan(1001 + i), name:x[0], price:x[1], art:x[2], c:x[3], c2:x[4], age:!!x[5]}));
 /* バーコードのない商品 */
 const LOOSE = [
   ['野菜', [['にんじん', 48, 'carrot'], ['キャベツ', 198, 'cabbage'], ['トマト', 98, 'tomato'], ['じゃがいも', 38, 'potato'], ['たまねぎ', 48, 'onion']]],
