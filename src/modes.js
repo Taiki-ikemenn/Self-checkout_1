@@ -158,8 +158,9 @@ async function scannerConnect(){
   const code = ($('#scode').value || '').trim(); if (!/^\d{4}$/.test(code)){ toast('4桁の番号を入力してください'); return; }
   HS.code = code; LS.set('sc:hscode', code); $('#sst').textContent = '接続しています…';
   await busReady(8000);
-  const r = await busReq('reg/' + code, {t:'hello'}, 6000);
+  const r = await busReq('reg/' + code, {t:'hello', role:'handy'}, 6000);
   if (curScreen !== 'scanner' && curScreen !== 'wallet') return;
+  clearInterval(HS.pingT); HS.pingT = setInterval(() => { if (HS.ok && (curScreen === 'scanner' || (curScreen === 'wallet' && W.tab === 'scan'))) busPub('reg/' + HS.code, {t:'ping', role:'handy'}); }, 8000);
   if (r){ HS.ok = true; $('#sst').textContent = `${r.store} セルフレジ${r.regno}（${code}）と接続しました`; $('#slast').textContent = 'バーコードを読んでください'; SFX.ok(); }
   else { HS.ok = false; SFX.err(); $('#sst').textContent = busOK() ? 'レジが見つかりません。レジで「レジ」の画面を開き、番号をご確認ください' : 'インターネットに接続できません'; }
 }
@@ -167,7 +168,7 @@ async function scannerSend(code){
   SFX.beep();
   if (!HS.ok){ $('#slast').textContent = `読み取りました：${code}（レジと接続してください）`; return; }
   $('#slast').textContent = '送信しています…';
-  const d = await busReq('reg/' + HS.code, {t:'scan', code}, 5000);
+  const d = await busReq('reg/' + HS.code, {t:'scan', code, role:'handy'}, 5000);
   if (!d){ SFX.err(); $('#slast').textContent = 'レジに届きませんでした'; return; }
   $('#slast').textContent = d.ok ? (d.name ? `${d.name}　${yen(d.price)}` : d.msg) : d.msg; if (!d.ok) SFX.err();
 }
@@ -357,6 +358,7 @@ function renderMode(){
     <button data-mode="pos">${IC.cash()}有人レジ<small>店員がスキャンしてお会計</small></button>
     <button data-mode="kiosk">${IC.card()}精算機<small>セミセルフ：有人レジの次にお支払い</small></button>
     <button data-mode="stock">${IC.handy()}品出し・棚卸し<small>在庫を数える店員のお仕事</small></button>
+    <button data-mode="netresv">${IC.phone()}ネット予約<small>スマートフォンで予約して、後日レジでお受け取り</small></button>
     <button data-mode="checker">${IC.scan()}プライスチェッカー<small>バーコードをかざして価格を確認</small></button>
     <button data-mode="games">${IC.scan()}ミニゲーム<small>スキャン競争・カードスライド・商品探し</small></button>
     <button data-mode="print">${IC.printer()}バーコード印刷<small>商品カードを印刷</small></button></div>
@@ -373,6 +375,7 @@ function go(m, arg){
   else if (m === 'staff') startStaff(arg);
   else if (m === 'kiosk') startKiosk(arg);
   else if (m === 'checker') startChecker(arg);
+  else if (m === 'netresv') startNetResv(arg);
   else if (m === 'stock') startStock(arg);
   else if (m === 'pos'){ renderPos(); busSub('reg/' + pairCode(), regBus); regStateLoop(); }
   else if (m === 'games'){ renderGames(); busSub('reg/' + pairCode(), regBus); }

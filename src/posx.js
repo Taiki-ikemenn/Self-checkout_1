@@ -67,7 +67,7 @@ function resvConfirm(){
 }
 function resvListDlg(){
   const l = resvList();
-  dialog(`<h2>予約一覧</h2><div class="rsvl">${l.length ? l.map((r, i) => `<div class="rsv ${r.status !== '予約中' ? 'done' : ''}"><div><b>${esc(r.no)}</b> ${esc(r.name)} 様<small>${esc(r.date)} ${esc(r.time)}　${r.items.length}品　${r.paid ? '前払い済み' : 'お受け取り時払い'}</small><small>${r.items.map(x => esc(x.p.name) + (x.q > 1 ? '×' + x.q : '')).join('、')}</small></div><span class="yen">${yen(r.total)}</span>${r.status === '予約中' ? `<button class="btn green" data-d="g${i}">お渡し</button><button class="btn gray" data-d="c${i}">取消</button>` : `<em>${esc(r.status)}</em>`}</div>`).join('') : '<p class="none">予約はありません</p>'}</div>
+  dialog(`<h2>予約一覧</h2><div class="rsvl">${l.length ? l.map((r, i) => `<div class="rsv ${r.status !== '予約中' ? 'done' : ''}"><div><b>${esc(r.no)}</b> ${esc(r.name)} 様${r.online ? '<span class="rsvtag" style="margin-left:6px;font-size:12px;padding:2px 8px">ネット予約</span>' : ''}<small>${esc(r.date)} ${esc(r.time)}　${r.items.length}品　${r.paid ? '前払い済み' : 'お受け取り時払い'}</small><small>${r.items.map(x => esc(x.p.name) + (x.q > 1 ? '×' + x.q : '')).join('、')}</small></div><span class="yen">${yen(r.total)}</span>${r.status === '予約中' ? `<button class="btn green" data-d="g${i}">お渡し</button><button class="btn gray" data-d="c${i}">取消</button>` : `<em>${esc(r.status)}</em>`}</div>`).join('') : '<p class="none">予約はありません</p>'}</div>
     <div class="btns"><button class="btn gray" data-d="x">閉じる</button></div>`, d => {
       SFX.tap(); if (d === 'x'){ closeDlg(); return; }
       const i = +d.slice(1), list = resvList(), r = list[i]; if (!r) return;

@@ -100,11 +100,25 @@ function localSales(){
     if (d === 'clr') ask('売上の記録をすべて削除しますか？', '削除する', 'キャンセル').then(y => { if (y) LS.set('sc:jrnl', []); localSales(); });
   });
 }
+/* ハンディスキャナーが つながっているあいだは、画面のカメラを使わない */
+const HANDY = {at:0, was:false};
+const handyOn = () => Date.now() - HANDY.at < 25000;
+function handyMark(){ HANDY.at = Date.now(); handyCheck(); }
+function handyCheck(){
+  const on = handyOn(); if (on === HANDY.was) return; HANDY.was = on;
+  if (curScreen === 'scan') startScanCam();
+  if (curScreen === 'pos' && POS.phase === 'reg' && !POS.cpn) posPanel();
+  if (['scan', 'pos', 'start'].includes(curScreen)) toast(on ? 'ハンディスキャナーが接続されました' : 'ハンディスキャナーの接続が切れました');
+}
+setInterval(handyCheck, 3000);
 /* ===================== レジ：もう1台からのメッセージ ===================== */
 const STAFF_KINDS = [['半額', p => Math.round(p / 2)], ['20%引', p => Math.round(p * .8)], ['50円引', p => Math.max(1, p - 50)], ['10円引', p => Math.max(1, p - 10)]];
 function regBus(m, reply){
+  if (m.role === 'handy') handyMark();
+  if (m.t === 'ping') return;
   if (m.t === 'stock' || m.t === 'stockAdd' || m.t === 'stockSet') return stockBus(m, reply);
   if (m.t === 'kioskDone'){ posKioskDone(m); return; }
+  if (m.t === 'resvNew' || m.t === 'resvGet' || m.t === 'resvCancel') return resvBus(m, reply);
   if (m.t === 'ageok'){ ageOKFromCustomer(); return reply({ok:true}); }
   if (m.t === 'hello') return reply({t:'hi', store:SET.store, regno:SET.regno});
   if (m.t === 'scan'){
