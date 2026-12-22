@@ -708,6 +708,23 @@ body.kiosk .hdr .netinfo{display:none}
 .kconn b{letter-spacing:.12em;font-size:20px}.kconn em{font-style:normal;color:var(--sub)}.kconn.ok em{color:#13a05a}.kconn.notfound em,.kconn.notpos em{color:#d93025}.kconn .btn{padding:8px 14px;font-size:15px}
 .kpairhelp{display:flex;flex-direction:column;align-items:center;gap:4px;margin:10px auto;background:#0b3a6e;color:#fff;border-radius:12px;padding:10px 16px;width:max-content}
 .kph1{font-size:13px;opacity:.8}.kph2{font-weight:800}.kph2 b{font-size:22px;letter-spacing:.15em;background:#fff;color:#0b3a6e;border-radius:6px;padding:0 6px}.kpairhelp small{color:#ffd84d;font-weight:800}
+
+/* v2.6.0 在庫登録 */
+#stockin{background:#eef2f7;display:none;flex-direction:column}#stockin.on{display:flex}
+.sibody{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:14px;min-height:0}
+.sileft{display:flex;flex-direction:column;gap:8px;min-height:0}
+.sicam{height:240px;max-height:none;aspect-ratio:auto;flex:none}.sinote{font-weight:700;color:var(--sub)}
+.silist{flex:1;overflow:auto;min-height:0}.silist h3{margin:4px 0 8px;color:var(--navy)}
+.sirow{width:100%;text-align:left;cursor:pointer}
+.siright{background:#fff;border-radius:20px;box-shadow:0 6px 18px rgba(20,50,90,.08);display:flex;align-items:center;justify-content:center;padding:16px;min-height:0;overflow:auto}
+.siidle{text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}.siidle svg{width:90px;height:90px;color:var(--navy)}.siidle h2{margin:0;color:var(--navy)}.siidle p{margin:0;font-weight:700;color:var(--sub)}.siidle .btn{padding:12px 20px;font-size:18px}
+.sient{width:100%;max-width:420px;display:flex;flex-direction:column;gap:10px}
+.sih{display:flex;align-items:center;gap:14px}.sih i{width:70px;height:70px;flex:none}.sih i svg,.sih i img{width:100%;height:100%}.sih b{display:block;font-size:24px;color:var(--navy)}.sih small{font-weight:800;color:var(--sub)}
+.siq{margin:0;font-size:22px;font-weight:900;text-align:center}
+.sinum{display:flex;align-items:center;justify-content:center;gap:14px}.sinum b{font-size:64px;min-width:110px;text-align:center;color:#e8222e}.sinum span{font-size:22px;font-weight:900}
+.sinum button{width:56px;height:56px;border-radius:50%;border:2px solid var(--line);background:#fff;font-size:30px;font-weight:900}
+.sient .spad{grid-template-columns:repeat(3,1fr)}.sient .spad button{height:54px}
+@media (max-width:800px){.sibody{grid-template-columns:1fr}.sicam{height:200px}}
 </style>
 </head>
 <body>
@@ -729,11 +746,12 @@ body.kiosk .hdr .netinfo{display:none}
 <section class="screen" id="stock"></section>
 <section class="screen" id="checker"></section>
 <section class="screen" id="netresv"></section>
+<section class="screen" id="stockin"></section>
 <div id="ov"></div><div id="toast"></div><div id="upd"></div>
 <script>
 /* ===================== 絵・商品・お金 ===================== */
-const VERSION = '2.5.1';
-const NOTES = [["2.5.1", "2026-12-22", "精算機で接続先の有人レジを変更できるようにしました。入力する番号の説明と、接続できたかどうかの表示を追加しました。"], ["2.5.0", "2026-12-22", "まとめ買い割引（○個で○円、○個買うと1個無料）を追加しました。電子マネー（なかよしIC）でのお支払いに対応しました。有人レジに自動釣銭機を追加し、おつりの内訳が表示されるようにしました。領収書（宛名・但し書き）を発行できるようにしました。"], ["2.4.2", "2026-12-22", "セルフレジでもタバコを番号で購入できるようにしました（店員による年齢確認が必要です）。"], ["2.4.1", "2026-12-22", "品出し・棚卸しの在庫一覧に、登録した商品だけを表示するようにしました。"], ["2.4.0", "2026-12-22", "ネット予約を追加しました。スマートフォンで商品を選んで予約し、後日レジで予約バーコードをかざすか予約番号を入力すると、予約内容が読み込まれてお支払いいただけます。ハンディスキャナーが接続されているあいだは、レジの画面のカメラを使わないようにしました。"], ["2.3.2", "2026-12-22", "設定で接続番号（レジの番号）を変更できるようにしました。ほかのレジで使われている番号には変更できません。お店の名前・レジ番号などの設定は、入力した時点で保存されるようにしました。"], ["2.3.1", "2026-12-22", "スマートフォンでモード選択の画面がスクロールできなかった不具合を修正しました。"], ["2.3.0", "2026-12-22", "プライスチェッカーを追加しました。有人レジに予約受付（どの商品でも予約でき、前払い・受け取り時払いを選べます）と、返品・取消を追加しました。年齢確認が必要な商品に対応しました。有人レジのお支払い画面で、カメラの枠が灰色に表示される問題を修正しました。有人レジで、番号を入力して「タバコ」キーを押すとタバコを登録できるようにしました（年齢確認つき）。"], ["2.2.0", "2026-12-22", "有人レジで公共料金と宅配便を受け付けられるようにしました。払込票はなかよしペイに届き、レジで読み取ると現金でお支払いいただけます。宅配便はサイズ・地域・お届け日時を選んで受け付け、レシートにお問い合わせ番号が表示されます。"], ["2.1.0", "2026-12-22", "セミセルフ精算機を追加しました。有人レジで「精算機」を選ぶと、お会計番号で精算機からお支払いいただけます。品出し・棚卸しを追加しました。在庫はレジに保存され、売れると自動で減ります。"], ["2.0.1", "2026-12-22", "なかよしペイでチャージできなかった不具合を修正しました。ミニゲームで複数のプレイヤーを登録できるようにし、ニックネームを変更してもほかのプレイヤーには影響しないようにしました。"], ["2.0.0", "2026-12-22", "正式版です。有人レジの商品読み取りを前のカメラにし、クーポンは「クーポン」キーから後ろのカメラで読み取るようにしました。レジ袋の項目をなくしました。アイコンを食品のデザインに変更し、ホーム画面に追加したときのアイコンにも対応しました。設定にバックアップとアップデート履歴を追加しました。"], ["1.7.0β", "2026-12-22", "有人レジを追加しました（担当者ログイン、テンキー、小計・お預り、部門キー、ドロアー、レジ締め）。お客さま用画面をスマートフォンに対応しました。"], ["1.6.0β", "2026-12-22", "ポイント機能をなくしました。画面の文章を、実際のレジと同じていねいな表現にそろえました。"], ["1.5.0β", "2026-12-22", "ミニゲーム（スキャン競争、カードスライド競争、商品探し）を追加しました。ニックネームとランキングに対応しました。設定はお店の名前を2回タップして開くようにしました。"], ["1.4.2β", "2026-12-21", "クーポンを1分に1回ご利用いただけるようにしました。"], ["1.4.1β", "2026-12-21", "もう1台のクレジットカードは、なかよしペイでカードを上にスワイプしてお支払いいただけるようにしました。"], ["1.4.0β", "2026-12-21", "なかよしGOを追加しました。お買い物中にスキャンし、レジではQRコードをかざしてお支払いいただけます。"], ["1.3.1β", "2026-12-21", "なかよしペイにスキャナーを追加しました。"], ["1.3.0β", "2026-12-21", "もう1台との接続をFirebaseに対応しました。店員端末、お客さま用画面、売上の記録、電子レシート、クーポン、特売のリモート設定、商品のバーコード複数登録と編集を追加しました。"], ["1.2.0β", "2026-12-21", "バーコードの読み取り性能を向上しました。印刷用の商品カードを大きくしました。"], ["1.1.0β", "2026-12-21", "呼び出しランプと店員メニュー、最初の画面の広告、毎日変わる特売を追加しました。"], ["1.0.3β", "2026-12-21", "バーコードを読み取りやすくしました。カメラの左右反転と音量の設定を追加しました。"], ["1.0.2β", "2026-12-21", "商品登録の絵に、写真・画像と、食品以外の絵を追加しました。"], ["1.0.1β", "2026-12-21", "iPadのSafariで「お会計へ進む」ボタンが隠れていた不具合を修正しました。"], ["1.0.0β", "2026-12-21", "最初のベータ版です。"]];
+const VERSION = '2.6.0';
+const NOTES = [["2.6.0", "2026-12-22", "在庫登録モードを追加しました。商品を読み取り、今ある個数を入力して反映できます（ハンディスキャナーからも読み取れます）。在庫が少ないときの表示をなくしました。"], ["2.5.1", "2026-12-22", "精算機で接続先の有人レジを変更できるようにしました。入力する番号の説明と、接続できたかどうかの表示を追加しました。"], ["2.5.0", "2026-12-22", "まとめ買い割引（○個で○円、○個買うと1個無料）を追加しました。電子マネー（なかよしIC）でのお支払いに対応しました。有人レジに自動釣銭機を追加し、おつりの内訳が表示されるようにしました。領収書（宛名・但し書き）を発行できるようにしました。"], ["2.4.2", "2026-12-22", "セルフレジでもタバコを番号で購入できるようにしました（店員による年齢確認が必要です）。"], ["2.4.1", "2026-12-22", "品出し・棚卸しの在庫一覧に、登録した商品だけを表示するようにしました。"], ["2.4.0", "2026-12-22", "ネット予約を追加しました。スマートフォンで商品を選んで予約し、後日レジで予約バーコードをかざすか予約番号を入力すると、予約内容が読み込まれてお支払いいただけます。ハンディスキャナーが接続されているあいだは、レジの画面のカメラを使わないようにしました。"], ["2.3.2", "2026-12-22", "設定で接続番号（レジの番号）を変更できるようにしました。ほかのレジで使われている番号には変更できません。お店の名前・レジ番号などの設定は、入力した時点で保存されるようにしました。"], ["2.3.1", "2026-12-22", "スマートフォンでモード選択の画面がスクロールできなかった不具合を修正しました。"], ["2.3.0", "2026-12-22", "プライスチェッカーを追加しました。有人レジに予約受付（どの商品でも予約でき、前払い・受け取り時払いを選べます）と、返品・取消を追加しました。年齢確認が必要な商品に対応しました。有人レジのお支払い画面で、カメラの枠が灰色に表示される問題を修正しました。有人レジで、番号を入力して「タバコ」キーを押すとタバコを登録できるようにしました（年齢確認つき）。"], ["2.2.0", "2026-12-22", "有人レジで公共料金と宅配便を受け付けられるようにしました。払込票はなかよしペイに届き、レジで読み取ると現金でお支払いいただけます。宅配便はサイズ・地域・お届け日時を選んで受け付け、レシートにお問い合わせ番号が表示されます。"], ["2.1.0", "2026-12-22", "セミセルフ精算機を追加しました。有人レジで「精算機」を選ぶと、お会計番号で精算機からお支払いいただけます。品出し・棚卸しを追加しました。在庫はレジに保存され、売れると自動で減ります。"], ["2.0.1", "2026-12-22", "なかよしペイでチャージできなかった不具合を修正しました。ミニゲームで複数のプレイヤーを登録できるようにし、ニックネームを変更してもほかのプレイヤーには影響しないようにしました。"], ["2.0.0", "2026-12-22", "正式版です。有人レジの商品読み取りを前のカメラにし、クーポンは「クーポン」キーから後ろのカメラで読み取るようにしました。レジ袋の項目をなくしました。アイコンを食品のデザインに変更し、ホーム画面に追加したときのアイコンにも対応しました。設定にバックアップとアップデート履歴を追加しました。"], ["1.7.0β", "2026-12-22", "有人レジを追加しました（担当者ログイン、テンキー、小計・お預り、部門キー、ドロアー、レジ締め）。お客さま用画面をスマートフォンに対応しました。"], ["1.6.0β", "2026-12-22", "ポイント機能をなくしました。画面の文章を、実際のレジと同じていねいな表現にそろえました。"], ["1.5.0β", "2026-12-22", "ミニゲーム（スキャン競争、カードスライド競争、商品探し）を追加しました。ニックネームとランキングに対応しました。設定はお店の名前を2回タップして開くようにしました。"], ["1.4.2β", "2026-12-21", "クーポンを1分に1回ご利用いただけるようにしました。"], ["1.4.1β", "2026-12-21", "もう1台のクレジットカードは、なかよしペイでカードを上にスワイプしてお支払いいただけるようにしました。"], ["1.4.0β", "2026-12-21", "なかよしGOを追加しました。お買い物中にスキャンし、レジではQRコードをかざしてお支払いいただけます。"], ["1.3.1β", "2026-12-21", "なかよしペイにスキャナーを追加しました。"], ["1.3.0β", "2026-12-21", "もう1台との接続をFirebaseに対応しました。店員端末、お客さま用画面、売上の記録、電子レシート、クーポン、特売のリモート設定、商品のバーコード複数登録と編集を追加しました。"], ["1.2.0β", "2026-12-21", "バーコードの読み取り性能を向上しました。印刷用の商品カードを大きくしました。"], ["1.1.0β", "2026-12-21", "呼び出しランプと店員メニュー、最初の画面の広告、毎日変わる特売を追加しました。"], ["1.0.3β", "2026-12-21", "バーコードを読み取りやすくしました。カメラの左右反転と音量の設定を追加しました。"], ["1.0.2β", "2026-12-21", "商品登録の絵に、写真・画像と、食品以外の絵を追加しました。"], ["1.0.1β", "2026-12-21", "iPadのSafariで「お会計へ進む」ボタンが隠れていた不具合を修正しました。"], ["1.0.0β", "2026-12-21", "最初のベータ版です。"]];
 /* ロゴ：かごに入った りんご・にんじん・パン */
 const LOGO_INNER = '<path d="M22.5 4.5l6.5 13-5.5 2.2z" fill="#ff8a1f" stroke="#c95f00" stroke-width="1"/><path d="M23 5q-1-3 1.5-3.5M23.5 4.6q2-2.6 4-1" fill="none" stroke="#2f9a3f" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="29.5" cy="15" rx="6.5" ry="4" transform="rotate(-25 29.5 15)" fill="#e0a85a" stroke="#a8692a" stroke-width="1"/><path d="M26.5 14.5l1.5 2.5M29.5 13l1.5 2.5M32.5 11.8l1.2 2.2" stroke="#a8692a" stroke-width="1" stroke-linecap="round"/><circle cx="13" cy="14.5" r="6.5" fill="#e8343a"/><path d="M13 8.5q.5-3 2.5-4" fill="none" stroke="#6b3d1e" stroke-width="1.6" stroke-linecap="round"/><path d="M14 8q3.5-2.5 5.5 0q-3 1.5-5.5 0z" fill="#3fb35a"/><circle cx="10.5" cy="12.5" r="1.6" fill="#fff" opacity=".6"/><path d="M4 19h32l-3.2 14.5a3 3 0 0 1-2.9 2.3H10.1a3 3 0 0 1-2.9-2.3z" fill="#13a05a"/><path d="M3 18.2h34" stroke="#0b7a42" stroke-width="2.6" stroke-linecap="round"/><path d="M13 23.5v8M20 23.5v8M27 23.5v8" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>';
 const sv = (vb, body) => `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
@@ -1835,6 +1853,7 @@ function renderMode(){
     <button data-mode="staff">${IC.bell()}店員端末<small>呼び出し・売上・特売を管理</small></button>
     <button data-mode="pos">${IC.cash()}有人レジ<small>店員がスキャンしてお会計</small></button>
     <button data-mode="kiosk">${IC.card()}精算機<small>セミセルフ：有人レジの次にお支払い</small></button>
+    <button data-mode="stockin">${IC.scan()}在庫登録<small>スキャンして今ある個数を入力</small></button>
     <button data-mode="stock">${IC.handy()}品出し・棚卸し<small>在庫を数える店員のお仕事</small></button>
     <button data-mode="netresv">${IC.phone()}ネット予約<small>スマートフォンで予約して、後日レジでお受け取り</small></button>
     <button data-mode="checker">${IC.scan()}プライスチェッカー<small>バーコードをかざして価格を確認</small></button>
@@ -1855,6 +1874,7 @@ function go(m, arg){
   else if (m === 'checker') startChecker(arg);
   else if (m === 'netresv') startNetResv(arg);
   else if (m === 'stock') startStock(arg);
+  else if (m === 'stockin'){ renderStockIn(); busSub('reg/' + pairCode(), regBus); }
   else if (m === 'pos'){ renderPos(); busSub('reg/' + pairCode(), regBus); regStateLoop(); }
   else if (m === 'games'){ renderGames(); busSub('reg/' + pairCode(), regBus); }
   else if (m === 'wallet') startWallet();
@@ -1972,8 +1992,9 @@ function handyMark(){ HANDY.at = Date.now(); handyCheck(); }
 function handyCheck(){
   const on = handyOn(); if (on === HANDY.was) return; HANDY.was = on;
   if (curScreen === 'scan') startScanCam();
+  if (curScreen === 'stockin') siCam();
   if (curScreen === 'pos' && POS.phase === 'reg' && !POS.cpn) posPanel();
-  if (['scan', 'pos', 'start'].includes(curScreen)) toast(on ? 'ハンディスキャナーが接続されました' : 'ハンディスキャナーの接続が切れました');
+  if (['scan', 'pos', 'start', 'stockin'].includes(curScreen)) toast(on ? 'ハンディスキャナーが接続されました' : 'ハンディスキャナーの接続が切れました');
 }
 setInterval(handyCheck, 3000);
 /* ===================== レジ：もう1台からのメッセージ ===================== */
@@ -1990,6 +2011,7 @@ function regBus(m, reply){
   if (m.t === 'scan'){
     const code = String(m.code || '');
     if (curScreen === 'game'){ gameCode(code); return reply({t:'res', ok:true, msg:'ゲームで読み取りました'}); }
+    if (curScreen === 'stockin'){ const p = findProd(code); stockInCode(code); return reply(p ? {t:'res', ok:true, name:p.name, price:p.price} : {t:'res', ok:false, msg:'登録されていない商品です'}); }
     if (curScreen === 'pos'){ const p = findProd(code); posCode(code); return reply(p ? {t:'res', ok:true, name:p.name, price:withSale(p).price} : {t:'res', ok:true, msg:'読み取りました'}); }
     if (curScreen === 'games') return reply({t:'res', ok:false, msg:'ゲームを選択してください'});
     if (curScreen === 'start') renderScan();
@@ -3064,16 +3086,15 @@ function drawStock(loading){
   const d = STK.data, top = `<div class="dtop"><span>品出し・棚卸し</span><span class="netinfo">${netDot()}レジ ${STK.code}</span><button class="hbtn" data-smode>モード選択</button></div>`;
   if (!d){ $('#stock').innerHTML = top + `<div class="dwait">${loading ? '<div class="spinner"></div><p>レジから在庫を取得しています…</p>' : '<p>レジから在庫を取得できませんでした。<br>レジで「レジ」か「有人レジ」の画面を開き、番号をご確認ください</p><button class="btn gray" data-sre>もう一度</button> <button class="btn gray" data-sreset>番号を入力し直す</button>'}</div>`; show('stock'); return; }
   const tabs = `<div class="stabs">${[['list', '在庫一覧'], ['add', '品出し'], ['count', '棚卸し']].map(([k, n]) => `<button data-stk="${k}" class="${STK.tab === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
-  const low = d.prods.filter(p => p.custom && d.stock[p.code] != null && d.stock[p.code] <= LOW);
   let body;
   if (STK.tab === 'list'){
     const shown = d.prods.filter(p => p.custom);
-    const rows = shown.length ? shown.map(p => { const q = d.stock[p.code]; return `<div class="krow ${q != null && q <= LOW ? 'low' : ''}"><i>${art(p)}</i><span>${esc(p.name)}${q != null && q <= LOW ? '<small>品出しが必要です</small>' : q == null ? '<small>まだ数えていません</small>' : ''}</span><b>${q == null ? '—' : q + '個'}</b></div>`; }).join('') : '<p class="none">登録した商品はまだありません。レジの設定で商品を登録してください</p>';
-    body = `<div class="spad2"><div class="ksum"><div><small>品出しが必要</small><b>${low.length}品</b></div><div><small>登録した商品</small><b>${d.prods.filter(p => p.custom).length}品</b></div></div>${rows}</div>`;
+    const rows = shown.length ? shown.map(p => { const q = d.stock[p.code]; return `<div class="krow"><i>${art(p)}</i><span>${esc(p.name)}${q == null ? '<small>まだ数えていません</small>' : ''}</span><b>${q == null ? '—' : q + '個'}</b></div>`; }).join('') : '<p class="none">登録した商品はまだありません。レジの設定で商品を登録してください</p>';
+    body = `<div class="spad2"><div class="ksum"><div><small>在庫の合計</small><b>${shown.reduce((t, p) => t + (d.stock[p.code] || 0), 0)}個</b></div><div><small>登録した商品</small><b>${d.prods.filter(p => p.custom).length}品</b></div></div>${rows}</div>`;
   } else if (STK.tab === 'add'){
     body = `<div class="spad2 wscan"><div class="camwrap"><div id="streader"></div><div class="laser"></div></div><div class="last" id="stlast">品出しする商品のバーコードを読み取ってください</div>
       <div class="knum"><span>1回の品出し</span>${[1, 3, 5, 10].map(n => `<button class="tog ${STK.n === n ? 'on' : ''}" data-stn="${n}">${n}個</button>`).join('')}</div>
-      <h3>品出しが必要な商品</h3>${low.length ? low.map(p => `<div class="krow low"><i>${art(p)}</i><span>${esc(p.name)}</span><b>${d.stock[p.code]}個</b></div>`).join('') : '<p class="none">ありません</p>'}</div>`;
+</div>`;
   } else {
     const ent = Object.entries(STK.count);
     body = `<div class="spad2 wscan"><div class="camwrap"><div id="streader"></div><div class="laser"></div></div><div class="last" id="stlast">棚の商品を1つずつ読み取ってください</div>
@@ -3111,6 +3132,66 @@ document.addEventListener('click', async e => {
   }
 });
 
+/* ===================== 在庫登録（スキャンして数を入れて反映） ===================== */
+/* この端末（レジ）に在庫を保存する。ハンディスキャナー・なかよしペイのスキャナーからも読める */
+const SI = {p:null, n:'', unk:''};
+function renderStockIn(){
+  camStop();
+  $('#stockin').innerHTML = `<div class="dtop"><span>在庫登録</span><span class="netinfo">${netDot()}接続番号 <b>${pairCode()}</b></span><button class="hbtn" data-simode>モード選択</button></div>
+    <div class="sibody"><div class="sileft"><div class="cam ok sicam" id="sicamw"><div id="sireader" class="reader"></div><div class="laser"></div><span class="camlabel">スキャナー</span><div class="camoff" id="sicoff"></div></div>
+      <small class="sinote">ハンディスキャナーやなかよしペイのスキャナーでも読み取れます（接続番号 ${pairCode()}）</small>
+      <div class="silist" id="silist"></div></div><div class="siright" id="sipanel"></div></div>`;
+  show('stockin'); siPanel(); siList(); siCam();
+}
+function siCam(){
+  const w = $('#sicamw'), off = $('#sicoff'); if (!w) return;
+  if (handyOn()){ camStop(); w.classList.remove('ok'); w.classList.add('handy'); const l = w.querySelector('.camlabel'); if (l) l.textContent = 'ハンディスキャナー接続中'; if (off) off.innerHTML = `${IC.handy()}<span>ハンディスキャナーで読み取ってください</span>`; return; }
+  w.classList.remove('handy'); w.classList.add('ok'); if (off) off.innerHTML = '';
+  camStart('sireader', SET.cam, code => stockInCode(code)).catch(() => { w.classList.remove('ok'); if (off) off.innerHTML = '<span>カメラが使えません</span>'; });
+}
+function siList(){
+  const el = $('#silist'); if (!el) return;
+  const s = stockMap(), l = CUSTOM().filter(p => !p.loose);
+  el.innerHTML = `<h3>登録した商品の在庫（タッチで変更）</h3>${l.length ? l.map(p => `<button class="krow sirow" data-sip="${esc(p.code)}"><i>${art(p)}</i><span>${esc(p.name)}</span><b>${s[p.code] == null ? '未登録' : s[p.code] + '個'}</b></button>`).join('') : '<p class="none">登録した商品はまだありません。バーコードを読み取ると登録できます</p>'}`;
+}
+function siPanel(){
+  const el = $('#sipanel'); if (!el) return;
+  if (SI.unk){ el.innerHTML = `<div class="siidle"><h2>登録されていない商品です</h2><p>バーコード：${esc(SI.unk)}</p><button class="btn blue" data-sireg>商品を登録する</button><button class="btn gray" data-sicancel>やめる</button></div>`; return; }
+  if (!SI.p){ el.innerHTML = `<div class="siidle">${IC.scan()}<h2>商品のバーコードを読み取ってください</h2><p>読み取ったあと、今ある個数を入力して「反映する」を押してください</p></div>`; return; }
+  const cur = stockMap()[SI.p.code];
+  el.innerHTML = `<div class="sient"><div class="sih"><i>${art(SI.p)}</i><div><b>${esc(SI.p.name)}</b><small>今の在庫：${cur == null ? '未登録' : cur + '個'}</small></div></div>
+    <p class="siq">何個ありますか？</p>
+    <div class="sinum"><button data-sik="-">−</button><b id="sin">${SI.n === '' ? '0' : SI.n}</b><span>個</span><button data-sik="+">＋</button></div>
+    <div class="spad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '←'].map(k => `<button data-sik="${k}" class="${k === 'C' ? 'c' : ''}">${k === 'C' ? 'クリア' : k}</button>`).join('')}</div>
+    <div class="gobtns"><button class="btn gray" data-sicancel>やめる</button><button class="btn green" data-siok>反映する</button></div></div>`;
+}
+function siOpen(p){ SI.p = p; SI.unk = ''; const cur = stockMap()[p.code]; SI.n = String(cur == null ? 1 : cur); siPanel(); }
+function stockInCode(code){
+  if (curScreen !== 'stockin' || $('#ov').classList.contains('on')) return;
+  if (/^NK/.test(code)){ SFX.err(); toast('商品のバーコードを読み取ってください'); return; }
+  const p = findProd(code);
+  if (!p){ SFX.err(); SI.p = null; SI.unk = code; siPanel(); return; }
+  SFX.beep(); siOpen(p); say(`${p.name}、何個ありますか`);
+}
+document.addEventListener('click', e => {
+  if (curScreen !== 'stockin') return;
+  const t = e.target;
+  if (t.closest('[data-simode]')){ SFX.tap(); renderMode(); return; }
+  const r = t.closest('[data-sip]'); if (r){ SFX.tap(); const p = findProd(r.dataset.sip); if (p) siOpen(p); return; }
+  const k = t.closest('[data-sik]'); if (k){
+    SFX.tap(); const v = k.dataset.sik; let n = SI.n;
+    if (v === '+') n = String(Math.min(9999, (+n || 0) + 1)); else if (v === '-') n = String(Math.max(0, (+n || 0) - 1));
+    else if (v === 'C') n = ''; else if (v === '←') n = n.slice(0, -1); else if (n.length < 4) n = (n === '0' ? '' : n) + v;
+    SI.n = n; const b = $('#sin'); if (b) b.textContent = n === '' ? '0' : n; return;
+  }
+  if (t.closest('[data-siok]') && SI.p){
+    const n = Math.max(0, Math.min(9999, +SI.n || 0)), s = stockMap(); s[SI.p.code] = n; LS.set('sc:stock', s);
+    SFX.ok(); toast(`${SI.p.name}：在庫を ${n}個 に反映しました`); SI.p = null; SI.n = ''; siPanel(); siList(); return;
+  }
+  if (t.closest('[data-sicancel]')){ SFX.tap(); SI.p = null; SI.unk = ''; siPanel(); return; }
+  if (t.closest('[data-sireg]')){ const code = SI.unk; regProdDlg(code, p => { closeDlg(); SI.unk = ''; siList(); siOpen(p); siCam(); }); }
+});
+
 /* ===================== プライスチェッカー ===================== */
 const PC = {code:'', cat:null, stock:null, t:0};
 function startChecker(code){
@@ -3143,7 +3224,7 @@ function pcShow(code){
   if (!p){ SFX.err(); r.innerHTML = `<div class="pcidle"><h2>商品の情報が見つかりませんでした</h2><p>お近くの店員にお問い合わせください</p></div>`; say('商品の情報が見つかりませんでした'); }
   else {
     SFX.beep(); const q = PC.stock ? PC.stock[p.code] : undefined;
-    const st = q == null ? '' : q === 0 ? '<span class="pcs out">在庫なし</span>' : q <= LOW ? '<span class="pcs low">残りわずか</span>' : '<span class="pcs ok">在庫あり</span>';
+    const st = q == null ? '' : `<span class="pcs ok">在庫 ${q}個</span>`;
     r.innerHTML = `<div class="pcitem"><i>${art(p)}</i><h2>${esc(p.name)}</h2>${p.sale ? `<div class="pcsale"><em>${esc(p.sale)}</em><s class="yen">${yen(p.orig)}</s></div>` : ''}<div class="pcprice"><b class="yen">${yen(p.price)}</b><small>（税込）</small></div>${st}${p.age ? '<span class="pcs low">年齢確認が必要な商品です</span>' : ''}</div>`;
     say(`${p.name}、${p.price}円です`);
   }
@@ -3166,15 +3247,15 @@ document.addEventListener('click', e => {
 (function boot(){
   const h = decodeURIComponent(location.hash.slice(1)), m = h.match(/^(scanner|display|staff|kiosk|stock|checker|netresv)\/(\d{4})$/);
   if (m) go(m[1], m[2]);
-  else if (['register', 'wallet', 'scanner', 'print', 'mode', 'display', 'staff', 'games', 'pos', 'kiosk', 'stock', 'checker', 'netresv'].includes(h)) go(h);
+  else if (['register', 'wallet', 'scanner', 'print', 'mode', 'display', 'staff', 'games', 'pos', 'kiosk', 'stock', 'checker', 'netresv', 'stockin'].includes(h)) go(h);
   else { const s = LS.get('sc:mode', ''); if (s) go(s); else renderMode(); }
   setTimeout(() => checkUpdate(false), 3000);
   /* 長い時間さわらないと最初の画面へ（レジのとき） */
   let idle = Date.now(); ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => idle = Date.now()));
   setInterval(() => { if (curScreen === 'scan' && !R.cart.length && Date.now() - idle > 90000) renderStart(); }, 5000);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) camStop(); else if (curScreen === 'scan') startScanCam(); else if (curScreen === 'scanner') renderScanner(); else if (curScreen === 'game' && G.st === 'play') gameCam(); else if (curScreen === 'pos') posCam(); else if (curScreen === 'checker') renderChecker(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) camStop(); else if (curScreen === 'scan') startScanCam(); else if (curScreen === 'scanner') renderScanner(); else if (curScreen === 'game' && G.st === 'play') gameCam(); else if (curScreen === 'pos') posCam(); else if (curScreen === 'checker') renderChecker(); else if (curScreen === 'stockin') siCam(); });
 })();
-addEventListener('hashchange', () => { const h = decodeURIComponent(location.hash.slice(1)), m = h.match(/^(scanner|display|staff|kiosk|stock|checker|netresv)\/(\d{4})$/); if (m) go(m[1], m[2]); else if (['register', 'wallet', 'scanner', 'print', 'mode', 'display', 'staff', 'games', 'pos', 'kiosk', 'stock', 'checker', 'netresv'].includes(h)) go(h); });
+addEventListener('hashchange', () => { const h = decodeURIComponent(location.hash.slice(1)), m = h.match(/^(scanner|display|staff|kiosk|stock|checker|netresv)\/(\d{4})$/); if (m) go(m[1], m[2]); else if (['register', 'wallet', 'scanner', 'print', 'mode', 'display', 'staff', 'games', 'pos', 'kiosk', 'stock', 'checker', 'netresv', 'stockin'].includes(h)) go(h); });
 
 </script>
 </body>

@@ -107,8 +107,9 @@ function handyMark(){ HANDY.at = Date.now(); handyCheck(); }
 function handyCheck(){
   const on = handyOn(); if (on === HANDY.was) return; HANDY.was = on;
   if (curScreen === 'scan') startScanCam();
+  if (curScreen === 'stockin') siCam();
   if (curScreen === 'pos' && POS.phase === 'reg' && !POS.cpn) posPanel();
-  if (['scan', 'pos', 'start'].includes(curScreen)) toast(on ? 'ハンディスキャナーが接続されました' : 'ハンディスキャナーの接続が切れました');
+  if (['scan', 'pos', 'start', 'stockin'].includes(curScreen)) toast(on ? 'ハンディスキャナーが接続されました' : 'ハンディスキャナーの接続が切れました');
 }
 setInterval(handyCheck, 3000);
 /* ===================== レジ：もう1台からのメッセージ ===================== */
@@ -125,6 +126,7 @@ function regBus(m, reply){
   if (m.t === 'scan'){
     const code = String(m.code || '');
     if (curScreen === 'game'){ gameCode(code); return reply({t:'res', ok:true, msg:'ゲームで読み取りました'}); }
+    if (curScreen === 'stockin'){ const p = findProd(code); stockInCode(code); return reply(p ? {t:'res', ok:true, name:p.name, price:p.price} : {t:'res', ok:false, msg:'登録されていない商品です'}); }
     if (curScreen === 'pos'){ const p = findProd(code); posCode(code); return reply(p ? {t:'res', ok:true, name:p.name, price:withSale(p).price} : {t:'res', ok:true, msg:'読み取りました'}); }
     if (curScreen === 'games') return reply({t:'res', ok:false, msg:'ゲームを選択してください'});
     if (curScreen === 'start') renderScan();

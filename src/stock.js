@@ -32,16 +32,15 @@ function drawStock(loading){
   const d = STK.data, top = `<div class="dtop"><span>品出し・棚卸し</span><span class="netinfo">${netDot()}レジ ${STK.code}</span><button class="hbtn" data-smode>モード選択</button></div>`;
   if (!d){ $('#stock').innerHTML = top + `<div class="dwait">${loading ? '<div class="spinner"></div><p>レジから在庫を取得しています…</p>' : '<p>レジから在庫を取得できませんでした。<br>レジで「レジ」か「有人レジ」の画面を開き、番号をご確認ください</p><button class="btn gray" data-sre>もう一度</button> <button class="btn gray" data-sreset>番号を入力し直す</button>'}</div>`; show('stock'); return; }
   const tabs = `<div class="stabs">${[['list', '在庫一覧'], ['add', '品出し'], ['count', '棚卸し']].map(([k, n]) => `<button data-stk="${k}" class="${STK.tab === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
-  const low = d.prods.filter(p => p.custom && d.stock[p.code] != null && d.stock[p.code] <= LOW);
   let body;
   if (STK.tab === 'list'){
     const shown = d.prods.filter(p => p.custom);
-    const rows = shown.length ? shown.map(p => { const q = d.stock[p.code]; return `<div class="krow ${q != null && q <= LOW ? 'low' : ''}"><i>${art(p)}</i><span>${esc(p.name)}${q != null && q <= LOW ? '<small>品出しが必要です</small>' : q == null ? '<small>まだ数えていません</small>' : ''}</span><b>${q == null ? '—' : q + '個'}</b></div>`; }).join('') : '<p class="none">登録した商品はまだありません。レジの設定で商品を登録してください</p>';
-    body = `<div class="spad2"><div class="ksum"><div><small>品出しが必要</small><b>${low.length}品</b></div><div><small>登録した商品</small><b>${d.prods.filter(p => p.custom).length}品</b></div></div>${rows}</div>`;
+    const rows = shown.length ? shown.map(p => { const q = d.stock[p.code]; return `<div class="krow"><i>${art(p)}</i><span>${esc(p.name)}${q == null ? '<small>まだ数えていません</small>' : ''}</span><b>${q == null ? '—' : q + '個'}</b></div>`; }).join('') : '<p class="none">登録した商品はまだありません。レジの設定で商品を登録してください</p>';
+    body = `<div class="spad2"><div class="ksum"><div><small>在庫の合計</small><b>${shown.reduce((t, p) => t + (d.stock[p.code] || 0), 0)}個</b></div><div><small>登録した商品</small><b>${d.prods.filter(p => p.custom).length}品</b></div></div>${rows}</div>`;
   } else if (STK.tab === 'add'){
     body = `<div class="spad2 wscan"><div class="camwrap"><div id="streader"></div><div class="laser"></div></div><div class="last" id="stlast">品出しする商品のバーコードを読み取ってください</div>
       <div class="knum"><span>1回の品出し</span>${[1, 3, 5, 10].map(n => `<button class="tog ${STK.n === n ? 'on' : ''}" data-stn="${n}">${n}個</button>`).join('')}</div>
-      <h3>品出しが必要な商品</h3>${low.length ? low.map(p => `<div class="krow low"><i>${art(p)}</i><span>${esc(p.name)}</span><b>${d.stock[p.code]}個</b></div>`).join('') : '<p class="none">ありません</p>'}</div>`;
+</div>`;
   } else {
     const ent = Object.entries(STK.count);
     body = `<div class="spad2 wscan"><div class="camwrap"><div id="streader"></div><div class="laser"></div></div><div class="last" id="stlast">棚の商品を1つずつ読み取ってください</div>

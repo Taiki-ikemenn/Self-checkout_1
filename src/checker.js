@@ -30,7 +30,7 @@ function pcShow(code){
   if (!p){ SFX.err(); r.innerHTML = `<div class="pcidle"><h2>商品の情報が見つかりませんでした</h2><p>お近くの店員にお問い合わせください</p></div>`; say('商品の情報が見つかりませんでした'); }
   else {
     SFX.beep(); const q = PC.stock ? PC.stock[p.code] : undefined;
-    const st = q == null ? '' : q === 0 ? '<span class="pcs out">在庫なし</span>' : q <= LOW ? '<span class="pcs low">残りわずか</span>' : '<span class="pcs ok">在庫あり</span>';
+    const st = q == null ? '' : `<span class="pcs ok">在庫 ${q}個</span>`;
     r.innerHTML = `<div class="pcitem"><i>${art(p)}</i><h2>${esc(p.name)}</h2>${p.sale ? `<div class="pcsale"><em>${esc(p.sale)}</em><s class="yen">${yen(p.orig)}</s></div>` : ''}<div class="pcprice"><b class="yen">${yen(p.price)}</b><small>（税込）</small></div>${st}${p.age ? '<span class="pcs low">年齢確認が必要な商品です</span>' : ''}</div>`;
     say(`${p.name}、${p.price}円です`);
   }

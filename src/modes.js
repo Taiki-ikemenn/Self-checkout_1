@@ -361,6 +361,7 @@ function renderMode(){
     <button data-mode="staff">${IC.bell()}店員端末<small>呼び出し・売上・特売を管理</small></button>
     <button data-mode="pos">${IC.cash()}有人レジ<small>店員がスキャンしてお会計</small></button>
     <button data-mode="kiosk">${IC.card()}精算機<small>セミセルフ：有人レジの次にお支払い</small></button>
+    <button data-mode="stockin">${IC.scan()}在庫登録<small>スキャンして今ある個数を入力</small></button>
     <button data-mode="stock">${IC.handy()}品出し・棚卸し<small>在庫を数える店員のお仕事</small></button>
     <button data-mode="netresv">${IC.phone()}ネット予約<small>スマートフォンで予約して、後日レジでお受け取り</small></button>
     <button data-mode="checker">${IC.scan()}プライスチェッカー<small>バーコードをかざして価格を確認</small></button>
@@ -381,6 +382,7 @@ function go(m, arg){
   else if (m === 'checker') startChecker(arg);
   else if (m === 'netresv') startNetResv(arg);
   else if (m === 'stock') startStock(arg);
+  else if (m === 'stockin'){ renderStockIn(); busSub('reg/' + pairCode(), regBus); }
   else if (m === 'pos'){ renderPos(); busSub('reg/' + pairCode(), regBus); regStateLoop(); }
   else if (m === 'games'){ renderGames(); busSub('reg/' + pairCode(), regBus); }
   else if (m === 'wallet') startWallet();

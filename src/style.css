@@ -689,3 +689,20 @@ body.kiosk .hdr .netinfo{display:none}
 .kconn b{letter-spacing:.12em;font-size:20px}.kconn em{font-style:normal;color:var(--sub)}.kconn.ok em{color:#13a05a}.kconn.notfound em,.kconn.notpos em{color:#d93025}.kconn .btn{padding:8px 14px;font-size:15px}
 .kpairhelp{display:flex;flex-direction:column;align-items:center;gap:4px;margin:10px auto;background:#0b3a6e;color:#fff;border-radius:12px;padding:10px 16px;width:max-content}
 .kph1{font-size:13px;opacity:.8}.kph2{font-weight:800}.kph2 b{font-size:22px;letter-spacing:.15em;background:#fff;color:#0b3a6e;border-radius:6px;padding:0 6px}.kpairhelp small{color:#ffd84d;font-weight:800}
+
+/* v2.6.0 在庫登録 */
+#stockin{background:#eef2f7;display:none;flex-direction:column}#stockin.on{display:flex}
+.sibody{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:14px;min-height:0}
+.sileft{display:flex;flex-direction:column;gap:8px;min-height:0}
+.sicam{height:240px;max-height:none;aspect-ratio:auto;flex:none}.sinote{font-weight:700;color:var(--sub)}
+.silist{flex:1;overflow:auto;min-height:0}.silist h3{margin:4px 0 8px;color:var(--navy)}
+.sirow{width:100%;text-align:left;cursor:pointer}
+.siright{background:#fff;border-radius:20px;box-shadow:0 6px 18px rgba(20,50,90,.08);display:flex;align-items:center;justify-content:center;padding:16px;min-height:0;overflow:auto}
+.siidle{text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}.siidle svg{width:90px;height:90px;color:var(--navy)}.siidle h2{margin:0;color:var(--navy)}.siidle p{margin:0;font-weight:700;color:var(--sub)}.siidle .btn{padding:12px 20px;font-size:18px}
+.sient{width:100%;max-width:420px;display:flex;flex-direction:column;gap:10px}
+.sih{display:flex;align-items:center;gap:14px}.sih i{width:70px;height:70px;flex:none}.sih i svg,.sih i img{width:100%;height:100%}.sih b{display:block;font-size:24px;color:var(--navy)}.sih small{font-weight:800;color:var(--sub)}
+.siq{margin:0;font-size:22px;font-weight:900;text-align:center}
+.sinum{display:flex;align-items:center;justify-content:center;gap:14px}.sinum b{font-size:64px;min-width:110px;text-align:center;color:#e8222e}.sinum span{font-size:22px;font-weight:900}
+.sinum button{width:56px;height:56px;border-radius:50%;border:2px solid var(--line);background:#fff;font-size:30px;font-weight:900}
+.sient .spad{grid-template-columns:repeat(3,1fr)}.sient .spad button{height:54px}
+@media (max-width:800px){.sibody{grid-template-columns:1fr}.sicam{height:200px}}
