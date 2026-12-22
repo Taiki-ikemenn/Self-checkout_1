@@ -4,7 +4,7 @@ const POS = {clerk:LS.get('sc:posClerk', ''), phase:'reg', input:'', mult:0, sel
 const posItemCam = () => SET.posItemCam || 'user', posCpnCam = () => SET.posCpnCam || 'environment', posPayCam = () => SET.posPayCam || 'environment';
 const camName = f => f === 'user' ? '前のカメラ' : '後ろのカメラ';
 function posReset(){
-  R.cart = []; R.bag = null; R.pay = null; R.coupons = []; R.walletId = ''; R.codeHook = null; R.goWid = ''; R.lastAdd = ''; R.dealsFixed = null;
+  R.cart = []; R.bag = null; R.pay = null; R.coupons = []; R.gifts = []; R.walletId = ''; R.codeHook = null; R.goWid = ''; R.lastAdd = ''; R.dealsFixed = null;
   Object.assign(POS, {phase:'reg', input:'', mult:0, sel:-1, method:'cash', rec:null, busy:false, cpn:false, resv:false}); R.ageOK = false; REG_DONE = null;
 }
 function renderPos(){
@@ -74,6 +74,7 @@ function posDraw(){
   l.innerHTML = R.cart.length ? R.cart.map((x, i) => `<div class="prow ${i === sel && POS.phase === 'reg' ? 'on' : ''}" data-psel="${i}"><span class="no">${i + 1}</span><span class="nm">${esc(x.p.name)}${x.p.sale ? `<em class="saletag">${esc(x.p.sale)}</em>` : ''}</span><span class="q">${x.q > 1 ? `${yen(x.p.price)} ×${x.q}` : ''}</span><b class="yen">${yen(x.p.price * x.q)}</b></div>`).join('')
     + dealCalc().map(x => `<div class="prow cpn"><span class="no">割</span><span class="nm">まとめ買い ${esc(x.name)}${x.why ? `<small>${esc(x.why)}</small>` : ''}</span><span class="q"></span><b class="yen">${x.off ? '-' + yen(x.off) : ''}</b></div>`).join('')
     + couponCalc().map(x => `<div class="prow cpn"><span class="no">券</span><span class="nm">クーポン ${esc(x.d.name)}${x.why ? `<small>${esc(x.why)}</small>` : ''}</span><span class="q"></span><b class="yen">-${yen(x.off)}</b></div>`).join('')
+    + (R.gifts || []).map(g => `<div class="prow cpn"><span class="no">券</span><span class="nm">なかよし商品券<small>No.${esc(g.id)}</small></span><span class="q"></span><b class="yen">-${yen(g.v)}</b></div>`).join('')
     : '<div class="pempty">商品をスキャンするか、金額を入力して部門キーを押してください</div>';
   const r = l.querySelector('.prow.on') || l.lastElementChild; if (r && r.scrollIntoView) r.scrollIntoView({block:'nearest'});
   const pay = POS.phase === 'done' && POS.rec ? `<div class="r"><span>${esc(POS.rec.kind)}</span><b class="yen">${yen(POS.rec.paid)}</b></div>${POS.rec.change != null ? `<div class="r chg"><span>おつり</span><b class="yen">${yen(POS.rec.change)}</b></div>` : ''}` : '';
@@ -101,7 +102,7 @@ function posKey(k){
     if (k === 'ちょうど'){ POS.method = 'cash'; POS.input = String(total()); k = 'お預り'; }
     if (k === 'お預り'){
       if (POS.method !== 'cash') return posErr('お預りは現金のときに使用します');
-      const v = +POS.input; if (!v) return posErr('お預り金額を入力してください');
+      const v = +POS.input; if (!v && total()) return posErr('お預り金額を入力してください');
       if (v < total()) return posErr(`お預り金額が ${yen(total() - v)} 不足しています`);
       posPay({kind:'現金', paid:v, change:v - total()});
     }
@@ -122,6 +123,7 @@ function posCode(code){
   const cp = code.match(/^NKCPN:([A-Z]):(\d{10})$/); if (cp){ applyCoupon(cp[1], cp[2]); posDraw(); posMsg('クーポンを読み取りました'); if (POS.cpn){ POS.cpn = false; posPanel(); } return; }
   if (POS.cpn) return posErr('クーポンのバーコードではありません');
   const gm = code.match(/^NKGO:(\d{10}):(.+)$/); if (gm){ goImport(gm[1], gm[2]).then(() => { posDraw(); posMsg('なかよしGOの商品を読み込みました'); }); return; }
+  const gc = code.match(/^NKGC:(\d{8})$/); if (gc){ const er = giftApply(gc[1]); if (er) return posErr(er); SFX.ok(); posDraw(); posMsg('商品券を読み取りました'); return; }
   const rm = code.match(/^NKRSV:(R\d{3}):(\w+)$/); if (rm){ posResvApply(resvLoad(rm[1], rm[2])); return; }
   const bm = code.match(/^NKBILL:([0-9A-Z]{6,10}):(\d{1,6}):(\d):(\d{10})$/);
   if (bm){ if (R.cart.some(x => x.p.bill && x.p.bill.id === bm[1])) return posErr('この払込票はすでに読み取りました'); const it = billItem(bm[1], +bm[2], +bm[3], bm[4]); addProd(it, 1); if (!R.walletId) R.walletId = bm[4]; POS.sel = -1; posDraw(); posMsg(`${it.name}　${yen(it.price)}`); say('公共料金のお支払いですね'); return; }

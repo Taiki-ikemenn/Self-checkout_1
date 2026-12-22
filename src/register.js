@@ -6,7 +6,7 @@ const bookPrice = codes => { for (const c of codes){ const m = String(c).match(/
 const isBookCode = c => /^97[89]\d{10}$|^19[12]\d{10}$/.test(c);
 const R = {cart:[], bag:null, pay:null, lastAdd:'', busyScan:false, coupons:[], walletId:'', pointWid:'', codeHook:null};
 const STEPS = ['商品スキャン', 'お支払い方法', 'お支払い', '完了'];
-const total = () => Math.max(0, R.cart.reduce((s, x) => s + x.p.price * x.q, 0) + (R.bag ? R.bag.price : 0) - couponOff() - dealOff());
+const total = () => Math.max(0, R.cart.reduce((s, x) => s + x.p.price * x.q, 0) + (R.bag ? R.bag.price : 0) - couponOff() - dealOff() - giftOff());
 const count = () => R.cart.reduce((s, x) => s + x.q, 0);
 function hdr(){
   return `<header class="hdr"><div class="logo" data-logo><i>${IC.logo()}</i>${esc(SET.store)}</div><span class="regno">セルフレジ ${esc(SET.regno)}</span><span class="sp"></span><span class="netinfo" title="もう1台と接続番号">${netDot()}接続番号 <b>${pairCode()}</b></span><span class="lamp ${LAMP}" title="呼び出しランプ"><i></i></span><span class="clock">${clockText()}</span><button class="hbtn call" data-call>${IC.bell()}店員を呼ぶ</button></header>`;
@@ -17,7 +17,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '
 /* ---------- はじめの画面 ---------- */
 function renderStart(){
   if (KIOSK.on) return renderKiosk();
-  camStop(); R.cart = []; R.bag = null; R.pay = null; R.coupons = []; R.walletId = ''; R.codeHook = null; R.goWid = ''; R.ageOK = false; R.dealsFixed = null;
+  camStop(); R.cart = []; R.bag = null; R.pay = null; R.coupons = []; R.gifts = []; R.walletId = ''; R.codeHook = null; R.goWid = ''; R.ageOK = false; R.dealsFixed = null;
   if (LAMP === 'y') setLamp('g');
   $('#start').innerHTML = `${hdr()}<div class="main"><div class="sign" id="sign">${signSlides().map((h, i) => `<div class="slide ${i ? '' : 'on'}">${h}</div>`).join('')}<div class="dots">${signSlides().map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div></div>
     <button class="startbtn" data-go="scan">${IC.cart()}お会計を開始<small>画面にタッチしてください</small></button><button class="btn gray rsvbtn" data-go="resv">${IC.phone()}ご予約商品のお受け取り</button></div>`;
@@ -81,7 +81,7 @@ async function startScanCam(){
 const cpRows = () => couponCalc().map((x, i) => `<div class="row cpn"><i>${IC.qr()}</i><span class="nm">クーポン ${esc(x.d.name)}${x.why ? `<small>${esc(x.why)}</small>` : ''}</span><span></span><span class="qty"><button data-cpdel="${i}" style="width:auto;padding:0 10px">取消</button></span><span class="am yen">-${yen(x.off)}</span></div>`).join('');
 function drawRows(){
   const rows = $('#rows'); if (!rows) return;
-  rows.innerHTML = R.cart.length ? R.cart.map((x, i) => `<div class="row ${x.p.code === R.lastAdd ? 'new' : ''}"><i>${art(x.p)}</i><span class="nm">${esc(x.p.name)}${x.p.sale ? `<em class="saletag">${esc(x.p.sale)}</em>` : ''}${x.p.loose ? '<small>バーコードのない商品</small>' : ''}</span><span class="pr yen">${x.p.orig ? `<s>${yen(x.p.orig)}</s>` : ''}${yen(x.p.price)}</span><span class="qty"><button data-q="-${i}">−</button><b>${x.q}</b><button data-q="+${i}">＋</button></span><span class="am yen">${yen(x.p.price * x.q)}</span></div>`).join('') + dealRows() + cpRows()
+  rows.innerHTML = R.cart.length ? R.cart.map((x, i) => `<div class="row ${x.p.code === R.lastAdd ? 'new' : ''}"><i>${art(x.p)}</i><span class="nm">${esc(x.p.name)}${x.p.sale ? `<em class="saletag">${esc(x.p.sale)}</em>` : ''}${x.p.loose ? '<small>バーコードのない商品</small>' : ''}</span><span class="pr yen">${x.p.orig ? `<s>${yen(x.p.orig)}</s>` : ''}${yen(x.p.price)}</span><span class="qty"><button data-q="-${i}">−</button><b>${x.q}</b><button data-q="+${i}">＋</button></span><span class="am yen">${yen(x.p.price * x.q)}</span></div>`).join('') + dealRows() + cpRows() + giftRows()
     : `<div class="empty">${IC.scan()}<span>まだ商品がありません<br>バーコードをスキャンしてください</span></div>`;
   const n = $('#cnt'), t = $('#tot'), b = $('#ckbtn'); if (n) n.textContent = count() + '点'; if (t) t.textContent = yen(total()); if (b) b.disabled = !R.cart.length;
   if (R.lastAdd){ const r = rows.querySelector('.row.new'); if (r) r.scrollIntoView({block:'nearest'}); }
@@ -104,6 +104,7 @@ function onScan(code){
   const cp = code.match(/^NKCPN:([A-Z]):(\d{10})$/); if (cp){ applyCoupon(cp[1], cp[2]); return; }
   const gm = code.match(/^NKGO:(\d{10}):(.+)$/); if (gm){ goImport(gm[1], gm[2]); return; }
   const rv = code.match(/^NKRSV:(R\d{3}):(\w+)$/); if (rv){ selfResvApply(rv[1], rv[2]); return; }
+  const gc = code.match(/^NKGC:(\d{8})$/); if (gc){ const er = giftApply(gc[1]); if (er){ SFX.err(); toast(er, 3000); say(er); } else { SFX.ok(); drawRows(); say('商品券を、読み取りました'); } return; }
   if (/^NKBILL:/.test(code)){ SFX.err(); say('公共料金は、有人レジでお支払いください'); toast('公共料金は有人レジでお支払いください', 3000); return; }
   if (/^NKPAY:|^NKCARD:|^20\d{11}$/.test(code)){ SFX.err(); toast('お支払いの画面で読み取ってください'); return; }
   const st = stkParse(code); if (st){ selfSticker(st); return; }

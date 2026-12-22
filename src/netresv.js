@@ -28,13 +28,13 @@ function nrDraw(loading){
       <h3>お名前</h3><input id="nrname" maxlength="12" value="${esc(NR.f.name)}" placeholder="例：なかよし花子">
       <div class="nrsum"><span>合計（${n}点）</span><b class="yen">${yen(t)}</b></div><small>お支払いはお受け取りの際に、お店のレジでお願いいたします。</small>
       <button class="btn green" data-nrok style="width:100%">この内容で予約する</button></div>` : '<p class="none">商品が選択されていません</p><button class="btn gray" data-nrt="shop">商品を選ぶ</button>'}</div>`;
-  else { const l = myResv(); body = `<div class="spad2">${l.length ? l.map((r, i) => `<div class="nrcard ${r.status && r.status !== '予約中' ? 'done' : ''}"><div class="nrh"><small>予約番号</small><b>${esc(r.no)}</b><em>${esc(r.status || '予約中')}</em></div><div class="nrinfo">${esc(r.date)} ${esc(r.time)}　${esc(r.name)} 様<br>${r.items.map(esc).join('、')}<br><b class="yen">${yen(r.total)}</b>（お受け取り時にお支払い）</div>
+  else { const l = myResv(); body = `<div class="spad2">${l.length ? l.map((r, i) => `<div class="nrcard ${r.status && r.status !== '予約中' ? 'done' : ''}"><div class="nrh"><small>予約番号</small><b>${esc(r.no)}</b><em>${esc((r.status || '予約中') === '予約中' && r.picked ? '準備ができました' : r.status || '予約中')}</em></div><div class="nrinfo">${esc(r.date)} ${esc(r.time)}　${esc(r.name)} 様<br>${r.items.map(esc).join('、')}<br><b class="yen">${yen(r.total)}</b>（お受け取り時にお支払い）</div>
       ${(r.status || '予約中') === '予約中' ? `<div class="qr nrqr">${qrSVG('NKRSV:' + r.no + ':' + r.token)}</div><small>お受け取りの際、レジでこのバーコードをかざすか、予約番号をお伝えください</small><button class="btn gray" data-nrcancel="${i}">予約をキャンセル</button>` : ''}</div>`).join('') : '<p class="none">ご予約はありません</p>'}</div>`; }
   $('#netresv').innerHTML = top + tabs + `<div class="stbody">${body}</div>`; show('netresv');
 }
 async function nrRefreshMine(){
   const l = myResv(); if (!l.length) return;
-  for (const r of l){ if ((r.status || '予約中') !== '予約中') continue; const x = await busReq('reg/' + (r.code || NR.code), {t:'resvGet', no:r.no, token:r.token}, 4000); if (x && x.status) r.status = x.status; }
+  for (const r of l){ if ((r.status || '予約中') !== '予約中') continue; const x = await busReq('reg/' + (r.code || NR.code), {t:'resvGet', no:r.no, token:r.token}, 4000); if (x && x.status){ r.status = x.status; r.picked = !!x.picked; } }
   LS.set('sc:myresv', l); if (curScreen === 'netresv' && NR.tab === 'mine') nrDraw();
 }
 document.addEventListener('click', async e => {
@@ -78,7 +78,7 @@ function resvBus(m, reply){
     return reply({ok:true, no, token, total:r.total, items:items.map(y => y.p.name + (y.q > 1 ? '×' + y.q : ''))});
   }
   const r = l.find(y => y.no === m.no && y.token === m.token);
-  if (m.t === 'resvGet') return reply(r ? {status:r.status} : {status:'見つかりません'});
+  if (m.t === 'resvGet') return reply(r ? {status:r.status, picked:!!r.picked} : {status:'見つかりません'});
   if (m.t === 'resvCancel'){ if (!r || r.status !== '予約中') return reply({ok:false, msg:'キャンセルできません'}); r.status = '取消'; LS.set('sc:resv', l); toast(`予約番号 ${r.no} がキャンセルされました`, 3000); return reply({ok:true}); }
 }
 /* スマホのバーコード（NKRSV:R001:token）または 予約番号で 呼び出して、カゴに入れる */

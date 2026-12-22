@@ -57,7 +57,7 @@ function receiptHTML(r){
   const d = new Date(r.at), two = n => String(n).padStart(2, '0');
   const lines = r.items.map(x => x.orig ? `<div class="ln"><span>${esc(x.name)}${x.q > 1 ? ` ×${x.q}` : ''}</span><span>${yen(x.orig * x.q)}</span></div><div class="ln disc"><span>　割引 ${esc(x.sale)}</span><span>-${yen((x.orig - x.price) * x.q)}</span></div>` : `<div class="ln"><span>${esc(x.name)}${x.q > 1 ? ` ×${x.q}` : ''}</span><span>${yen(x.price * x.q)}</span></div>`).join('')
     + (r.bag ? `<div class="ln"><span>${esc(r.bag.name)}</span><span>${yen(r.bag.price)}</span></div>` : '')
-    + (r.deals || []).filter(c => c.off).map(c => `<div class="ln disc"><span>まとめ買い割引</span><span>-${yen(c.off)}</span></div>`).join('') + (r.coupons || []).filter(c => c.off).map(c => `<div class="ln disc"><span>クーポン ${esc(c.name)}</span><span>-${yen(c.off)}</span></div>`).join('');
+    + (r.deals || []).filter(c => c.off).map(c => `<div class="ln disc"><span>まとめ買い割引</span><span>-${yen(c.off)}</span></div>`).join('') + (r.coupons || []).filter(c => c.off).map(c => `<div class="ln disc"><span>クーポン ${esc(c.name)}</span><span>-${yen(c.off)}</span></div>`).join('') + (r.giftOff ? `<div class="ln disc"><span>なかよし商品券</span><span>-${yen(r.giftOff)}</span></div>` : '');
   if (r.ret) return `<div class="receipt"><h3>${esc(r.store)}</h3><div style="text-align:center">${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${two(d.getHours())}:${two(d.getMinutes())}<br>レジ ${esc(r.regno)}${r.clerk ? '　担当：' + esc(r.clerk) : ''}　No.${String(r.no || 0).padStart(4, '0')}</div><hr><div style="text-align:center;font-weight:900;font-size:1.2em">【返品】</div><div style="text-align:center">元のお会計 No.${String(r.origNo || 0).padStart(4, '0')}</div><hr>${r.items.map(x => `<div class="ln"><span>${esc(x.name)}${x.q > 1 ? ` ×${x.q}` : ''}</span><span>-${yen(x.price * x.q)}</span></div>`).join('')}<hr><div class="ln tot"><span>ご返金</span><span>${yen(-r.total)}</span></div><div class="ln"><span>${esc(r.kind)}</span><span>${yen(-r.total)}</span></div><hr><div style="text-align:center">またのご来店をお待ちしております</div></div>`;
   return `<div class="receipt"><h3>${esc(r.store)}</h3><div style="text-align:center">${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${two(d.getHours())}:${two(d.getMinutes())}<br>${r.staffed ? 'レジ' : 'セルフレジ'} ${esc(r.regno)}${r.clerk ? '　担当：' + esc(r.clerk) : ''}　No.${String(r.no || 0).padStart(4, '0')}</div><hr>${lines}<hr>
     <div class="ln"><span>点数</span><span>${r.count}点</span></div><div class="ln tot"><span>合計</span><span>${yen(r.total)}</span></div><div class="ln"><span>（内消費税等</span><span>${yen(Math.floor(r.total * 8 / 108))}）</span></div><hr>
@@ -69,10 +69,10 @@ function makeRecord(info){
   const t = total(), no = (LS.get('sc:recno', 0) + 1) % 10000; LS.set('sc:recno', no);
   const r = {id:Date.now().toString(36), no, at:Date.now(), store:SET.store, regno:SET.regno,
     items:R.cart.map(x => ({code:x.p.code, name:x.p.name, price:x.p.price, orig:x.p.orig || 0, sale:x.p.sale || '', q:x.q, bill:x.p.bill || null, parcel:x.p.parcel || null})),
-    bag:R.bag, coupons:couponCalc().map(x => ({id:x.c.id, name:x.d.name, off:x.off})), deals:dealCalc().filter(x => x.off).map(x => ({name:x.name, off:x.off})), count:count(), total:t,
+    bag:R.bag, coupons:couponCalc().map(x => ({id:x.c.id, name:x.d.name, off:x.off})), deals:dealCalc().filter(x => x.off).map(x => ({name:x.name, off:x.off})), gifts:(R.gifts || []).map(g => ({id:g.id, v:g.v})), giftOff:giftOff(), count:count(), total:t,
     kind:info.kind, clerk:info.clerk || '', staffed:!!info.staffed, paid:info.paid || t, change:info.change == null ? null : info.change, card:info.card || '',
     wid:R.walletId || '', go:!!R.goWid, bokin:info.bokin || 0};
-  jrnlAdd(r); if (!KIOSK.on) stockSold(r);
+  jrnlAdd(r); giftUse(r.gifts); if (!KIOSK.on) stockSold(r);
   if (r.wid) busPub('w/' + r.wid, {t:'receipt', rec:r});
   return r;
 }
@@ -123,6 +123,9 @@ function regBus(m, reply){
   if (m.t === 'kioskDone'){ posKioskDone(m); return; }
   if (m.t === 'resvNew' || m.t === 'resvGet' || m.t === 'resvCancel') return resvBus(m, reply);
   if (m.t === 'ic') return icBus(m, reply);
+  if (m.t === 'pickList' || m.t === 'pickDone') return pickBus(m, reply);
+  if (m.t === 'giftNew') return giftBus(m, reply);
+  if (m.t === 'announce'){ annPlay(String(m.text || '').slice(0, 200)); return reply({ok:true}); }
   if (m.t === 'ageok'){ ageOKFromCustomer(); return reply({ok:true}); }
   if (m.t === 'hello') return reply({t:'hi', store:SET.store, regno:SET.regno, mode:curScreen === 'pos' || LS.get('sc:mode', '') === 'pos' ? 'pos' : 'self'});
   if (m.t === 'scan'){
@@ -162,7 +165,7 @@ function regBus(m, reply){
     if (curScreen === 'pos') posDraw();
     return reply({ok:true});
   }
-  if (m.t === 'sales') return reply({list:jrnl().slice(0, 80)});
+  if (m.t === 'sales') return reply({list:jrnl().slice(0, m.all ? 200 : 80)});
   if (m.t === 'catalog') return reply({set:LS.get('sc:saleset', null), sales:sales(), custom:CUSTOM().map(p => Object.assign({}, p, {img:''}))});
   if (m.t === 'setSale'){ const s = LS.get('sc:saleset', null) || Object.fromEntries(Object.entries(sales()).map(([c, v]) => [c, SALE_KINDS.findIndex(k => k[0] === v.label)])); if (m.k < 0) delete s[m.code]; else s[m.code] = m.k; LS.set('sc:saleset', s); SALE_CACHE = null; if (curScreen === 'start') renderStart(); return reply({ok:true}); }
   if (m.t === 'saleAuto'){ LS.set('sc:saleset', null); SALE_CACHE = null; if (curScreen === 'start') renderStart(); return reply({ok:true}); }

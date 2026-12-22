@@ -74,7 +74,7 @@ async function icTouch(){
   await busReady(6000);
   const r = await busReq('reg/' + code, {t:'ic', wid:W.id}, 8000);
   if (c) c.classList.remove('touch');
-  if (r && r.ok){ icBeep(); st.textContent = 'お支払いが完了しました'; return; }
+  if (r && r.ok){ icBeep(); st.textContent = r.msg || 'お支払いが完了しました'; return; }
   SFX.err(); st.textContent = r ? r.msg : (busOK() ? 'レジに届きませんでした。番号をご確認ください' : 'インターネットに接続できません');
 }
 /* ===================== 自動釣銭機（有人レジ） ===================== */

@@ -765,6 +765,37 @@ body.kiosk .hdr .netinfo{display:none}
 .cpn.kujic{border-color:#ffb400;background:#fff8e0}
 @media (max-width:700px){.cboard{padding:20px 26px}.cboard h1{font-size:60px}.cboard p{font-size:20px}.kcard{width:90px;height:130px}.stksheet,.stkgrid{grid-template-columns:repeat(2,1fr)}}
 .pdb{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}.pdb .btn[data-p="next"]{grid-column:1/-1}
+/* v2.8.0 チャージ機・本部・ピッキング・サービスカウンター */
+#m2{background:#eef2f7;display:none;flex-direction:column}#m2.on{display:flex}
+.chgwrap{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:18px;min-height:0}
+.chgl{background:#fff;border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 6px 18px rgba(20,50,90,.08)}.chgl h2{margin:0;color:var(--navy)}
+.chgstep{display:flex;gap:12px;align-items:flex-start;font-size:18px;font-weight:700}.chgstep b{width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;flex:none}.chgstep em{font-style:normal;font-size:24px;font-weight:900;color:#e8222e;letter-spacing:.1em}
+.chgr{display:flex;flex-direction:column;gap:12px;min-height:0}.chgr .cam{height:240px;aspect-ratio:auto;max-height:none}
+.icreader2{background:#fff;border-radius:20px;padding:16px;display:flex;align-items:center;gap:14px;font-weight:900;font-size:20px;color:var(--navy)}.icreader2 svg{width:60px;height:60px}
+.chgamt{background:#14223a;color:#fff;border-radius:16px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center}.chgamt b{font-size:40px;color:#ffd23f}.chgamt small{font-weight:800}
+.chgnote{margin:0;font-weight:700;color:var(--sub)}.chgdone h1{color:var(--navy)}.chgdone .chgamt{min-width:320px}
+.hqbody{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+.hqreg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff;border-radius:14px;padding:10px 14px}.hqchip{background:#e8f0fb;border-radius:20px;padding:6px 6px 6px 12px;font-weight:800;display:flex;align-items:center;gap:6px}.hqchip button{border:0;background:#fff;border-radius:50%;width:24px;height:24px;font-weight:900}
+.hqadd{display:flex;gap:6px;margin-left:auto}.hqadd input{width:110px;font-size:18px;padding:8px;border-radius:10px;border:2px solid var(--line)}.hqadd .btn{padding:8px 14px;font-size:16px}
+.hqper{display:flex;gap:8px;align-items:center}.hqbusy{font-weight:800;color:var(--sub)}
+.hqk{grid-template-columns:repeat(4,1fr)}
+.hqgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hqcard{background:#fff;border-radius:16px;padding:14px}.hqcard h3{margin:0 0 10px;color:var(--navy)}
+.hqbar{display:grid;grid-template-columns:minmax(80px,40%) 1fr auto;gap:8px;align-items:center;margin-bottom:6px;font-weight:700;font-size:14px}.hqbar div{background:#eef2f7;border-radius:6px;height:16px;overflow:hidden}.hqbar i{display:block;height:100%;background:linear-gradient(90deg,#2f8fd8,#13a05a);border-radius:6px}
+.hqrank{display:grid;grid-template-columns:32px 1fr auto 70px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.hqrank em{font-style:normal;font-weight:900;width:28px;height:28px;border-radius:50%;background:#dde5ef;display:grid;place-items:center}.hqrank .r1{background:#ffd23f}.hqrank .r2{background:#cfd8e3}.hqrank .r3{background:#e7b27a}.hqrank small{text-align:right;color:var(--sub);font-weight:700}
+.hqhours{display:flex;align-items:flex-end;gap:6px;height:170px}.hqhours div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}.hqhours i{display:block;width:100%;max-width:34px;background:#2f8fd8;border-radius:6px 6px 0 0}.hqhours small{font-size:12px;font-weight:700;color:var(--sub)}
+.hqnote{color:var(--sub);font-weight:700}
+.pkh{margin:0 0 8px;color:var(--navy)}
+.pkord{width:100%;display:grid;grid-template-columns:1fr 1fr auto;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:8px;text-align:left}.pkord div{display:flex;flex-direction:column}.pkord b{font-size:22px;color:var(--navy)}.pkord em{font-style:normal;font-weight:900;color:#e8222e}.pkord.ok em{color:var(--green)}
+.pkit{display:grid;grid-template-columns:48px 1fr auto 28px;gap:10px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:6px}.pkit i{width:44px;height:44px}.pkit i svg,.pkit i img{width:100%;height:100%}.pkit.ok{background:#eafaf0;border-color:#13a05a}.pkit em{font-style:normal;color:var(--green);font-weight:900;font-size:22px}
+.pkprog{background:#fff;border-radius:14px;padding:12px}.pkprog b{font-size:26px;color:var(--navy)}.pkprog div{background:#eef2f7;border-radius:8px;height:14px;margin-top:6px;overflow:hidden}.pkprog i{display:block;height:100%;background:var(--green)}
+.svbox{background:#fff;border-radius:18px;padding:18px;max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:12px}.svbox h2{margin:0;color:var(--navy)}.svbox p{margin:0;font-weight:700;color:var(--sub)}
+.svrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:800}.svrow input,.svrow select{font-size:18px;padding:10px;border-radius:10px;border:2px solid var(--line)}
+.gcards{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}.gcard{width:200px;background:linear-gradient(135deg,#fff6d8,#ffe08a);border:3px solid #d4a000;border-radius:16px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:4px}.gcard b{color:#8a5a00}.gcard em{font-style:normal;font-size:30px;font-weight:900;color:#c4161c}.gcard .qr{width:120px;background:#fff;padding:4px;border-radius:8px}
+.svcam{height:200px;aspect-ratio:auto;max-height:none}
+.svexo{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.svout{min-height:60px}.svout .cmcoins{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.lostrow{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 12px}.lostrow span{color:var(--sub);font-weight:700;font-size:13px}.lostrow em{font-style:normal;color:var(--green);font-weight:900}.lostrow.done{opacity:.6}
+.anngrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.anngrid .btn{font-size:17px;padding:14px 8px}
+@media (max-width:800px){.chgwrap,.hqgrid{grid-template-columns:1fr}.hqk{grid-template-columns:1fr 1fr}.anngrid{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -787,11 +818,12 @@ body.kiosk .hdr .netinfo{display:none}
 <section class="screen" id="checker"></section>
 <section class="screen" id="netresv"></section>
 <section class="screen" id="stockin"></section>
+<section class="screen" id="m2"></section>
 <div id="ov"></div><div id="toast"></div><div id="upd"></div>
 <script>
 /* ===================== 絵・商品・お金 ===================== */
-const VERSION = '2.7.0';
-const NOTES = [["2.7.0", "2026-12-22", "値引きシール（半額・○割引・○円引）を追加しました。商品の直後にシールのバーコードを読み取ると値引きされます。現金のおつりの小銭を募金できる「端数募金」、一定金額以上のお買い上げで引ける「スピードくじ」、有人レジ・セルフレジの「休止中」の札と「こちらのレジへどうぞ」のご案内を追加しました。"], ["2.6.1", "2026-12-22", "在庫登録で、端末を「レジ」と「スキャナー」に分けて使えるようにしました。スキャナーはレジと接続して読み取り・個数の入力を行い、スキャンした履歴を表示します。レジには在庫の情報をまとめて表示します。"], ["2.6.0", "2026-12-22", "在庫登録モードを追加しました。商品を読み取り、今ある個数を入力して反映できます（ハンディスキャナーからも読み取れます）。在庫が少ないときの表示をなくしました。"], ["2.5.1", "2026-12-22", "精算機で接続先の有人レジを変更できるようにしました。入力する番号の説明と、接続できたかどうかの表示を追加しました。"], ["2.5.0", "2026-12-22", "まとめ買い割引（○個で○円、○個買うと1個無料）を追加しました。電子マネー（なかよしIC）でのお支払いに対応しました。有人レジに自動釣銭機を追加し、おつりの内訳が表示されるようにしました。領収書（宛名・但し書き）を発行できるようにしました。"], ["2.4.2", "2026-12-22", "セルフレジでもタバコを番号で購入できるようにしました（店員による年齢確認が必要です）。"], ["2.4.1", "2026-12-22", "品出し・棚卸しの在庫一覧に、登録した商品だけを表示するようにしました。"], ["2.4.0", "2026-12-22", "ネット予約を追加しました。スマートフォンで商品を選んで予約し、後日レジで予約バーコードをかざすか予約番号を入力すると、予約内容が読み込まれてお支払いいただけます。ハンディスキャナーが接続されているあいだは、レジの画面のカメラを使わないようにしました。"], ["2.3.2", "2026-12-22", "設定で接続番号（レジの番号）を変更できるようにしました。ほかのレジで使われている番号には変更できません。お店の名前・レジ番号などの設定は、入力した時点で保存されるようにしました。"], ["2.3.1", "2026-12-22", "スマートフォンでモード選択の画面がスクロールできなかった不具合を修正しました。"], ["2.3.0", "2026-12-22", "プライスチェッカーを追加しました。有人レジに予約受付（どの商品でも予約でき、前払い・受け取り時払いを選べます）と、返品・取消を追加しました。年齢確認が必要な商品に対応しました。有人レジのお支払い画面で、カメラの枠が灰色に表示される問題を修正しました。有人レジで、番号を入力して「タバコ」キーを押すとタバコを登録できるようにしました（年齢確認つき）。"], ["2.2.0", "2026-12-22", "有人レジで公共料金と宅配便を受け付けられるようにしました。払込票はなかよしペイに届き、レジで読み取ると現金でお支払いいただけます。宅配便はサイズ・地域・お届け日時を選んで受け付け、レシートにお問い合わせ番号が表示されます。"], ["2.1.0", "2026-12-22", "セミセルフ精算機を追加しました。有人レジで「精算機」を選ぶと、お会計番号で精算機からお支払いいただけます。品出し・棚卸しを追加しました。在庫はレジに保存され、売れると自動で減ります。"], ["2.0.1", "2026-12-22", "なかよしペイでチャージできなかった不具合を修正しました。ミニゲームで複数のプレイヤーを登録できるようにし、ニックネームを変更してもほかのプレイヤーには影響しないようにしました。"], ["2.0.0", "2026-12-22", "正式版です。有人レジの商品読み取りを前のカメラにし、クーポンは「クーポン」キーから後ろのカメラで読み取るようにしました。レジ袋の項目をなくしました。アイコンを食品のデザインに変更し、ホーム画面に追加したときのアイコンにも対応しました。設定にバックアップとアップデート履歴を追加しました。"], ["1.7.0β", "2026-12-22", "有人レジを追加しました（担当者ログイン、テンキー、小計・お預り、部門キー、ドロアー、レジ締め）。お客さま用画面をスマートフォンに対応しました。"], ["1.6.0β", "2026-12-22", "ポイント機能をなくしました。画面の文章を、実際のレジと同じていねいな表現にそろえました。"], ["1.5.0β", "2026-12-22", "ミニゲーム（スキャン競争、カードスライド競争、商品探し）を追加しました。ニックネームとランキングに対応しました。設定はお店の名前を2回タップして開くようにしました。"], ["1.4.2β", "2026-12-21", "クーポンを1分に1回ご利用いただけるようにしました。"], ["1.4.1β", "2026-12-21", "もう1台のクレジットカードは、なかよしペイでカードを上にスワイプしてお支払いいただけるようにしました。"], ["1.4.0β", "2026-12-21", "なかよしGOを追加しました。お買い物中にスキャンし、レジではQRコードをかざしてお支払いいただけます。"], ["1.3.1β", "2026-12-21", "なかよしペイにスキャナーを追加しました。"], ["1.3.0β", "2026-12-21", "もう1台との接続をFirebaseに対応しました。店員端末、お客さま用画面、売上の記録、電子レシート、クーポン、特売のリモート設定、商品のバーコード複数登録と編集を追加しました。"], ["1.2.0β", "2026-12-21", "バーコードの読み取り性能を向上しました。印刷用の商品カードを大きくしました。"], ["1.1.0β", "2026-12-21", "呼び出しランプと店員メニュー、最初の画面の広告、毎日変わる特売を追加しました。"], ["1.0.3β", "2026-12-21", "バーコードを読み取りやすくしました。カメラの左右反転と音量の設定を追加しました。"], ["1.0.2β", "2026-12-21", "商品登録の絵に、写真・画像と、食品以外の絵を追加しました。"], ["1.0.1β", "2026-12-21", "iPadのSafariで「お会計へ進む」ボタンが隠れていた不具合を修正しました。"], ["1.0.0β", "2026-12-21", "最初のベータ版です。"]];
+const VERSION = '2.8.0';
+const NOTES = [["2.8.0", "2026-12-22", "新しいモード「チャージ機」「ネットスーパー ピッキング」「サービスカウンター」「本部 売上分析」を追加しました。サービスカウンターでは、商品券の販売、両替、落とし物の受付、店内放送ができます。なかよし商品券はレジのお会計でご利用いただけます。"], ["2.7.0", "2026-12-22", "値引きシール（半額・○割引・○円引）を追加しました。商品の直後にシールのバーコードを読み取ると値引きされます。現金のおつりの小銭を募金できる「端数募金」、一定金額以上のお買い上げで引ける「スピードくじ」、有人レジ・セルフレジの「休止中」の札と「こちらのレジへどうぞ」のご案内を追加しました。"], ["2.6.1", "2026-12-22", "在庫登録で、端末を「レジ」と「スキャナー」に分けて使えるようにしました。スキャナーはレジと接続して読み取り・個数の入力を行い、スキャンした履歴を表示します。レジには在庫の情報をまとめて表示します。"], ["2.6.0", "2026-12-22", "在庫登録モードを追加しました。商品を読み取り、今ある個数を入力して反映できます（ハンディスキャナーからも読み取れます）。在庫が少ないときの表示をなくしました。"], ["2.5.1", "2026-12-22", "精算機で接続先の有人レジを変更できるようにしました。入力する番号の説明と、接続できたかどうかの表示を追加しました。"], ["2.5.0", "2026-12-22", "まとめ買い割引（○個で○円、○個買うと1個無料）を追加しました。電子マネー（なかよしIC）でのお支払いに対応しました。有人レジに自動釣銭機を追加し、おつりの内訳が表示されるようにしました。領収書（宛名・但し書き）を発行できるようにしました。"], ["2.4.2", "2026-12-22", "セルフレジでもタバコを番号で購入できるようにしました（店員による年齢確認が必要です）。"], ["2.4.1", "2026-12-22", "品出し・棚卸しの在庫一覧に、登録した商品だけを表示するようにしました。"], ["2.4.0", "2026-12-22", "ネット予約を追加しました。スマートフォンで商品を選んで予約し、後日レジで予約バーコードをかざすか予約番号を入力すると、予約内容が読み込まれてお支払いいただけます。ハンディスキャナーが接続されているあいだは、レジの画面のカメラを使わないようにしました。"], ["2.3.2", "2026-12-22", "設定で接続番号（レジの番号）を変更できるようにしました。ほかのレジで使われている番号には変更できません。お店の名前・レジ番号などの設定は、入力した時点で保存されるようにしました。"], ["2.3.1", "2026-12-22", "スマートフォンでモード選択の画面がスクロールできなかった不具合を修正しました。"], ["2.3.0", "2026-12-22", "プライスチェッカーを追加しました。有人レジに予約受付（どの商品でも予約でき、前払い・受け取り時払いを選べます）と、返品・取消を追加しました。年齢確認が必要な商品に対応しました。有人レジのお支払い画面で、カメラの枠が灰色に表示される問題を修正しました。有人レジで、番号を入力して「タバコ」キーを押すとタバコを登録できるようにしました（年齢確認つき）。"], ["2.2.0", "2026-12-22", "有人レジで公共料金と宅配便を受け付けられるようにしました。払込票はなかよしペイに届き、レジで読み取ると現金でお支払いいただけます。宅配便はサイズ・地域・お届け日時を選んで受け付け、レシートにお問い合わせ番号が表示されます。"], ["2.1.0", "2026-12-22", "セミセルフ精算機を追加しました。有人レジで「精算機」を選ぶと、お会計番号で精算機からお支払いいただけます。品出し・棚卸しを追加しました。在庫はレジに保存され、売れると自動で減ります。"], ["2.0.1", "2026-12-22", "なかよしペイでチャージできなかった不具合を修正しました。ミニゲームで複数のプレイヤーを登録できるようにし、ニックネームを変更してもほかのプレイヤーには影響しないようにしました。"], ["2.0.0", "2026-12-22", "正式版です。有人レジの商品読み取りを前のカメラにし、クーポンは「クーポン」キーから後ろのカメラで読み取るようにしました。レジ袋の項目をなくしました。アイコンを食品のデザインに変更し、ホーム画面に追加したときのアイコンにも対応しました。設定にバックアップとアップデート履歴を追加しました。"], ["1.7.0β", "2026-12-22", "有人レジを追加しました（担当者ログイン、テンキー、小計・お預り、部門キー、ドロアー、レジ締め）。お客さま用画面をスマートフォンに対応しました。"], ["1.6.0β", "2026-12-22", "ポイント機能をなくしました。画面の文章を、実際のレジと同じていねいな表現にそろえました。"], ["1.5.0β", "2026-12-22", "ミニゲーム（スキャン競争、カードスライド競争、商品探し）を追加しました。ニックネームとランキングに対応しました。設定はお店の名前を2回タップして開くようにしました。"], ["1.4.2β", "2026-12-21", "クーポンを1分に1回ご利用いただけるようにしました。"], ["1.4.1β", "2026-12-21", "もう1台のクレジットカードは、なかよしペイでカードを上にスワイプしてお支払いいただけるようにしました。"], ["1.4.0β", "2026-12-21", "なかよしGOを追加しました。お買い物中にスキャンし、レジではQRコードをかざしてお支払いいただけます。"], ["1.3.1β", "2026-12-21", "なかよしペイにスキャナーを追加しました。"], ["1.3.0β", "2026-12-21", "もう1台との接続をFirebaseに対応しました。店員端末、お客さま用画面、売上の記録、電子レシート、クーポン、特売のリモート設定、商品のバーコード複数登録と編集を追加しました。"], ["1.2.0β", "2026-12-21", "バーコードの読み取り性能を向上しました。印刷用の商品カードを大きくしました。"], ["1.1.0β", "2026-12-21", "呼び出しランプと店員メニュー、最初の画面の広告、毎日変わる特売を追加しました。"], ["1.0.3β", "2026-12-21", "バーコードを読み取りやすくしました。カメラの左右反転と音量の設定を追加しました。"], ["1.0.2β", "2026-12-21", "商品登録の絵に、写真・画像と、食品以外の絵を追加しました。"], ["1.0.1β", "2026-12-21", "iPadのSafariで「お会計へ進む」ボタンが隠れていた不具合を修正しました。"], ["1.0.0β", "2026-12-21", "最初のベータ版です。"]];
 /* ロゴ：かごに入った りんご・にんじん・パン */
 const LOGO_INNER = '<path d="M22.5 4.5l6.5 13-5.5 2.2z" fill="#ff8a1f" stroke="#c95f00" stroke-width="1"/><path d="M23 5q-1-3 1.5-3.5M23.5 4.6q2-2.6 4-1" fill="none" stroke="#2f9a3f" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="29.5" cy="15" rx="6.5" ry="4" transform="rotate(-25 29.5 15)" fill="#e0a85a" stroke="#a8692a" stroke-width="1"/><path d="M26.5 14.5l1.5 2.5M29.5 13l1.5 2.5M32.5 11.8l1.2 2.2" stroke="#a8692a" stroke-width="1" stroke-linecap="round"/><circle cx="13" cy="14.5" r="6.5" fill="#e8343a"/><path d="M13 8.5q.5-3 2.5-4" fill="none" stroke="#6b3d1e" stroke-width="1.6" stroke-linecap="round"/><path d="M14 8q3.5-2.5 5.5 0q-3 1.5-5.5 0z" fill="#3fb35a"/><circle cx="10.5" cy="12.5" r="1.6" fill="#fff" opacity=".6"/><path d="M4 19h32l-3.2 14.5a3 3 0 0 1-2.9 2.3H10.1a3 3 0 0 1-2.9-2.3z" fill="#13a05a"/><path d="M3 18.2h34" stroke="#0b7a42" stroke-width="2.6" stroke-linecap="round"/><path d="M13 23.5v8M20 23.5v8M27 23.5v8" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>';
 const sv = (vb, body) => `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
@@ -1136,7 +1168,7 @@ const bookPrice = codes => { for (const c of codes){ const m = String(c).match(/
 const isBookCode = c => /^97[89]\d{10}$|^19[12]\d{10}$/.test(c);
 const R = {cart:[], bag:null, pay:null, lastAdd:'', busyScan:false, coupons:[], walletId:'', pointWid:'', codeHook:null};
 const STEPS = ['商品スキャン', 'お支払い方法', 'お支払い', '完了'];
-const total = () => Math.max(0, R.cart.reduce((s, x) => s + x.p.price * x.q, 0) + (R.bag ? R.bag.price : 0) - couponOff() - dealOff());
+const total = () => Math.max(0, R.cart.reduce((s, x) => s + x.p.price * x.q, 0) + (R.bag ? R.bag.price : 0) - couponOff() - dealOff() - giftOff());
 const count = () => R.cart.reduce((s, x) => s + x.q, 0);
 function hdr(){
   return `<header class="hdr"><div class="logo" data-logo><i>${IC.logo()}</i>${esc(SET.store)}</div><span class="regno">セルフレジ ${esc(SET.regno)}</span><span class="sp"></span><span class="netinfo" title="もう1台と接続番号">${netDot()}接続番号 <b>${pairCode()}</b></span><span class="lamp ${LAMP}" title="呼び出しランプ"><i></i></span><span class="clock">${clockText()}</span><button class="hbtn call" data-call>${IC.bell()}店員を呼ぶ</button></header>`;
@@ -1147,7 +1179,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '
 /* ---------- はじめの画面 ---------- */
 function renderStart(){
   if (KIOSK.on) return renderKiosk();
-  camStop(); R.cart = []; R.bag = null; R.pay = null; R.coupons = []; R.walletId = ''; R.codeHook = null; R.goWid = ''; R.ageOK = false; R.dealsFixed = null;
+  camStop(); R.cart = []; R.bag = null; R.pay = null; R.coupons = []; R.gifts = []; R.walletId = ''; R.codeHook = null; R.goWid = ''; R.ageOK = false; R.dealsFixed = null;
   if (LAMP === 'y') setLamp('g');
   $('#start').innerHTML = `${hdr()}<div class="main"><div class="sign" id="sign">${signSlides().map((h, i) => `<div class="slide ${i ? '' : 'on'}">${h}</div>`).join('')}<div class="dots">${signSlides().map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div></div>
     <button class="startbtn" data-go="scan">${IC.cart()}お会計を開始<small>画面にタッチしてください</small></button><button class="btn gray rsvbtn" data-go="resv">${IC.phone()}ご予約商品のお受け取り</button></div>`;
@@ -1211,7 +1243,7 @@ async function startScanCam(){
 const cpRows = () => couponCalc().map((x, i) => `<div class="row cpn"><i>${IC.qr()}</i><span class="nm">クーポン ${esc(x.d.name)}${x.why ? `<small>${esc(x.why)}</small>` : ''}</span><span></span><span class="qty"><button data-cpdel="${i}" style="width:auto;padding:0 10px">取消</button></span><span class="am yen">-${yen(x.off)}</span></div>`).join('');
 function drawRows(){
   const rows = $('#rows'); if (!rows) return;
-  rows.innerHTML = R.cart.length ? R.cart.map((x, i) => `<div class="row ${x.p.code === R.lastAdd ? 'new' : ''}"><i>${art(x.p)}</i><span class="nm">${esc(x.p.name)}${x.p.sale ? `<em class="saletag">${esc(x.p.sale)}</em>` : ''}${x.p.loose ? '<small>バーコードのない商品</small>' : ''}</span><span class="pr yen">${x.p.orig ? `<s>${yen(x.p.orig)}</s>` : ''}${yen(x.p.price)}</span><span class="qty"><button data-q="-${i}">−</button><b>${x.q}</b><button data-q="+${i}">＋</button></span><span class="am yen">${yen(x.p.price * x.q)}</span></div>`).join('') + dealRows() + cpRows()
+  rows.innerHTML = R.cart.length ? R.cart.map((x, i) => `<div class="row ${x.p.code === R.lastAdd ? 'new' : ''}"><i>${art(x.p)}</i><span class="nm">${esc(x.p.name)}${x.p.sale ? `<em class="saletag">${esc(x.p.sale)}</em>` : ''}${x.p.loose ? '<small>バーコードのない商品</small>' : ''}</span><span class="pr yen">${x.p.orig ? `<s>${yen(x.p.orig)}</s>` : ''}${yen(x.p.price)}</span><span class="qty"><button data-q="-${i}">−</button><b>${x.q}</b><button data-q="+${i}">＋</button></span><span class="am yen">${yen(x.p.price * x.q)}</span></div>`).join('') + dealRows() + cpRows() + giftRows()
     : `<div class="empty">${IC.scan()}<span>まだ商品がありません<br>バーコードをスキャンしてください</span></div>`;
   const n = $('#cnt'), t = $('#tot'), b = $('#ckbtn'); if (n) n.textContent = count() + '点'; if (t) t.textContent = yen(total()); if (b) b.disabled = !R.cart.length;
   if (R.lastAdd){ const r = rows.querySelector('.row.new'); if (r) r.scrollIntoView({block:'nearest'}); }
@@ -1234,6 +1266,7 @@ function onScan(code){
   const cp = code.match(/^NKCPN:([A-Z]):(\d{10})$/); if (cp){ applyCoupon(cp[1], cp[2]); return; }
   const gm = code.match(/^NKGO:(\d{10}):(.+)$/); if (gm){ goImport(gm[1], gm[2]); return; }
   const rv = code.match(/^NKRSV:(R\d{3}):(\w+)$/); if (rv){ selfResvApply(rv[1], rv[2]); return; }
+  const gc = code.match(/^NKGC:(\d{8})$/); if (gc){ const er = giftApply(gc[1]); if (er){ SFX.err(); toast(er, 3000); say(er); } else { SFX.ok(); drawRows(); say('商品券を、読み取りました'); } return; }
   if (/^NKBILL:/.test(code)){ SFX.err(); say('公共料金は、有人レジでお支払いください'); toast('公共料金は有人レジでお支払いください', 3000); return; }
   if (/^NKPAY:|^NKCARD:|^20\d{11}$/.test(code)){ SFX.err(); toast('お支払いの画面で読み取ってください'); return; }
   const st = stkParse(code); if (st){ selfSticker(st); return; }
@@ -1559,7 +1592,7 @@ function renderWallet(){
       <button class="btn gray" data-wbnew style="width:100%">新しい払込票を受け取る</button></div>`,
     ic:`<div class="ictab"><div class="iccard2" data-ictouch>${icCardSVG()}</div><div class="icbal">残高 <b class="yen">${yen(wbal())}</b></div><p>レジで「電子マネー」を選択してから、カードをタッチしてください</p><div class="cpair"><span>レジの番号</span><input id="iccode" inputmode="numeric" maxlength="4" value="${esc(HS.code || LS.get('sc:hscode', ''))}"></div><div class="cst" id="icst"></div></div>`,
     charge:`<div class="wcode"><small>チャージする金額を選択してください</small>${[1000, 3000, 5000, 10000].map(v => `<button class="btn blue" style="width:100%" data-wc="${v}">＋${v.toLocaleString()}円</button>`).join('')}</div>`,
-    coupon:`<div class="cpns">${COUPONS.filter(c => !c.kuji).map(c => { const left = cpnLeft(c.id); return `<div class="cpn ${left ? 'used' : ''}"><div class="cpl"><b>${esc(c.name)}</b><small>${c.min ? yen(c.min) + ' 以上のお買い物で' : c.what + 'にご利用いただけます'}　1分に1回ご利用いただけます</small></div>${left ? `<em data-cdl="${Date.now() + left}">あと ${Math.ceil(left / 1000)}秒</em>` : `<button class="btn orange" data-wcp="${c.id}">使用する</button>`}</div>`; }).join('')}${LS.get('sc:wkuji', 0) > 0 ? `<div class="cpn kujic"><div class="cpl"><b>スピードくじ当選 100円引（${LS.get('sc:wkuji', 0)}枚）</b><small>${yen(300)} 以上のお買い物で、1回につき1枚ご利用いただけます</small></div><button class="btn orange" data-wcp="K">使用する</button></div>` : ''}</div>`,
+    coupon:`<div class="cpns">${COUPONS.filter(c => !c.kuji).map(c => { const left = cpnLeft(c.id); return `<div class="cpn ${left ? 'used' : ''}"><div class="cpl"><b>${esc(c.name)}</b><small>${c.min ? yen(c.min) + ' 以上のお買い物で' : c.what + 'にご利用いただけます'}　1分に1回ご利用いただけます</small></div>${left ? `<em data-cdl="${Date.now() + left}">あと ${Math.ceil(left / 1000)}秒</em>` : `<button class="btn orange" data-wcp="${c.id}">使用する</button>`}</div>`; }).join('')}${LS.get('sc:wkuji', 0) > 0 ? `<div class="cpn kujic"><div class="cpl"><b>スピードくじ当選 100円引（${LS.get('sc:wkuji', 0)}枚）</b><small>${yen(300)} 以上のお買い物で、1回につき1枚ご利用いただけます</small></div><button class="btn orange" data-wcp="K">使用する</button></div>` : ''}${LS.get('sc:wgifts', []).map(x => `<div class="cpn kujic"><div class="cpl"><b>なかよし商品券 ${yen(x.v)}</b><small>${esc(x.store)}のレジでご利用いただけます（おつりは出ません）　No.${esc(x.id)}</small></div><button class="btn orange" data-wgift="${esc(x.id)}">使用する</button></div>`).join('')}</div>`,
     go:`<div class="wscan wgo"><div class="gohead"><b>なかよしGO</b><small>商品をカゴに入れるときにスキャンし、レジではQRコードをかざしてお支払いいただくだけです</small></div>
       <div class="camwrap"><div id="wgreader"></div><div class="laser"></div></div><div class="last" id="glast">商品のバーコードを読んでください</div>
       <div id="golist"></div></div>`,
@@ -1581,6 +1614,8 @@ function walletPaid(t){
   ov.innerHTML = t; ov.classList.add('on'); setTimeout(() => { ov.classList.remove('on'); if (W.tab !== 'scan' && W.tab !== 'go') renderWallet(); }, 3200);
 }
 function walletBus(m, reply){
+  if (m.t === 'charge'){ const a = Math.max(0, Math.min(50000, Math.round(+m.amount || 0))); wsetBal(wbal() + a); whistAdd(`${String(m.store || 'お店')}（チャージ機）`, a, {kind:m.via === 'ic' ? 'ic' : 'qr'}); SFX.coin(); toast(`${yen(a)} をチャージしました`, 3000); if (curScreen === 'wallet' && W.tab !== 'scan' && W.tab !== 'go') renderWallet(); return reply({ok:true, bal:wbal()}); }
+  if (m.t === 'gift' && Array.isArray(m.list)){ const l = LS.get('sc:wgifts', []); m.list.forEach(x => { if (!l.some(y => y.id === String(x.id))) l.push({id:String(x.id).slice(0, 12), v:+x.v || 0, store:String(m.store || '').slice(0, 16)}); }); LS.set('sc:wgifts', l); SFX.chime(); toast('商品券が届きました（クーポンの画面）', 3500); if (curScreen === 'wallet' && W.tab === 'coupon') renderWallet(); return; }
   if (m.t === 'kuji'){ LS.set('sc:wkuji', LS.get('sc:wkuji', 0) + 1); SFX.chime(); toast('スピードくじの当たりクーポンが届きました', 3500); if (curScreen === 'wallet' && W.tab === 'coupon') renderWallet(); return; }
   if (m.t === 'pay'){
     const amt = Math.max(0, Math.round(+m.amount || 0)), store = String(m.store || 'お店');
@@ -1601,6 +1636,7 @@ function walletBus(m, reply){
     if (r.go && r.wid === W.id) LS.set('sc:wgo', []);
     const bl = wbills(); let bch = false; (r.items || []).forEach(x => { if (x.bill && x.bill.wid === W.id){ const b = bl.find(y => y.id === x.bill.id); if (b && !b.paid){ b.paid = Date.now(); bch = true; } } }); if (bch) LS.set('sc:wbills', bl);
     const used = (r.coupons || []).filter(c => c.off).map(c => c.id); if (used.length){ const c = wcpnAt(); used.forEach(id => c[id] = Date.now()); LS.set('sc:wcpn2', c); if (used.includes('K')) LS.set('sc:wkuji', Math.max(0, LS.get('sc:wkuji', 0) - 1)); }
+    if ((r.gifts || []).length){ const ug = r.gifts.map(x => x.id); LS.set('sc:wgifts', LS.get('sc:wgifts', []).filter(x => !ug.includes(x.id))); }
     setTimeout(() => { SFX.chime(); toast('電子レシートが届きました', 3500); if (curScreen === 'wallet' && !$('#wpaid.on') && W.tab !== 'scan' && W.tab !== 'go') renderWallet(); if (W.tab === 'go') goDraw(); }, 3400);
   }
 }
@@ -1611,6 +1647,7 @@ document.addEventListener('click', e => {
   const c = e.target.closest('[data-wc]'); if (c){ const v = +c.dataset.wc; wsetBal(wbal() + v); whistAdd('チャージ', v); SFX.coin(); toast(`${yen(v)} チャージしました`); renderWallet(); return; }
   const wb = e.target.closest('[data-wbill]'); if (wb){ SFX.tap(); const b = wbills()[+wb.dataset.wbill]; if (!b) return; dialog(`<h2>払込票</h2><p style="font-size:18px;font-weight:900">${esc(BILL_KINDS[b.k][0])}（${esc(BILL_KINDS[b.k][1])}）　<span class="yen" style="color:#e8222e">${yen(b.amount)}</span></p><div class="qr" style="width:240px;margin:0 auto">${qrSVG('NKBILL:' + b.id + ':' + b.amount + ':' + b.k + ':' + W.id)}</div><p>有人レジで店員にこの画面をお見せください。公共料金は現金でのお支払いとなります。</p><div class="btns"><button class="btn gray" data-d="x">閉じる</button></div>`, () => closeDlg()); return; }
   if (e.target.closest('[data-wbnew]')){ const l = wbills(); l.unshift(newBill()); LS.set('sc:wbills', l.slice(0, 10)); SFX.chime(); toast('新しい払込票が届きました'); renderWallet(); return; }
+  const wg = e.target.closest('[data-wgift]'); if (wg){ SFX.tap(); const x = LS.get('sc:wgifts', []).find(y => y.id === wg.dataset.wgift); if (x) dialog(`<h2>なかよし商品券</h2><p style="font-size:22px;font-weight:900">${yen(x.v)}</p><div class="qr" style="width:240px;margin:0 auto">${qrSVG('NKGC:' + x.id)}</div><p>お会計の前に、レジでこのQRコードをかざしてください</p><div class="btns"><button class="btn gray" data-d="x">閉じる</button></div>`, () => closeDlg()); return; }
   const cp = e.target.closest('[data-wcp]'); if (cp){ SFX.tap(); const c = COUPONS.find(x => x.id === cp.dataset.wcp); dialog(`<h2>クーポン</h2><p style="font-size:20px;font-weight:900">${esc(c.name)}</p><div class="qr" style="width:240px;margin:0 auto">${qrSVG('NKCPN:' + c.id + ':' + W.id)}</div><p>レジで商品をスキャンする際に、このQRコードをかざしてください</p><div class="btns"><button class="btn gray" data-d="x">閉じる</button></div>`, () => closeDlg()); return; }
   const wr = e.target.closest('[data-wrec]'); if (wr){ const h = whist()[+wr.dataset.wrec]; if (h && h.rec){ SFX.tap(); recDlg(h.rec); } else if (h && h.ry){ SFX.tap(); dialog(`<div class="recwrap">${ryoshuHTML(h.ry)}</div><div class="btns"><button class="btn gray" data-d="x">閉じる</button></div>`, () => closeDlg()); } return; }
   if (e.target.closest('[data-ictouch]')){ icTouch(); return; }
@@ -1904,6 +1941,10 @@ function renderMode(){
     <button data-mode="stock">${IC.handy()}品出し・棚卸し<small>在庫を数える店員のお仕事</small></button>
     <button data-mode="netresv">${IC.phone()}ネット予約<small>スマートフォンで予約して、後日レジでお受け取り</small></button>
     <button data-mode="checker">${IC.scan()}プライスチェッカー<small>バーコードをかざして価格を確認</small></button>
+    <button data-mode="charge">${IC.cash()}チャージ機<small>なかよしペイ・なかよしICに現金でチャージ</small></button>
+    <button data-mode="pick">${IC.cart()}ネットスーパー ピッキング<small>ネットのご注文の商品をカゴに集める</small></button>
+    <button data-mode="service">${IC.person()}サービスカウンター<small>商品券・両替・落とし物・店内放送</small></button>
+    <button data-mode="hq">${IC.printer()}本部 売上分析<small>つないだレジの売上をまとめて分析</small></button>
     <button data-mode="games">${IC.scan()}ミニゲーム<small>スキャン競争・カードスライド・商品探し</small></button>
     <button data-mode="print">${IC.printer()}バーコード印刷<small>商品カードを印刷</small></button></div>
     <div style="text-align:center;padding:0 0 20px;color:#5d6b7a;font-weight:700">v${VERSION}　モードの変更は、レジのお店の名前を2回タップ →「モード選択」</div>`;
@@ -1922,6 +1963,7 @@ function go(m, arg){
   else if (m === 'netresv') startNetResv(arg);
   else if (m === 'stock') startStock(arg);
   else if (m === 'stockin') startStockIn(arg);
+  else if (['charge', 'hq', 'pick', 'service'].includes(m)) startM2(m, arg);
   else if (m === 'pos'){ renderPos(); busSub('reg/' + pairCode(), regBus); regStateLoop(); }
   else if (m === 'games'){ renderGames(); busSub('reg/' + pairCode(), regBus); }
   else if (m === 'wallet') startWallet();
@@ -1989,7 +2031,7 @@ function receiptHTML(r){
   const d = new Date(r.at), two = n => String(n).padStart(2, '0');
   const lines = r.items.map(x => x.orig ? `<div class="ln"><span>${esc(x.name)}${x.q > 1 ? ` ×${x.q}` : ''}</span><span>${yen(x.orig * x.q)}</span></div><div class="ln disc"><span>　割引 ${esc(x.sale)}</span><span>-${yen((x.orig - x.price) * x.q)}</span></div>` : `<div class="ln"><span>${esc(x.name)}${x.q > 1 ? ` ×${x.q}` : ''}</span><span>${yen(x.price * x.q)}</span></div>`).join('')
     + (r.bag ? `<div class="ln"><span>${esc(r.bag.name)}</span><span>${yen(r.bag.price)}</span></div>` : '')
-    + (r.deals || []).filter(c => c.off).map(c => `<div class="ln disc"><span>まとめ買い割引</span><span>-${yen(c.off)}</span></div>`).join('') + (r.coupons || []).filter(c => c.off).map(c => `<div class="ln disc"><span>クーポン ${esc(c.name)}</span><span>-${yen(c.off)}</span></div>`).join('');
+    + (r.deals || []).filter(c => c.off).map(c => `<div class="ln disc"><span>まとめ買い割引</span><span>-${yen(c.off)}</span></div>`).join('') + (r.coupons || []).filter(c => c.off).map(c => `<div class="ln disc"><span>クーポン ${esc(c.name)}</span><span>-${yen(c.off)}</span></div>`).join('') + (r.giftOff ? `<div class="ln disc"><span>なかよし商品券</span><span>-${yen(r.giftOff)}</span></div>` : '');
   if (r.ret) return `<div class="receipt"><h3>${esc(r.store)}</h3><div style="text-align:center">${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${two(d.getHours())}:${two(d.getMinutes())}<br>レジ ${esc(r.regno)}${r.clerk ? '　担当：' + esc(r.clerk) : ''}　No.${String(r.no || 0).padStart(4, '0')}</div><hr><div style="text-align:center;font-weight:900;font-size:1.2em">【返品】</div><div style="text-align:center">元のお会計 No.${String(r.origNo || 0).padStart(4, '0')}</div><hr>${r.items.map(x => `<div class="ln"><span>${esc(x.name)}${x.q > 1 ? ` ×${x.q}` : ''}</span><span>-${yen(x.price * x.q)}</span></div>`).join('')}<hr><div class="ln tot"><span>ご返金</span><span>${yen(-r.total)}</span></div><div class="ln"><span>${esc(r.kind)}</span><span>${yen(-r.total)}</span></div><hr><div style="text-align:center">またのご来店をお待ちしております</div></div>`;
   return `<div class="receipt"><h3>${esc(r.store)}</h3><div style="text-align:center">${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${two(d.getHours())}:${two(d.getMinutes())}<br>${r.staffed ? 'レジ' : 'セルフレジ'} ${esc(r.regno)}${r.clerk ? '　担当：' + esc(r.clerk) : ''}　No.${String(r.no || 0).padStart(4, '0')}</div><hr>${lines}<hr>
     <div class="ln"><span>点数</span><span>${r.count}点</span></div><div class="ln tot"><span>合計</span><span>${yen(r.total)}</span></div><div class="ln"><span>（内消費税等</span><span>${yen(Math.floor(r.total * 8 / 108))}）</span></div><hr>
@@ -2001,10 +2043,10 @@ function makeRecord(info){
   const t = total(), no = (LS.get('sc:recno', 0) + 1) % 10000; LS.set('sc:recno', no);
   const r = {id:Date.now().toString(36), no, at:Date.now(), store:SET.store, regno:SET.regno,
     items:R.cart.map(x => ({code:x.p.code, name:x.p.name, price:x.p.price, orig:x.p.orig || 0, sale:x.p.sale || '', q:x.q, bill:x.p.bill || null, parcel:x.p.parcel || null})),
-    bag:R.bag, coupons:couponCalc().map(x => ({id:x.c.id, name:x.d.name, off:x.off})), deals:dealCalc().filter(x => x.off).map(x => ({name:x.name, off:x.off})), count:count(), total:t,
+    bag:R.bag, coupons:couponCalc().map(x => ({id:x.c.id, name:x.d.name, off:x.off})), deals:dealCalc().filter(x => x.off).map(x => ({name:x.name, off:x.off})), gifts:(R.gifts || []).map(g => ({id:g.id, v:g.v})), giftOff:giftOff(), count:count(), total:t,
     kind:info.kind, clerk:info.clerk || '', staffed:!!info.staffed, paid:info.paid || t, change:info.change == null ? null : info.change, card:info.card || '',
     wid:R.walletId || '', go:!!R.goWid, bokin:info.bokin || 0};
-  jrnlAdd(r); if (!KIOSK.on) stockSold(r);
+  jrnlAdd(r); giftUse(r.gifts); if (!KIOSK.on) stockSold(r);
   if (r.wid) busPub('w/' + r.wid, {t:'receipt', rec:r});
   return r;
 }
@@ -2055,6 +2097,9 @@ function regBus(m, reply){
   if (m.t === 'kioskDone'){ posKioskDone(m); return; }
   if (m.t === 'resvNew' || m.t === 'resvGet' || m.t === 'resvCancel') return resvBus(m, reply);
   if (m.t === 'ic') return icBus(m, reply);
+  if (m.t === 'pickList' || m.t === 'pickDone') return pickBus(m, reply);
+  if (m.t === 'giftNew') return giftBus(m, reply);
+  if (m.t === 'announce'){ annPlay(String(m.text || '').slice(0, 200)); return reply({ok:true}); }
   if (m.t === 'ageok'){ ageOKFromCustomer(); return reply({ok:true}); }
   if (m.t === 'hello') return reply({t:'hi', store:SET.store, regno:SET.regno, mode:curScreen === 'pos' || LS.get('sc:mode', '') === 'pos' ? 'pos' : 'self'});
   if (m.t === 'scan'){
@@ -2094,7 +2139,7 @@ function regBus(m, reply){
     if (curScreen === 'pos') posDraw();
     return reply({ok:true});
   }
-  if (m.t === 'sales') return reply({list:jrnl().slice(0, 80)});
+  if (m.t === 'sales') return reply({list:jrnl().slice(0, m.all ? 200 : 80)});
   if (m.t === 'catalog') return reply({set:LS.get('sc:saleset', null), sales:sales(), custom:CUSTOM().map(p => Object.assign({}, p, {img:''}))});
   if (m.t === 'setSale'){ const s = LS.get('sc:saleset', null) || Object.fromEntries(Object.entries(sales()).map(([c, v]) => [c, SALE_KINDS.findIndex(k => k[0] === v.label)])); if (m.k < 0) delete s[m.code]; else s[m.code] = m.k; LS.set('sc:saleset', s); SALE_CACHE = null; if (curScreen === 'start') renderStart(); return reply({ok:true}); }
   if (m.t === 'saleAuto'){ LS.set('sc:saleset', null); SALE_CACHE = null; if (curScreen === 'start') renderStart(); return reply({ok:true}); }
@@ -2397,7 +2442,7 @@ const POS = {clerk:LS.get('sc:posClerk', ''), phase:'reg', input:'', mult:0, sel
 const posItemCam = () => SET.posItemCam || 'user', posCpnCam = () => SET.posCpnCam || 'environment', posPayCam = () => SET.posPayCam || 'environment';
 const camName = f => f === 'user' ? '前のカメラ' : '後ろのカメラ';
 function posReset(){
-  R.cart = []; R.bag = null; R.pay = null; R.coupons = []; R.walletId = ''; R.codeHook = null; R.goWid = ''; R.lastAdd = ''; R.dealsFixed = null;
+  R.cart = []; R.bag = null; R.pay = null; R.coupons = []; R.gifts = []; R.walletId = ''; R.codeHook = null; R.goWid = ''; R.lastAdd = ''; R.dealsFixed = null;
   Object.assign(POS, {phase:'reg', input:'', mult:0, sel:-1, method:'cash', rec:null, busy:false, cpn:false, resv:false}); R.ageOK = false; REG_DONE = null;
 }
 function renderPos(){
@@ -2467,6 +2512,7 @@ function posDraw(){
   l.innerHTML = R.cart.length ? R.cart.map((x, i) => `<div class="prow ${i === sel && POS.phase === 'reg' ? 'on' : ''}" data-psel="${i}"><span class="no">${i + 1}</span><span class="nm">${esc(x.p.name)}${x.p.sale ? `<em class="saletag">${esc(x.p.sale)}</em>` : ''}</span><span class="q">${x.q > 1 ? `${yen(x.p.price)} ×${x.q}` : ''}</span><b class="yen">${yen(x.p.price * x.q)}</b></div>`).join('')
     + dealCalc().map(x => `<div class="prow cpn"><span class="no">割</span><span class="nm">まとめ買い ${esc(x.name)}${x.why ? `<small>${esc(x.why)}</small>` : ''}</span><span class="q"></span><b class="yen">${x.off ? '-' + yen(x.off) : ''}</b></div>`).join('')
     + couponCalc().map(x => `<div class="prow cpn"><span class="no">券</span><span class="nm">クーポン ${esc(x.d.name)}${x.why ? `<small>${esc(x.why)}</small>` : ''}</span><span class="q"></span><b class="yen">-${yen(x.off)}</b></div>`).join('')
+    + (R.gifts || []).map(g => `<div class="prow cpn"><span class="no">券</span><span class="nm">なかよし商品券<small>No.${esc(g.id)}</small></span><span class="q"></span><b class="yen">-${yen(g.v)}</b></div>`).join('')
     : '<div class="pempty">商品をスキャンするか、金額を入力して部門キーを押してください</div>';
   const r = l.querySelector('.prow.on') || l.lastElementChild; if (r && r.scrollIntoView) r.scrollIntoView({block:'nearest'});
   const pay = POS.phase === 'done' && POS.rec ? `<div class="r"><span>${esc(POS.rec.kind)}</span><b class="yen">${yen(POS.rec.paid)}</b></div>${POS.rec.change != null ? `<div class="r chg"><span>おつり</span><b class="yen">${yen(POS.rec.change)}</b></div>` : ''}` : '';
@@ -2494,7 +2540,7 @@ function posKey(k){
     if (k === 'ちょうど'){ POS.method = 'cash'; POS.input = String(total()); k = 'お預り'; }
     if (k === 'お預り'){
       if (POS.method !== 'cash') return posErr('お預りは現金のときに使用します');
-      const v = +POS.input; if (!v) return posErr('お預り金額を入力してください');
+      const v = +POS.input; if (!v && total()) return posErr('お預り金額を入力してください');
       if (v < total()) return posErr(`お預り金額が ${yen(total() - v)} 不足しています`);
       posPay({kind:'現金', paid:v, change:v - total()});
     }
@@ -2515,6 +2561,7 @@ function posCode(code){
   const cp = code.match(/^NKCPN:([A-Z]):(\d{10})$/); if (cp){ applyCoupon(cp[1], cp[2]); posDraw(); posMsg('クーポンを読み取りました'); if (POS.cpn){ POS.cpn = false; posPanel(); } return; }
   if (POS.cpn) return posErr('クーポンのバーコードではありません');
   const gm = code.match(/^NKGO:(\d{10}):(.+)$/); if (gm){ goImport(gm[1], gm[2]).then(() => { posDraw(); posMsg('なかよしGOの商品を読み込みました'); }); return; }
+  const gc = code.match(/^NKGC:(\d{8})$/); if (gc){ const er = giftApply(gc[1]); if (er) return posErr(er); SFX.ok(); posDraw(); posMsg('商品券を読み取りました'); return; }
   const rm = code.match(/^NKRSV:(R\d{3}):(\w+)$/); if (rm){ posResvApply(resvLoad(rm[1], rm[2])); return; }
   const bm = code.match(/^NKBILL:([0-9A-Z]{6,10}):(\d{1,6}):(\d):(\d{10})$/);
   if (bm){ if (R.cart.some(x => x.p.bill && x.p.bill.id === bm[1])) return posErr('この払込票はすでに読み取りました'); const it = billItem(bm[1], +bm[2], +bm[3], bm[4]); addProd(it, 1); if (!R.walletId) R.walletId = bm[4]; POS.sel = -1; posDraw(); posMsg(`${it.name}　${yen(it.price)}`); say('公共料金のお支払いですね'); return; }
@@ -2850,7 +2897,7 @@ async function icTouch(){
   await busReady(6000);
   const r = await busReq('reg/' + code, {t:'ic', wid:W.id}, 8000);
   if (c) c.classList.remove('touch');
-  if (r && r.ok){ icBeep(); st.textContent = 'お支払いが完了しました'; return; }
+  if (r && r.ok){ icBeep(); st.textContent = r.msg || 'お支払いが完了しました'; return; }
   SFX.err(); st.textContent = r ? r.msg : (busOK() ? 'レジに届きませんでした。番号をご確認ください' : 'インターネットに接続できません');
 }
 /* ===================== 自動釣銭機（有人レジ） ===================== */
@@ -2928,13 +2975,13 @@ function nrDraw(loading){
       <h3>お名前</h3><input id="nrname" maxlength="12" value="${esc(NR.f.name)}" placeholder="例：なかよし花子">
       <div class="nrsum"><span>合計（${n}点）</span><b class="yen">${yen(t)}</b></div><small>お支払いはお受け取りの際に、お店のレジでお願いいたします。</small>
       <button class="btn green" data-nrok style="width:100%">この内容で予約する</button></div>` : '<p class="none">商品が選択されていません</p><button class="btn gray" data-nrt="shop">商品を選ぶ</button>'}</div>`;
-  else { const l = myResv(); body = `<div class="spad2">${l.length ? l.map((r, i) => `<div class="nrcard ${r.status && r.status !== '予約中' ? 'done' : ''}"><div class="nrh"><small>予約番号</small><b>${esc(r.no)}</b><em>${esc(r.status || '予約中')}</em></div><div class="nrinfo">${esc(r.date)} ${esc(r.time)}　${esc(r.name)} 様<br>${r.items.map(esc).join('、')}<br><b class="yen">${yen(r.total)}</b>（お受け取り時にお支払い）</div>
+  else { const l = myResv(); body = `<div class="spad2">${l.length ? l.map((r, i) => `<div class="nrcard ${r.status && r.status !== '予約中' ? 'done' : ''}"><div class="nrh"><small>予約番号</small><b>${esc(r.no)}</b><em>${esc((r.status || '予約中') === '予約中' && r.picked ? '準備ができました' : r.status || '予約中')}</em></div><div class="nrinfo">${esc(r.date)} ${esc(r.time)}　${esc(r.name)} 様<br>${r.items.map(esc).join('、')}<br><b class="yen">${yen(r.total)}</b>（お受け取り時にお支払い）</div>
       ${(r.status || '予約中') === '予約中' ? `<div class="qr nrqr">${qrSVG('NKRSV:' + r.no + ':' + r.token)}</div><small>お受け取りの際、レジでこのバーコードをかざすか、予約番号をお伝えください</small><button class="btn gray" data-nrcancel="${i}">予約をキャンセル</button>` : ''}</div>`).join('') : '<p class="none">ご予約はありません</p>'}</div>`; }
   $('#netresv').innerHTML = top + tabs + `<div class="stbody">${body}</div>`; show('netresv');
 }
 async function nrRefreshMine(){
   const l = myResv(); if (!l.length) return;
-  for (const r of l){ if ((r.status || '予約中') !== '予約中') continue; const x = await busReq('reg/' + (r.code || NR.code), {t:'resvGet', no:r.no, token:r.token}, 4000); if (x && x.status) r.status = x.status; }
+  for (const r of l){ if ((r.status || '予約中') !== '予約中') continue; const x = await busReq('reg/' + (r.code || NR.code), {t:'resvGet', no:r.no, token:r.token}, 4000); if (x && x.status){ r.status = x.status; r.picked = !!x.picked; } }
   LS.set('sc:myresv', l); if (curScreen === 'netresv' && NR.tab === 'mine') nrDraw();
 }
 document.addEventListener('click', async e => {
@@ -2978,7 +3025,7 @@ function resvBus(m, reply){
     return reply({ok:true, no, token, total:r.total, items:items.map(y => y.p.name + (y.q > 1 ? '×' + y.q : ''))});
   }
   const r = l.find(y => y.no === m.no && y.token === m.token);
-  if (m.t === 'resvGet') return reply(r ? {status:r.status} : {status:'見つかりません'});
+  if (m.t === 'resvGet') return reply(r ? {status:r.status, picked:!!r.picked} : {status:'見つかりません'});
   if (m.t === 'resvCancel'){ if (!r || r.status !== '予約中') return reply({ok:false, msg:'キャンセルできません'}); r.status = '取消'; LS.set('sc:resv', l); toast(`予約番号 ${r.no} がキャンセルされました`, 3000); return reply({ok:true}); }
 }
 /* スマホのバーコード（NKRSV:R001:token）または 予約番号で 呼び出して、カゴに入れる */
@@ -3507,11 +3554,248 @@ document.addEventListener('click', async e => {
   if (curScreen === 'done' && t.closest('[data-kuji]')){ SFX.tap(); const b = t.closest('[data-kuji]'); b.remove(); kujiDlg(LAST_REC); }
 });
 
+/* ===================== チャージ機・本部の売上分析・ネットスーパーのピッキング・サービスカウンター ===================== */
+const mTop = (title, extra, back) => `<div class="dtop"><span>${title}</span>${extra || ''}<button class="hbtn" data-m2mode>モード選択</button></div>`;
+
+/* ---------- チャージ機 ---------- */
+const CHG = {wid:'', via:'', paid:0, st:'idle'};
+function startCharge(){
+  busSub('reg/' + pairCode(), chargeBus); busReady(8000).then(() => { const d = $('#m2 .netdot'); if (d) d.classList.toggle('on', busOK()); });
+  Object.assign(CHG, {wid:'', via:'', paid:0, st:'idle'}); chargeDraw();
+}
+function chargeDraw(){
+  camStop();
+  const top = mTop('チャージ機', `<span class="netinfo">${netDot()}接続番号 <b>${pairCode()}</b></span>`);
+  let body;
+  if (CHG.st === 'idle') body = `<div class="chgwrap"><div class="chgl"><h2>なかよしペイ・なかよしICにチャージできます</h2>
+      <div class="chgstep"><b>1</b><span>なかよしペイの「電子マネー」の画面で、レジの番号に <em>${pairCode()}</em> を入力してタッチしてください</span></div>
+      <div class="chgstep"><b>2</b><span>または、なかよしペイの「お支払い」のバーコードをカメラにかざしてください</span></div></div>
+      <div class="chgr"><div class="cam ok"><div id="chreader" class="reader"></div><div class="laser"></div><span class="camlabel">バーコード読み取り</span><div class="camoff" id="chcoff"></div></div><div class="icreader2">${IC.card()}<span>ICカードをタッチ</span></div></div></div>`;
+  else if (CHG.st === 'cash') body = `<div class="chgwrap"><div class="chgl"><h2>お金を入れてください</h2><div class="chgamt"><small>入金額（チャージする金額）</small><b class="yen">${yen(CHG.paid)}</b></div>
+      <p class="chgnote">${CHG.via === 'ic' ? 'なかよしIC' : 'なかよしペイ'}にチャージします。お札・硬貨を投入口にドラッグしてください（1円玉・5円玉はご利用いただけません）</p>
+      <div class="gobtns"><button class="btn gray" data-chgcancel>${CHG.paid ? '中止して返金' : 'やめる'}</button><button class="btn green" data-chgok ${CHG.paid ? '' : 'disabled'}>チャージする</button></div></div>
+      <div class="chgr"><div class="machine"><div class="slot bill" data-drop="bill"><div class="mouth"></div>紙幣投入口</div><div class="slot coin" data-drop="coin"><div class="mouth"></div>硬貨投入口</div></div>
+      <div class="tray">${BILLS.concat(COINS).filter(v => v >= 10).map(v => `<span class="money" data-chgm="${v}">${moneySVG(v, v >= 1000 ? .62 : .95)}</span>`).join('')}</div></div></div>`;
+  else if (CHG.st === 'busy') body = `<div class="dwait"><div class="spinner"></div><p>チャージしています…</p></div>`;
+  else body = `<div class="dwait chgdone"><h1>チャージが完了しました</h1><div class="chgamt"><small>チャージ金額</small><b class="yen">${yen(CHG.done.amount)}</b></div>${CHG.done.bal != null ? `<p>チャージ後の残高　<b class="yen">${yen(CHG.done.bal)}</b></p>` : ''}<button class="btn blue" data-chgnext>最初の画面に戻る</button></div>`;
+  $('#m2').innerHTML = top + body; show('m2');
+  if (CHG.st === 'idle') camStart('chreader', SET.cam, code => { const w = walletOf(code); if (!w){ SFX.err(); toast('なかよしペイのお支払いのバーコードをかざしてください'); return; } chargeStart(w, 'pay'); }).catch(() => { const o = $('#chcoff'); if (o) o.innerHTML = '<span>カメラが使えません</span>'; });
+}
+function chargeStart(wid, via){ if (CHG.st !== 'idle') return false; SFX.beep(); if (via === 'ic') icBeep(); Object.assign(CHG, {wid, via, paid:0, st:'cash'}); chargeDraw(); say('お金を、入れてください'); return true; }
+function chargeBus(m, reply){
+  if (m.t === 'ic'){ if (curScreen !== 'm2' || M2.mode !== 'charge') return reply({ok:false, msg:'チャージ機が準備中です'}); return reply(chargeStart(String(m.wid || ''), 'ic') ? {ok:true, msg:'チャージ機でお金を入れてください'} : {ok:false, msg:'チャージ機で処理中です'}); }
+  if (m.t === 'hello') return reply({t:'hi', store:SET.store, regno:SET.regno, mode:'charge'});
+}
+async function chargeDo(){
+  const amount = CHG.paid; CHG.st = 'busy'; chargeDraw(); await busReady(6000);
+  const r = await busReq('w/' + CHG.wid, {t:'charge', amount, store:SET.store, via:CHG.via}, 6000);
+  if (!r || !r.ok){ SFX.err(); CHG.st = 'cash'; chargeDraw(); toast('なかよしペイに届きませんでした。もう一度お試しください', 3500); return; }
+  const l = LS.get('sc:chglog', []); l.unshift({at:Date.now(), amount, via:CHG.via}); LS.set('sc:chglog', l.slice(0, 100));
+  CHG.done = {amount, bal:r.bal}; CHG.st = 'done'; SFX.pay(); say('チャージが完了しました'); chargeDraw();
+}
+
+/* ---------- 本部の売上分析 ---------- */
+const HQ = {codes:LS.get('sc:hqcodes', []), data:{}, per:'today', busy:false};
+function startHQ(){ hqDraw(); if (HQ.codes.length) hqLoad(); }
+async function hqLoad(){
+  HQ.busy = true; hqDraw(); await busReady(8000);
+  await Promise.all(HQ.codes.map(async c => { const h = await busReq('reg/' + c, {t:'hello'}, 5000); const s = h ? await busReq('reg/' + c, {t:'sales', all:true}, 6000) : null; HQ.data[c] = h && s ? {name:`${h.store} ${h.mode === 'pos' ? 'レジ' : 'セルフレジ'} ${h.regno}`, list:s.list || []} : {name:'接続番号 ' + c, list:[], err:true}; }));
+  HQ.busy = false; if (curScreen === 'm2' && M2.mode === 'hq') hqDraw();
+}
+function hqDraw(){
+  const top = mTop('本部　売上分析', `<span class="netinfo">${netDot()}</span><button class="hbtn" data-hqload>更新</button>`);
+  const since = HQ.per === 'today' ? new Date().setHours(0, 0, 0, 0) : HQ.per === 'week' ? Date.now() - 7 * 864e5 : 0;
+  const regs = HQ.codes.map(c => ({c, d:HQ.data[c] || {name:'接続番号 ' + c, list:[]}}));
+  const all = []; regs.forEach(r => r.d.list.forEach(x => { if (x.at >= since) all.push(Object.assign({reg:r.d.name}, x)); }));
+  const sales = all.reduce((s, x) => s + x.total, 0), cnt = all.filter(x => !x.ret).length, qty = all.filter(x => !x.ret).reduce((s, x) => s + (x.count || 0), 0);
+  const bar = (rows, unit) => { const mx = Math.max(1, ...rows.map(r => r[1])); return rows.length ? rows.map(r => `<div class="hqbar"><span>${esc(r[0])}</span><div><i style="width:${Math.max(2, r[1] / mx * 100)}%"></i></div><b>${unit === '円' ? yen(r[1]) : r[1] + unit}</b></div>`).join('') : '<p class="none">データがありません</p>'; };
+  const byReg = regs.map(r => [r.d.name + (r.d.err ? '（接続できません）' : ''), r.d.list.filter(x => x.at >= since).reduce((s, x) => s + x.total, 0)]);
+  const items = {}; all.filter(x => !x.ret).forEach(x => (x.items || []).forEach(it => { if (it.bill || it.parcel) return; const k = it.name; items[k] = items[k] || [k, 0, 0]; items[k][1] += it.q; items[k][2] += it.price * it.q; }));
+  const rank = Object.values(items).sort((a, b) => b[1] - a[1] || b[2] - a[2]).slice(0, 10);
+  const hours = {}; all.filter(x => !x.ret).forEach(x => { const h = new Date(x.at).getHours(); hours[h] = (hours[h] || 0) + x.total; });
+  const hrs = Object.keys(hours).map(Number).sort((a, b) => a - b), hmax = Math.max(1, ...Object.values(hours));
+  const kinds = {}; all.filter(x => !x.ret).forEach(x => { const k = String(x.kind || 'その他').replace(/（.*）/, ''); kinds[k] = (kinds[k] || 0) + x.total; });
+  const body = `<div class="hqbody">
+    <div class="hqreg"><b>つないでいるレジ</b>${HQ.codes.map(c => `<span class="hqchip">${esc((HQ.data[c] || {}).name || c)}<button data-hqdel="${c}">×</button></span>`).join('') || '<span class="none">まだありません</span>'}<span class="hqadd"><input id="hqcode" inputmode="numeric" maxlength="4" placeholder="接続番号"><button class="btn green" data-hqadd>追加</button></span></div>
+    <div class="hqper">${[['today', '今日'], ['week', '7日間'], ['all', 'すべて']].map(([k, n]) => `<button class="tog ${HQ.per === k ? 'on' : ''}" data-hqper="${k}">${n}</button>`).join('')}${HQ.busy ? '<span class="hqbusy">レジから取得しています…</span>' : ''}</div>
+    <div class="ksum hqk"><div><small>売上合計</small><b class="yen">${yen(sales)}</b></div><div><small>お会計の回数</small><b>${cnt}回</b></div><div><small>客単価</small><b class="yen">${yen(cnt ? Math.round(sales / cnt) : 0)}</b></div><div><small>売れた点数</small><b>${qty}点</b></div></div>
+    <div class="hqgrid">
+      <div class="hqcard"><h3>売れた商品ランキング</h3>${rank.length ? rank.map((r, i) => `<div class="hqrank"><em class="r${i + 1}">${i + 1}</em><span>${esc(r[0])}</span><b>${r[1]}個</b><small>${yen(r[2])}</small></div>`).join('') : '<p class="none">データがありません</p>'}</div>
+      <div class="hqcard"><h3>時間ごとの売上</h3>${hrs.length ? `<div class="hqhours">${hrs.map(h => `<div><i style="height:${Math.max(3, hours[h] / hmax * 100)}%" title="${yen(hours[h])}"></i><small>${h}時</small></div>`).join('')}</div>` : '<p class="none">データがありません</p>'}</div>
+      <div class="hqcard"><h3>レジごとの売上</h3>${bar(byReg, '円')}</div>
+      <div class="hqcard"><h3>お支払い方法</h3>${bar(Object.entries(kinds).sort((a, b) => b[1] - a[1]), '円')}</div>
+    </div><small class="hqnote">各レジの最近のお会計（最大200件）から集計しています</small></div>`;
+  $('#m2').innerHTML = top + body; show('m2');
+}
+
+/* ---------- ネットスーパーのピッキング ---------- */
+const PK = {code:'', list:null, cur:null, got:{}};
+function startPick(code){
+  PK.code = code || LS.get('sc:pkcode', '');
+  if (!/^\d{4}$/.test(PK.code)){ $('#m2').innerHTML = mTop('ネットスーパー　ピッキング') + pairForm('sc:pkcode', 'レジと接続'); show('m2'); return; }
+  LS.set('sc:pkcode', PK.code); PK.cur = null; pickLoad();
+}
+async function pickLoad(){
+  PK.list = null; pickDraw(true); await busReady(8000);
+  const r = await busReq('reg/' + PK.code, {t:'pickList'}, 6000);
+  if (curScreen !== 'm2' || M2.mode !== 'pick') return;
+  PK.list = r ? r.list : false; pickDraw();
+}
+function pickDraw(loading){
+  camStop();
+  const top = mTop('ネットスーパー　ピッキング', `<span class="netinfo">${netDot()}レジ ${PK.code}</span>${PK.cur ? '<button class="hbtn" data-pkback>注文一覧</button>' : '<button class="hbtn" data-pkre>更新</button>'}<button class="hbtn" data-pkreset>番号を変更</button>`);
+  let body;
+  if (PK.list === null) body = `<div class="dwait"><div class="spinner"></div><p>注文を取得しています…</p></div>`;
+  else if (PK.list === false) body = `<div class="dwait"><p>レジから注文を取得できませんでした。<br>レジで「レジ」か「有人レジ」の画面を開き、番号をご確認ください</p><button class="btn gray" data-pkre>もう一度</button></div>`;
+  else if (!PK.cur){
+    const l = PK.list;
+    body = `<div class="spad2"><h3 class="pkh">ネットのご注文（お受け取り待ち）</h3>${l.length ? l.map((r, i) => `<button class="pkord ${r.picked ? 'ok' : ''}" data-pko="${i}"><div><b>${esc(r.no)}</b><span>${esc(r.name)} 様</span></div><div><small>${esc(r.date)} ${esc(r.time)}</small><small>${r.items.reduce((s, x) => s + x.q, 0)}点</small></div><em>${r.picked ? '準備完了' : 'ピッキング待ち'}</em></button>`).join('') : '<p class="none">お受け取り待ちのネットのご注文はありません</p>'}</div>`;
+  } else {
+    const r = PK.cur, need = r.items.reduce((s, x) => s + x.q, 0), got = r.items.reduce((s, x) => s + Math.min(x.q, PK.got[x.p.code] || 0), 0);
+    body = `<div class="sibody"><div class="sileft"><div class="cam ok sicam"><div id="pkreader" class="reader"></div><div class="laser"></div><span class="camlabel">商品を読み取ってカゴへ</span><div class="camoff" id="pkcoff"></div></div><div class="pkprog"><b>${got} / ${need}点</b><div><i style="width:${need ? got / need * 100 : 0}%"></i></div></div></div>
+      <div class="siright sicol"><h3 class="pkh">${esc(r.no)}　${esc(r.name)} 様</h3>${r.items.map(x => { const g = Math.min(x.q, PK.got[x.p.code] || 0); return `<div class="pkit ${g >= x.q ? 'ok' : ''}"><i>${art(x.p)}</i><span>${esc(x.p.name)}</span><b>${g} / ${x.q}</b>${g >= x.q ? '<em>✓</em>' : ''}</div>`; }).join('')}
+      <div class="gobtns"><button class="btn gray" data-pkclr>やり直す</button><button class="btn green" data-pkdone ${got >= need ? '' : 'disabled'}>ピッキング完了</button></div></div></div>`;
+  }
+  $('#m2').innerHTML = top + body; show('m2');
+  if (PK.cur) camStart('pkreader', 'environment', code => pickScan(code)).catch(() => { const o = $('#pkcoff'); if (o) o.innerHTML = '<span>カメラが使えません</span>'; });
+}
+function pickScan(code){
+  const r = PK.cur; if (!r || $('#ov').classList.contains('on')) return;
+  const x = r.items.find(y => y.p.code === code || (y.p.codes || []).includes(code));
+  if (!x){ SFX.err(); toast('このご注文の商品ではありません'); return; }
+  if ((PK.got[x.p.code] || 0) >= x.q){ SFX.err(); toast(`${x.p.name} はすべてカゴに入っています`); return; }
+  PK.got[x.p.code] = (PK.got[x.p.code] || 0) + 1; SFX.beep(); toast(`${x.p.name} をカゴに入れました`); pickDraw();
+}
+/* レジ側 */
+function pickBus(m, reply){
+  const l = resvList();
+  if (m.t === 'pickList') return reply({list:l.filter(r => r.online && r.status === '予約中').map(r => ({no:r.no, name:r.name, date:r.date, time:r.time, picked:!!r.picked, items:r.items.map(x => ({p:{code:x.p.code, codes:x.p.codes || [], name:x.p.name, art:x.p.art, c:x.p.c, c2:x.p.c2}, q:x.q}))}))});
+  if (m.t === 'pickDone'){ const r = l.find(y => y.no === m.no); if (!r) return reply({ok:false}); r.picked = Date.now(); LS.set('sc:resv', l); toast(`ネットのご注文 ${r.no}（${r.name} 様）の準備ができました`, 3500); return reply({ok:true}); }
+}
+
+/* ---------- サービスカウンター ---------- */
+const SV = {code:'', tab:'gift', gv:1000, gn:1, issued:null, ex:1000};
+const EXCH = {1000:[['100円×10', [[100, 10]]], ['500円×1・100円×5', [[500, 1], [100, 5]]], ['50円×20', [[50, 20]]], ['10円×100', [[10, 100]]]], 5000:[['1000円×5', [[1000, 5]]], ['1000円×4・500円×2', [[1000, 4], [500, 2]]]], 10000:[['1000円×10', [[1000, 10]]], ['5000円×1・1000円×5', [[5000, 1], [1000, 5]]]]};
+const ANN = [
+  ['迷子のお知らせ', 'n', 'お子さまのお名前', n => `ご来店中のお客さまに、迷子のお知らせをいたします。${n || 'お子さま'}が、お連れさまをお待ちです。お心当たりのお客さまは、サービスカウンターまでお越しください。`],
+  ['お車の呼び出し', 'n', '車の色・ナンバー', n => `ご来店中のお客さまに、お呼び出しを申し上げます。${n || 'お車'}でお越しのお客さま、サービスカウンターまでお越しください。`],
+  ['タイムセール', 'n', 'セールの商品', n => `ご来店中のお客さまにお知らせいたします。ただいまより、${n || '一部の商品'}のタイムセールを開始いたします。どうぞこの機会をお見逃しなく。`],
+  ['お会計のご案内', '', '', () => 'ただいま、レジが大変混み合っております。空いているレジ、またはセルフレジをご利用ください。'],
+  ['閉店のお知らせ', '', '', () => `本日も、${SET.store}にご来店いただき、誠にありがとうございます。まもなく閉店のお時間です。お買い忘れのないよう、ご注意ください。`],
+  ['自由に入力', 'n', '放送する文章', n => n]
+];
+function annChime(){ [[784, 0], [659, .45], [523, .9], [392, 1.35]].forEach(([f, t]) => tone(f, t, .6, 'sine', .16)); }
+function annPlay(text){ annChime(); setTimeout(() => say(text), 2000); toast('放送：' + text.slice(0, 40) + (text.length > 40 ? '…' : ''), 6000); }
+function startService(code){
+  SV.code = code || LS.get('sc:svcode', '');
+  if (!/^\d{4}$/.test(SV.code)){ $('#m2').innerHTML = mTop('サービスカウンター') + pairForm('sc:svcode', 'レジと接続'); show('m2'); return; }
+  LS.set('sc:svcode', SV.code); SV.issued = null; svDraw();
+}
+function svDraw(){
+  camStop();
+  const top = mTop('サービスカウンター', `<span class="netinfo">${netDot()}レジ ${SV.code}</span><button class="hbtn" data-svreset>番号を変更</button>`);
+  const tabs = `<div class="stabs">${[['gift', '商品券'], ['exch', '両替'], ['lost', '落とし物'], ['ann', '店内放送']].map(([k, n]) => `<button data-svt="${k}" class="${SV.tab === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+  let body;
+  if (SV.tab === 'gift'){
+    if (SV.issued) body = `<div class="svbox"><h2>商品券を発行しました</h2><div class="gcards">${SV.issued.map(g => `<div class="gcard"><small>${esc(SET.store)}</small><b>なかよし商品券</b><em class="yen">${yen(g.v)}</em><div class="qr">${qrSVG('NKGC:' + g.id)}</div><small>No.${esc(g.id)}</small></div>`).join('')}</div>
+      <p>お客さまのなかよしペイに送る場合は、「お支払い」のバーコードをカメラにかざしていただいてください</p><div class="cam ok svcam"><div id="svreader" class="reader"></div><div class="laser"></div><span class="camlabel">なかよしペイを読み取る</span><div class="camoff" id="svcoff"></div></div><button class="btn blue" data-svgdone>完了</button></div>`;
+    else body = `<div class="svbox"><h2>商品券の販売</h2><p>なかよし商品券は、つないでいるレジでお会計のときにご利用いただけます（おつりは出ません）</p>
+      <div class="svrow"><span>券の種類</span>${[500, 1000, 3000].map(v => `<button class="tog ${SV.gv === v ? 'on' : ''}" data-svgv="${v}">${yen(v)}券</button>`).join('')}</div>
+      <div class="svrow"><span>枚数</span><span class="gq"><button data-svgn="-">−</button><b>${SV.gn}</b><button data-svgn="+">＋</button></span><span>枚</span></div>
+      <div class="chgamt"><small>お会計（現金）</small><b class="yen">${yen(SV.gv * SV.gn)}</b></div>
+      <button class="btn green" data-svgsell>現金をお預かりして発行する</button></div>`;
+  } else if (SV.tab === 'exch'){
+    const opts = EXCH[SV.ex];
+    body = `<div class="svbox"><h2>両替</h2><div class="svrow"><span>お預かりするお札</span>${[1000, 5000, 10000].map(v => `<button class="tog ${SV.ex === v ? 'on' : ''}" data-svex="${v}">${v.toLocaleString()}円札</button>`).join('')}</div>
+      <p>両替の内容を選択してください</p><div class="svexo">${opts.map((o, i) => `<button class="btn gray" data-svexo="${i}">${o[0]}</button>`).join('')}</div><div class="svout" id="svout"></div></div>`;
+  } else if (SV.tab === 'lost'){
+    const l = LS.get('sc:lost', []);
+    body = `<div class="svbox"><h2>落とし物の受付</h2><div class="svrow"><input id="lname" maxlength="16" placeholder="品物（例：青いぼうし）"><select id="lplace">${['レジの近く', '売り場', '入口', 'トイレ', '駐車場'].map(p => `<option>${p}</option>`).join('')}</select><button class="btn green" data-lostadd>受付</button></div>
+      ${l.length ? l.map((x, i) => `<div class="lostrow ${x.back ? 'done' : ''}"><span>${hm(x.at)}</span><b>${esc(x.name)}</b><small>${esc(x.place)}</small>${x.back ? `<em>お渡し済み</em>` : `<button class="tog" data-lostback="${i}">お渡しした</button>`}</div>`).join('') : '<p class="none">受け付けた落とし物はありません</p>'}</div>`;
+  } else {
+    body = `<div class="svbox"><h2>店内放送</h2><p>放送する内容を選択してください。つないでいるレジでも流れます</p><div class="anngrid">${ANN.map((a, i) => `<button class="btn ${i === SV.ann ? 'blue' : 'gray'}" data-anns="${i}">${a[0]}</button>`).join('')}</div>
+      ${SV.ann != null ? `${ANN[SV.ann][1] ? `<div class="svrow"><input id="annin" maxlength="60" placeholder="${ANN[SV.ann][2]}" style="flex:1"></div>` : ''}<button class="btn green" data-annplay>放送する</button>` : ''}</div>`;
+  }
+  $('#m2').innerHTML = top + tabs + `<div class="stbody">${body}</div>`; show('m2');
+  if (SV.tab === 'gift' && SV.issued) camStart('svreader', SET.cam, code => svGiftSend(code)).catch(() => { const o = $('#svcoff'); if (o) o.innerHTML = '<span>カメラが使えません</span>'; });
+}
+async function svGiftSend(code){
+  const wid = walletOf(code); if (!wid || !SV.issued){ SFX.err(); toast('なかよしペイのお支払いのバーコードをかざしてください'); return; }
+  camStop(); SFX.beep(); busPub('w/' + wid, {t:'gift', list:SV.issued.map(g => ({id:g.id, v:g.v})), store:SET.store});
+  toast('なかよしペイに商品券を送りました', 3000); say('なかよしペイに、商品券をお送りしました'); SV.issued = null; svDraw();
+}
+/* レジ側：商品券の発行・確認 */
+const giftDB = () => LS.get('sc:gifts', {});
+function giftBus(m, reply){
+  if (m.t === 'giftNew'){ const v = [500, 1000, 3000].includes(+m.v) ? +m.v : 500, n = Math.max(1, Math.min(5, +m.n || 1)), db = giftDB(), out = [];
+    for (let i = 0; i < n; i++){ let id; do { id = String(Math.floor(1e7 + Math.random() * 9e7)); } while (db[id]); db[id] = {v, at:Date.now(), used:0}; out.push({id, v}); }
+    LS.set('sc:gifts', db); return reply({ok:true, list:out}); }
+}
+const giftOff = () => { const pre = Math.max(0, R.cart.reduce((s, x) => s + x.p.price * x.q, 0) + (R.bag ? R.bag.price : 0) - couponOff() - dealOff()); return Math.min(pre, (R.gifts || []).reduce((s, g) => s + g.v, 0)); };
+function giftApply(id){
+  const g = giftDB()[id];
+  if (!g) return 'このお店で発行された商品券ではありません';
+  if (g.used) return 'この商品券はすでに使用されています';
+  R.gifts = R.gifts || []; if (R.gifts.some(x => x.id === id)) return 'この商品券はすでに読み取り済みです';
+  R.gifts.push({id, v:g.v}); return '';
+}
+function giftUse(list){ if (!list || !list.length) return; const db = giftDB(); list.forEach(g => { if (db[g.id]) db[g.id].used = Date.now(); }); LS.set('sc:gifts', db); }
+const giftRows = () => (R.gifts || []).map(g => `<div class="row cpn"><i>${IC.card()}</i><span class="nm">なかよし商品券 ${yen(g.v)}<small>No.${esc(g.id)}</small></span><span></span><span class="qty"></span><span class="am yen">-${yen(g.v)}</span></div>`).join('');
+
+/* ---------- 共通 ---------- */
+const M2 = {mode:''};
+function startM2(m, arg){ M2.mode = m; if (m === 'charge') startCharge(); else if (m === 'hq') startHQ(); else if (m === 'pick') startPick(arg); else startService(arg); }
+document.addEventListener('pointerdown', e => {
+  if (curScreen !== 'm2' || M2.mode !== 'charge' || CHG.st !== 'cash') return;
+  const mo = e.target.closest('[data-chgm]'); if (!mo) return;
+  startDrag(e, mo, +mo.dataset.chgm, (w, v) => {
+    if (!w) return; const isBill = v >= 1000;
+    if ((w === 'bill') !== isBill){ SFX.err(); toast(isBill ? 'お札は「紙幣投入口」に入れてください' : '小銭は「硬貨投入口」に入れてください'); return; }
+    if (CHG.paid + v > 50000){ SFX.err(); toast('一度にチャージできるのは 50,000円 までです'); return; }
+    isBill ? SFX.bill() : SFX.coin(); CHG.paid += v; chargeDraw();
+  });
+});
+document.addEventListener('click', async e => {
+  if (curScreen !== 'm2') return;
+  const t = e.target;
+  if (t.closest('[data-m2mode]')){ SFX.tap(); camStop(); renderMode(); return; }
+  if (t.closest('[data-rconnect]')){ const c = ($('#rcode').value || '').trim(); if (!/^\d{4}$/.test(c)){ SFX.err(); toast('4桁の番号を入力してください'); return; } SFX.ok(); M2.mode === 'pick' ? startPick(c) : startService(c); return; }
+  /* チャージ機 */
+  if (t.closest('[data-chgcancel]')){ SFX.tap(); if (CHG.paid) toast(`${yen(CHG.paid)} を返金しました`); Object.assign(CHG, {wid:'', paid:0, st:'idle'}); chargeDraw(); return; }
+  if (t.closest('[data-chgok]')){ chargeDo(); return; }
+  if (t.closest('[data-chgnext]')){ SFX.tap(); Object.assign(CHG, {wid:'', paid:0, st:'idle'}); chargeDraw(); return; }
+  /* 本部 */
+  if (t.closest('[data-hqload]')){ SFX.tap(); hqLoad(); return; }
+  const hp = t.closest('[data-hqper]'); if (hp){ SFX.tap(); HQ.per = hp.dataset.hqper; hqDraw(); return; }
+  const hd = t.closest('[data-hqdel]'); if (hd){ SFX.tap(); HQ.codes = HQ.codes.filter(c => c !== hd.dataset.hqdel); LS.set('sc:hqcodes', HQ.codes); hqDraw(); return; }
+  if (t.closest('[data-hqadd]')){ const c = ($('#hqcode').value || '').trim(); if (!/^\d{4}$/.test(c)){ SFX.err(); toast('4桁の接続番号を入力してください'); return; } if (!HQ.codes.includes(c)){ HQ.codes.push(c); LS.set('sc:hqcodes', HQ.codes); } SFX.ok(); hqLoad(); return; }
+  /* ピッキング */
+  if (t.closest('[data-pkre]')){ SFX.tap(); pickLoad(); return; }
+  if (t.closest('[data-pkreset]')){ SFX.tap(); LS.set('sc:pkcode', ''); startPick(); return; }
+  if (t.closest('[data-pkback]')){ SFX.tap(); PK.cur = null; pickLoad(); return; }
+  const po = t.closest('[data-pko]'); if (po){ SFX.tap(); PK.cur = PK.list[+po.dataset.pko]; PK.got = PK.cur.picked ? Object.fromEntries(PK.cur.items.map(x => [x.p.code, x.q])) : {}; pickDraw(); return; }
+  if (t.closest('[data-pkclr]')){ SFX.tap(); PK.got = {}; pickDraw(); return; }
+  if (t.closest('[data-pkdone]')){ const r = await busReq('reg/' + PK.code, {t:'pickDone', no:PK.cur.no}, 6000); if (!r || !r.ok){ SFX.err(); toast('レジに届きませんでした'); return; } SFX.ok(); say('ピッキングが完了しました'); toast(`${PK.cur.no} のピッキングが完了しました`); PK.cur = null; pickLoad(); return; }
+  /* サービスカウンター */
+  if (t.closest('[data-svreset]')){ SFX.tap(); LS.set('sc:svcode', ''); startService(); return; }
+  const st = t.closest('[data-svt]'); if (st){ SFX.tap(); SV.tab = st.dataset.svt; SV.issued = null; svDraw(); return; }
+  const gv = t.closest('[data-svgv]'); if (gv){ SFX.tap(); SV.gv = +gv.dataset.svgv; svDraw(); return; }
+  const gn = t.closest('[data-svgn]'); if (gn){ SFX.tap(); SV.gn = Math.max(1, Math.min(5, SV.gn + (gn.dataset.svgn === '+' ? 1 : -1))); svDraw(); return; }
+  if (t.closest('[data-svgsell]')){ await busReady(6000); const r = await busReq('reg/' + SV.code, {t:'giftNew', v:SV.gv, n:SV.gn}, 6000); if (!r || !r.ok){ SFX.err(); toast('レジに接続できません。レジの画面を開き、番号をご確認ください', 3500); return; } SFX.pay(); say('商品券を発行しました'); SV.issued = r.list; svDraw(); return; }
+  if (t.closest('[data-svgdone]')){ SFX.tap(); SV.issued = null; svDraw(); return; }
+  const ex = t.closest('[data-svex]'); if (ex){ SFX.tap(); SV.ex = +ex.dataset.svex; svDraw(); return; }
+  const eo = t.closest('[data-svexo]'); if (eo){ const o = EXCH[SV.ex][+eo.dataset.svexo]; let k = 0; $('#svout').innerHTML = `<small>${SV.ex.toLocaleString()}円札をお預かりしました。こちらをお受け取りください</small><div class="cmcoins">${o[1].map(([v, n]) => Array.from({length:Math.min(n, 12)}, () => `<span class="cmc" style="animation-delay:${(k++) * .06}s">${moneySVG(v, v >= 1000 ? .5 : .8)}</span>`).join('') + (n > 12 ? `<b>…×${n}</b>` : '')).join('')}</div>`; SFX.coin(); setTimeout(SFX.coin, 300); say('両替でございます'); return; }
+  if (t.closest('[data-lostadd]')){ const n = ($('#lname').value || '').trim(); if (!n){ SFX.err(); toast('品物を入力してください'); return; } const l = LS.get('sc:lost', []); l.unshift({name:n, place:$('#lplace').value, at:Date.now()}); LS.set('sc:lost', l.slice(0, 50)); SFX.ok(); svDraw(); return; }
+  const lb = t.closest('[data-lostback]'); if (lb){ const l = LS.get('sc:lost', []); if (l[+lb.dataset.lostback]) l[+lb.dataset.lostback].back = Date.now(); LS.set('sc:lost', l); SFX.ok(); svDraw(); return; }
+  const as = t.closest('[data-anns]'); if (as){ SFX.tap(); SV.ann = +as.dataset.anns; svDraw(); return; }
+  if (t.closest('[data-annplay]')){ const a = ANN[SV.ann], text = a[3](($('#annin') ? $('#annin').value : '').trim()); if (!text){ SFX.err(); toast('文章を入力してください'); return; } annPlay(text); busPub('reg/' + SV.code, {t:'announce', text}); return; }
+});
+
 /* ===================== はじまり ===================== */
 (function boot(){
-  const h = decodeURIComponent(location.hash.slice(1)), m = h.match(/^(scanner|display|staff|kiosk|stock|checker|netresv|stockin)\/(\d{4})$/);
+  const h = decodeURIComponent(location.hash.slice(1)), m = h.match(/^(scanner|display|staff|kiosk|stock|checker|netresv|stockin|pick|service)\/(\d{4})$/);
   if (m) go(m[1], m[2]);
-  else if (['register', 'wallet', 'scanner', 'print', 'mode', 'display', 'staff', 'games', 'pos', 'kiosk', 'stock', 'checker', 'netresv', 'stockin'].includes(h)) go(h);
+  else if (['register', 'wallet', 'scanner', 'print', 'mode', 'display', 'staff', 'games', 'pos', 'kiosk', 'stock', 'checker', 'netresv', 'stockin', 'charge', 'hq', 'pick', 'service'].includes(h)) go(h);
   else { const s = LS.get('sc:mode', ''); if (s) go(s); else renderMode(); }
   setTimeout(() => checkUpdate(false), 3000);
   /* 長い時間さわらないと最初の画面へ（レジのとき） */
@@ -3519,7 +3803,7 @@ document.addEventListener('click', async e => {
   setInterval(() => { if (curScreen === 'scan' && !R.cart.length && Date.now() - idle > 90000) renderStart(); }, 5000);
   document.addEventListener('visibilitychange', () => { if (document.hidden) camStop(); else if (curScreen === 'scan') startScanCam(); else if (curScreen === 'scanner') renderScanner(); else if (curScreen === 'game' && G.st === 'play') gameCam(); else if (curScreen === 'pos') posCam(); else if (curScreen === 'checker') renderChecker(); else if (curScreen === 'stockin') siCam(); });
 })();
-addEventListener('hashchange', () => { const h = decodeURIComponent(location.hash.slice(1)), m = h.match(/^(scanner|display|staff|kiosk|stock|checker|netresv|stockin)\/(\d{4})$/); if (m) go(m[1], m[2]); else if (['register', 'wallet', 'scanner', 'print', 'mode', 'display', 'staff', 'games', 'pos', 'kiosk', 'stock', 'checker', 'netresv', 'stockin'].includes(h)) go(h); });
+addEventListener('hashchange', () => { const h = decodeURIComponent(location.hash.slice(1)), m = h.match(/^(scanner|display|staff|kiosk|stock|checker|netresv|stockin|pick|service)\/(\d{4})$/); if (m) go(m[1], m[2]); else if (['register', 'wallet', 'scanner', 'print', 'mode', 'display', 'staff', 'games', 'pos', 'kiosk', 'stock', 'checker', 'netresv', 'stockin', 'charge', 'hq', 'pick', 'service'].includes(h)) go(h); });
 
 </script>
 </body>
