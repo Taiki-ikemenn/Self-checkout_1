@@ -9,7 +9,7 @@ function stockSold(r){
 }
 function stockBus(m, reply){
   const all = CATALOG.concat(CUSTOM());
-  if (m.t === 'stock') return reply({stock:stockMap(), prods:all.map(p => ({code:p.code, codes:p.codes || [], name:p.name, price:p.price, art:p.art, c:p.c, c2:p.c2}))});
+  if (m.t === 'stock'){ const cu = CUSTOM().map(x => x.code); return reply({stock:stockMap(), prods:all.map(p => ({code:p.code, codes:p.codes || [], name:p.name, price:p.price, art:p.art, c:p.c, c2:p.c2, custom:cu.includes(p.code)}))}); }
   if (m.t === 'stockAdd'){ const p = all.find(x => x.code === m.code); if (!p) return reply({ok:false}); const s = stockMap(), n = Math.max(-999, Math.min(999, Math.round(+m.n || 0))); s[p.code] = Math.max(0, (s[p.code] || 0) + n); LS.set('sc:stock', s); return reply({ok:true, qty:s[p.code]}); }
   if (m.t === 'stockSet'){ const s = stockMap(); Object.entries(m.counts || {}).forEach(([c, n]) => { if (all.some(x => x.code === c)) s[c] = Math.max(0, Math.min(9999, Math.round(+n || 0))); }); LS.set('sc:stock', s); return reply({ok:true}); }
 }
@@ -35,8 +35,9 @@ function drawStock(loading){
   const low = d.prods.filter(p => d.stock[p.code] != null && d.stock[p.code] <= LOW);
   let body;
   if (STK.tab === 'list'){
-    const rows = d.prods.map(p => { const q = d.stock[p.code]; return `<div class="krow ${q != null && q <= LOW ? 'low' : ''}"><i>${art(p)}</i><span>${esc(p.name)}${q != null && q <= LOW ? '<small>品出しが必要です</small>' : q == null ? '<small>まだ数えていません</small>' : ''}</span><b>${q == null ? '—' : q + '個'}</b></div>`; }).join('');
-    body = `<div class="spad2"><div class="ksum"><div><small>品出しが必要</small><b>${low.length}品</b></div><div><small>数えた商品</small><b>${Object.keys(d.stock).length}品</b></div></div>${rows}</div>`;
+    const shown = d.prods.filter(p => p.custom || d.stock[p.code] != null);
+    const rows = shown.length ? shown.map(p => { const q = d.stock[p.code]; return `<div class="krow ${q != null && q <= LOW ? 'low' : ''}"><i>${art(p)}</i><span>${esc(p.name)}${q != null && q <= LOW ? '<small>品出しが必要です</small>' : q == null ? '<small>まだ数えていません</small>' : ''}</span><b>${q == null ? '—' : q + '個'}</b></div>`; }).join('') : '<p class="none">登録した商品はまだありません。レジの設定で商品を登録してください</p>';
+    body = `<div class="spad2"><div class="ksum"><div><small>品出しが必要</small><b>${low.length}品</b></div><div><small>登録した商品</small><b>${d.prods.filter(p => p.custom).length}品</b></div></div>${rows}</div>`;
   } else if (STK.tab === 'add'){
     body = `<div class="spad2 wscan"><div class="camwrap"><div id="streader"></div><div class="laser"></div></div><div class="last" id="stlast">品出しする商品のバーコードを読み取ってください</div>
       <div class="knum"><span>1回の品出し</span>${[1, 3, 5, 10].map(n => `<button class="tog ${STK.n === n ? 'on' : ''}" data-stn="${n}">${n}個</button>`).join('')}</div>
