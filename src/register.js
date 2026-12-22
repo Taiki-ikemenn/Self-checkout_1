@@ -100,6 +100,7 @@ function onScan(code){
   if ($('#ov').classList.contains('on')) return;
   const cp = code.match(/^NKCPN:([A-Z]):(\d{10})$/); if (cp){ applyCoupon(cp[1], cp[2]); return; }
   const gm = code.match(/^NKGO:(\d{10}):(.+)$/); if (gm){ goImport(gm[1], gm[2]); return; }
+  if (/^NKBILL:/.test(code)){ SFX.err(); say('公共料金は、有人レジでお支払いください'); toast('公共料金は有人レジでお支払いください', 3000); return; }
   if (/^NKPAY:|^NKCARD:|^20\d{11}$/.test(code)){ SFX.err(); toast('お支払いの画面で読み取ってください'); return; }
   const p = findProd(code);
   if (p){ addProd(p); return; }
@@ -167,6 +168,7 @@ function renderMethod(){
     <div class="mbar"><button class="btn gray" data-go="back2scan">← 商品スキャンに戻る</button><span class="tot">お支払い金額<b class="yen">${yen(total())}</b></span></div>`;
   show('method'); say('お支払い方法を、選択してください');
   if (KIOSK.on){ const b = $('[data-go="back2scan"]'); if (b) b.textContent = '← お会計番号の選択に戻る'; }
+  if (hasBill()) ['card', 'qr'].forEach(k => { const b = $(`[data-m="${k}"]`); if (b){ b.disabled = true; b.querySelector('small').textContent = '公共料金は現金のみのお取り扱いです'; } });
 }
 /* ---------- お支払い：共通 ---------- */
 function payShell(title, right){

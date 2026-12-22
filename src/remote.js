@@ -1,3 +1,10 @@
+/* ===================== 公共料金・宅配便 ===================== */
+const BILL_KINDS = [['電気料金', 'なかよし電力'], ['ガス料金', 'なかよしガス'], ['水道料金', 'なかよし市水道局'], ['携帯電話料金', 'なかよしモバイル'], ['通信販売', 'なかよし通販']];
+const PCL_SIZES = [[60, 800], [80, 1000], [100, 1300], [120, 1600], [140, 1900], [160, 2200]];
+const PCL_AREAS = [['県内', 0], ['関東', 100], ['遠方', 600]];
+const PCL_TIMES = ['指定なし', '午前中', '14〜16時', '16〜18時', '18〜20時', '19〜21時'];
+const hasBill = () => R.cart.some(x => x.p.bill);
+function billItem(id, amount, k, wid){ const b = BILL_KINDS[k] || BILL_KINDS[0]; return {code:'BILL-' + id, name:`${b[0]}（${b[1]}）`, price:amount, art:'note', c:'#2f8fd8', bill:{id, kind:k, company:b[1], type:b[0], wid:wid || ''}}; }
 /* ===================== クーポン ===================== */
 const COUPONS = [
   {id:'A', name:'お会計から 50円引', min:300, off:s => 50},
@@ -5,7 +12,7 @@ const COUPONS = [
   {id:'C', name:'お飲み物1本 30円引', arts:['bottle', 'can', 'carton', 'juicebox'], each:30, what:'お飲み物'},
   {id:'D', name:'お菓子1個 20円引', arts:['snack', 'candy', 'ice'], each:20, what:'お菓子'}
 ];
-const subtotal = () => R.cart.reduce((s, x) => s + x.p.price * x.q, 0);
+const subtotal = () => R.cart.reduce((s, x) => s + (x.p.bill || x.p.parcel ? 0 : x.p.price * x.q), 0);
 /* それぞれのクーポンでいくら引けるか（条件に合わないときは 0 と理由） */
 function couponCalc(){
   const sub = subtotal();
@@ -53,13 +60,13 @@ function receiptHTML(r){
   return `<div class="receipt"><h3>${esc(r.store)}</h3><div style="text-align:center">${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${two(d.getHours())}:${two(d.getMinutes())}<br>${r.staffed ? 'レジ' : 'セルフレジ'} ${esc(r.regno)}${r.clerk ? '　担当：' + esc(r.clerk) : ''}　No.${String(r.no || 0).padStart(4, '0')}</div><hr>${lines}<hr>
     <div class="ln"><span>点数</span><span>${r.count}点</span></div><div class="ln tot"><span>合計</span><span>${yen(r.total)}</span></div><div class="ln"><span>（内消費税等</span><span>${yen(Math.floor(r.total * 8 / 108))}）</span></div><hr>
     <div class="ln"><span>${esc(r.kind)}</span><span>${yen(r.paid || r.total)}</span></div>${r.change != null ? `<div class="ln"><span>おつり</span><span>${yen(r.change)}</span></div>` : ''}${r.card ? `<div class="ln"><span>カード番号</span><span>${esc(r.card)}</span></div>` : ''}
-    <hr><div style="text-align:center">お買い上げありがとうございました</div></div>`;
+    ${r.items.filter(x => x.bill).map(x => `<hr><div class="rsec"><b>【受領証】</b><div class="ln"><span>${esc(x.bill.type)}</span><span>${yen(x.price)}</span></div><div class="ln"><span>収納先</span><span>${esc(x.bill.company)}</span></div><div class="ln"><span>払込票番号</span><span>${esc(x.bill.id)}</span></div><div class="stamp">領収済</div></div>`).join('')}${r.items.filter(x => x.parcel).map(x => `<hr><div class="rsec"><b>【宅配便 お客様控え】</b><div class="ln"><span>お問い合わせ番号</span><span>${esc(x.parcel.track)}</span></div><div class="ln"><span>サイズ・地域</span><span>${x.parcel.size}サイズ・${esc(x.parcel.area)}</span></div><div class="ln"><span>お届け日時</span><span>${esc(x.parcel.when)}</span></div><div class="ln"><span>お届け先</span><span>${esc(x.parcel.to)} 様</span></div></div>`).join('')}<hr><div style="text-align:center">お買い上げありがとうございました</div></div>`;
 }
 /* レジで会計が終わったら：記録して、お財布アプリへ電子レシート */
 function makeRecord(info){
   const t = total(), no = (LS.get('sc:recno', 0) + 1) % 10000; LS.set('sc:recno', no);
   const r = {id:Date.now().toString(36), no, at:Date.now(), store:SET.store, regno:SET.regno,
-    items:R.cart.map(x => ({code:x.p.code, name:x.p.name, price:x.p.price, orig:x.p.orig || 0, sale:x.p.sale || '', q:x.q})),
+    items:R.cart.map(x => ({code:x.p.code, name:x.p.name, price:x.p.price, orig:x.p.orig || 0, sale:x.p.sale || '', q:x.q, bill:x.p.bill || null, parcel:x.p.parcel || null})),
     bag:R.bag, coupons:couponCalc().map(x => ({id:x.c.id, name:x.d.name, off:x.off})), count:count(), total:t,
     kind:info.kind, clerk:info.clerk || '', staffed:!!info.staffed, paid:info.paid || t, change:info.change == null ? null : info.change, card:info.card || '',
     wid:R.walletId || '', go:!!R.goWid};

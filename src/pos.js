@@ -40,11 +40,11 @@ function posPanel(){
   if (POS.phase === 'done'){
     el.innerHTML = `<div class="pdone"><div class="recwrap">${receiptHTML(POS.rec)}</div><button class="btn green" data-p="next">次のお客さま</button></div>`;
   } else if (POS.phase === 'pay'){
-    el.innerHTML = cam + lcd + `<div class="pmeth">${[['cash', '現金'], ['card', 'クレジット'], ['qr', 'QRコード決済'], ['kiosk', '精算機']].map(([k, n]) => `<button class="pm ${POS.method === k ? 'on' : ''}" data-pm="${k}">${n}</button>`).join('')}</div>
+    el.innerHTML = cam + lcd + `<div class="pmeth">${[['cash', '現金'], ['card', 'クレジット'], ['qr', 'QRコード決済'], ['kiosk', '精算機']].map(([k, n]) => `<button class="pm ${POS.method === k ? 'on' : ''}" data-pm="${k}" ${k !== 'cash' && hasBill() ? 'disabled' : ''}>${n}</button>`).join('')}${hasBill() ? '<small class="pnote">公共料金は現金のみのお取り扱いです</small>' : ''}</div>
       ${POS.method === 'cash' ? `<div class="pquick">${[1000, 5000, 10000].map(v => `<button class="pk q" data-pq="${v}">${v.toLocaleString()}円</button>`).join('')}<button class="pk q" data-pk="ちょうど">ちょうど</button></div>` : POS.method === 'kiosk' ? `<div class="pcardw"><button class="btn blue" data-p="tokiosk">精算機へ送る</button><small>お会計番号をお伝えし、精算機でお支払いいただきます（精算機で接続番号 ${pairCode()} を入力）</small></div>` : POS.method === 'card' ? `<div class="pcardw"><button class="btn blue" data-p="cardread">カードを読み取る</button><small>お客さまの なかよしペイで「カード」を上にスワイプしても読み取れます</small></div>` : `<div class="pcardw"><small>お客さまのスマートフォンのバーコードを、${camName(posPayCam())}にかざしていただいてください</small></div>`}
       <div class="pkeys">${['7', '8', '9'].map(k => key(k)).join('')}${key('C', 'fn')}${['4', '5', '6'].map(k => key(k)).join('')}${key('戻る', 'fn')}${['1', '2', '3'].map(k => key(k)).join('')}${key('00')}${key('0', 'w2')}${key('お預り', 'big w2')}</div>`;
   } else {
-    el.innerHTML = cam + lcd + `<div class="pdepts">${DEPTS.map((d, i) => `<button class="pd" data-pd="${i}" style="--c:${d[2]}">${d[0]}</button>`).join('')}<button class="pd cpnk ${POS.cpn ? 'on' : ''}" data-p="cpn" style="--c:#e8222e">${POS.cpn ? '商品読み取りに戻る' : 'クーポン'}</button></div>
+    el.innerHTML = cam + lcd + `<div class="pdepts">${DEPTS.map((d, i) => `<button class="pd" data-pd="${i}" style="--c:${d[2]}">${d[0]}</button>`).join('')}<button class="pd cpnk ${POS.cpn ? 'on' : ''}" data-p="cpn" style="--c:#e8222e">${POS.cpn ? '商品読み取りに戻る' : 'クーポン'}</button><button class="pd" data-p="bill" style="--c:#1c4f9c">公共料金</button><button class="pd" data-p="parcel" style="--c:#a0642a">宅配便</button></div>
       <div class="pkeys">${['7', '8', '9'].map(k => key(k)).join('')}${key('×', 'fn')}${['4', '5', '6'].map(k => key(k)).join('')}${key('取消', 'fn red')}${['1', '2', '3'].map(k => key(k)).join('')}${key('C', 'fn')}${key('0')}${key('00')}${key('小計', 'big w2')}</div>`;
   }
   posLcd(); posCam();
@@ -116,6 +116,8 @@ function posCode(code){
   const cp = code.match(/^NKCPN:([A-Z]):(\d{10})$/); if (cp){ applyCoupon(cp[1], cp[2]); posDraw(); posMsg('クーポンを読み取りました'); if (POS.cpn){ POS.cpn = false; posPanel(); } return; }
   if (POS.cpn) return posErr('クーポンのバーコードではありません');
   const gm = code.match(/^NKGO:(\d{10}):(.+)$/); if (gm){ goImport(gm[1], gm[2]).then(() => { posDraw(); posMsg('なかよしGOの商品を読み込みました'); }); return; }
+  const bm = code.match(/^NKBILL:([0-9A-Z]{6,10}):(\d{1,6}):(\d):(\d{10})$/);
+  if (bm){ if (R.cart.some(x => x.p.bill && x.p.bill.id === bm[1])) return posErr('この払込票はすでに読み取りました'); const it = billItem(bm[1], +bm[2], +bm[3], bm[4]); addProd(it, 1); if (!R.walletId) R.walletId = bm[4]; POS.sel = -1; posDraw(); posMsg(`${it.name}　${yen(it.price)}`); say('公共料金のお支払いですね'); return; }
   if (/^NK|^20\d{11}$/.test(code)) return posErr('お支払いの際に読み取ってください');
   const p = findProd(code); if (!p) return posErr(`登録されていない商品です（${code}）`);
   addProd(p, POS.mult || 1); POS.mult = 0; POS.input = ''; POS.sel = -1; posDraw(); posLcd(); posMsg(`${p.name}　${yen(withSale(p).price)}`);
@@ -151,6 +153,39 @@ function posDrawer(change){
   d.innerHTML = `<div class="dtray">${[10000, 5000, 1000].map(v => `<i class="bill" title="${v}"></i>`).join('')}${[500, 100, 50, 10, 5, 1].map(() => '<i class="coin"></i>').join('')}</div><div class="dinfo"><small>おつり</small><b class="yen">${yen(change)}</b><button class="btn gray" data-p="drawer">ドロアーを閉じる</button></div>`;
   d.classList.add('open');
 }
+/* ---------- 公共料金（手入力）・宅配便の受付 ---------- */
+function posBillDlg(){
+  if (POS.phase !== 'reg') return;
+  const v = +POS.input; if (!v) return posErr('金額を入力してから「公共料金」を押すか、払込票のバーコードを読み取ってください');
+  dialog(`<h2>公共料金の種類を選択してください</h2><p>金額：<b>${yen(v)}</b></p><div class="pnames">${BILL_KINDS.map((b, i) => `<button class="btn gray" data-d="${i}">${b[0]}<small style="display:block;font-size:13px">${b[1]}</small></button>`).join('')}</div><div class="btns"><button class="btn gray" data-d="x">キャンセル</button></div>`, d => {
+    SFX.tap(); closeDlg(); if (d === 'x') return;
+    const id = Date.now().toString(36).toUpperCase().slice(-8), it = billItem(id, v, +d, '');
+    addProd(it, 1); POS.input = ''; POS.mult = 0; POS.sel = -1; posDraw(); posLcd(); posMsg(`${it.name}　${yen(v)}`);
+  });
+}
+function posParcelDlg(){
+  if (POS.phase !== 'reg') return;
+  const f = {size:1, area:0, when:0, to:''};
+  const price = () => PCL_SIZES[f.size][1] + PCL_AREAS[f.area][1];
+  const draw = () => dialog(`<h2>宅配便の受付</h2><div class="adm">
+    <div class="rowa"><span class="lab">サイズ</span>${PCL_SIZES.map((s, i) => `<button class="tog ${f.size === i ? 'on' : ''}" data-d="s${i}">${s[0]}</button>`).join('')}</div>
+    <div class="rowa"><span class="lab">お届け地域</span>${PCL_AREAS.map((a, i) => `<button class="tog ${f.area === i ? 'on' : ''}" data-d="a${i}">${a[0]}</button>`).join('')}</div>
+    <div class="rowa"><span class="lab">お届け日時</span>${PCL_TIMES.map((t, i) => `<button class="tog ${f.when === i ? 'on' : ''}" data-d="w${i}">${t}</button>`).join('')}</div>
+    <div class="rowa"><span class="lab">お届け先のお名前</span><input id="pclto" maxlength="12" value="${esc(f.to)}" placeholder="例：なかよし花子"></div>
+    <div class="rowa"><span class="lab">運賃</span><b class="yen" style="font-size:28px;color:#e8222e">${yen(price())}</b></div></div>
+    <div class="btns"><button class="btn gray" data-d="x">キャンセル</button><button class="btn green" data-d="ok">受け付ける</button></div>`, d => {
+      f.to = ($('#pclto').value || '').trim().slice(0, 12); SFX.tap();
+      if (d === 'x'){ closeDlg(); return; }
+      if (d[0] === 's') f.size = +d.slice(1); else if (d[0] === 'a') f.area = +d.slice(1); else if (d[0] === 'w') f.when = +d.slice(1);
+      if (d !== 'ok'){ draw(); return; }
+      if (!f.to){ SFX.err(); toast('お届け先のお名前を入力してください'); return; }
+      const n = String(Math.floor(1e11 + Math.random() * 9e11)), track = `${n.slice(0, 4)}-${n.slice(4, 8)}-${n.slice(8, 12)}`;
+      const sz = PCL_SIZES[f.size][0];
+      addProd({code:'PCL-' + n, name:`宅配便 ${sz}サイズ（${PCL_AREAS[f.area][0]}）`, price:price(), art:'box', c:'#a0642a', parcel:{track, size:sz, area:PCL_AREAS[f.area][0], when:PCL_TIMES[f.when], to:f.to}}, 1);
+      closeDlg(); POS.sel = -1; posDraw(); posMsg(`宅配便を受け付けました（お問い合わせ番号 ${track}）`); say('お荷物をお預かりいたします');
+    });
+  draw();
+}
 /* ---------- レジ締め ---------- */
 function posClose(){
   const today = new Date().toDateString(), l = jrnl().filter(r => r.staffed && new Date(r.at).toDateString() === today);
@@ -180,6 +215,8 @@ document.addEventListener('click', e => {
   else if (a === 'close') posClose();
   else if (a === 'cardread') posCard('');
   else if (a === 'tokiosk') posToKiosk();
+  else if (a === 'bill') posBillDlg();
+  else if (a === 'parcel') posParcelDlg();
   else if (a === 'cpn'){ if (POS.phase !== 'reg') return; POS.cpn = !POS.cpn; posPanel(); posMsg(POS.cpn ? 'クーポンのバーコードを読み取ってください' : '商品をスキャンしてください'); }
   else if (a === 'drawer'){ $('#drawer').classList.remove('open'); SFX.coin(); }
   else if (a === 'next'){ const dr = $('#drawer'); if (dr) dr.classList.remove('open'); posReset(); renderPos(); }

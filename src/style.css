@@ -581,3 +581,17 @@ body.kiosk .hdr .netinfo{display:none}
 .ksum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.ksum div{background:#fff;border-radius:12px;padding:10px 14px;display:flex;flex-direction:column}.ksum small{font-weight:800;color:var(--sub)}.ksum b{font-size:26px;color:var(--navy)}
 .knum{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#fff;border-radius:12px;padding:8px 12px;font-weight:800}
 #stock .stbody .wscan{width:100%;max-width:520px;margin:0 auto}#stock h3{margin:6px 0;color:var(--navy)}
+
+/* v2.2.0 公共料金・宅配便 */
+.pdepts{grid-template-columns:repeat(4,1fr)}.pd{font-size:15px;padding:9px 2px}
+.pm:disabled{opacity:.35}.pnote{grid-column:1/-1;color:#c0392b;font-weight:800;text-align:center}
+.method:disabled{opacity:.45;filter:grayscale(.6)}
+.receipt .rsec b{display:block;text-align:center;margin-bottom:4px}.receipt .stamp{margin:6px auto 0;width:max-content;border:2px solid #d93025;color:#d93025;border-radius:50%;padding:8px 10px;font-weight:900;transform:rotate(-10deg)}
+.bills{width:min(420px,100%);display:grid;gap:12px}
+.billc{background:#fff;border-radius:14px;border:2px solid #b9c9e6;overflow:hidden}
+.billc .bh{display:flex;justify-content:space-between;align-items:baseline;background:#e8f0fe;padding:8px 14px}.billc .bh b{font-size:18px;color:#1c4f9c}.billc .bh span{font-weight:700;color:var(--sub)}
+.billc .bm{display:flex;justify-content:space-between;align-items:baseline;padding:10px 14px}.billc .bm span{font-weight:800;color:var(--sub)}.billc .bm b{font-size:28px;color:#e8222e}
+.billc .bf{display:flex;justify-content:space-between;align-items:center;padding:0 14px 12px;font-weight:700;color:var(--sub)}.billc .bf .btn{padding:8px 12px;font-size:15px}
+.billc .bf em{font-style:normal;font-weight:900;color:#13a05a;border:2px solid #13a05a;border-radius:8px;padding:2px 8px}
+.billc.paid{opacity:.6}
+#pos .plist .prow{display:grid;gap:8px;padding:10px 12px;border-bottom:1px solid #edf1f5;font-weight:800}#pos .plist .pempty{display:block;border:none}

@@ -600,6 +600,20 @@ body.kiosk .hdr .netinfo{display:none}
 .ksum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.ksum div{background:#fff;border-radius:12px;padding:10px 14px;display:flex;flex-direction:column}.ksum small{font-weight:800;color:var(--sub)}.ksum b{font-size:26px;color:var(--navy)}
 .knum{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#fff;border-radius:12px;padding:8px 12px;font-weight:800}
 #stock .stbody .wscan{width:100%;max-width:520px;margin:0 auto}#stock h3{margin:6px 0;color:var(--navy)}
+
+/* v2.2.0 公共料金・宅配便 */
+.pdepts{grid-template-columns:repeat(4,1fr)}.pd{font-size:15px;padding:9px 2px}
+.pm:disabled{opacity:.35}.pnote{grid-column:1/-1;color:#c0392b;font-weight:800;text-align:center}
+.method:disabled{opacity:.45;filter:grayscale(.6)}
+.receipt .rsec b{display:block;text-align:center;margin-bottom:4px}.receipt .stamp{margin:6px auto 0;width:max-content;border:2px solid #d93025;color:#d93025;border-radius:50%;padding:8px 10px;font-weight:900;transform:rotate(-10deg)}
+.bills{width:min(420px,100%);display:grid;gap:12px}
+.billc{background:#fff;border-radius:14px;border:2px solid #b9c9e6;overflow:hidden}
+.billc .bh{display:flex;justify-content:space-between;align-items:baseline;background:#e8f0fe;padding:8px 14px}.billc .bh b{font-size:18px;color:#1c4f9c}.billc .bh span{font-weight:700;color:var(--sub)}
+.billc .bm{display:flex;justify-content:space-between;align-items:baseline;padding:10px 14px}.billc .bm span{font-weight:800;color:var(--sub)}.billc .bm b{font-size:28px;color:#e8222e}
+.billc .bf{display:flex;justify-content:space-between;align-items:center;padding:0 14px 12px;font-weight:700;color:var(--sub)}.billc .bf .btn{padding:8px 12px;font-size:15px}
+.billc .bf em{font-style:normal;font-weight:900;color:#13a05a;border:2px solid #13a05a;border-radius:8px;padding:2px 8px}
+.billc.paid{opacity:.6}
+#pos .plist .prow{display:grid;gap:8px;padding:10px 12px;border-bottom:1px solid #edf1f5;font-weight:800}#pos .plist .pempty{display:block;border:none}
 </style>
 </head>
 <body>
@@ -622,8 +636,8 @@ body.kiosk .hdr .netinfo{display:none}
 <div id="ov"></div><div id="toast"></div><div id="upd"></div>
 <script>
 /* ===================== 絵・商品・お金 ===================== */
-const VERSION = '2.1.0';
-const NOTES = [["2.1.0", "2026-12-22", "セミセルフ精算機を追加しました。有人レジで「精算機」を選ぶと、お会計番号で精算機からお支払いいただけます。品出し・棚卸しを追加しました。在庫はレジに保存され、売れると自動で減ります。"], ["2.0.1", "2026-12-22", "なかよしペイでチャージできなかった不具合を修正しました。ミニゲームで複数のプレイヤーを登録できるようにし、ニックネームを変更してもほかのプレイヤーには影響しないようにしました。"], ["2.0.0", "2026-12-22", "正式版です。有人レジの商品読み取りを前のカメラにし、クーポンは「クーポン」キーから後ろのカメラで読み取るようにしました。レジ袋の項目をなくしました。アイコンを食品のデザインに変更し、ホーム画面に追加したときのアイコンにも対応しました。設定にバックアップとアップデート履歴を追加しました。"], ["1.7.0β", "2026-12-22", "有人レジを追加しました（担当者ログイン、テンキー、小計・お預り、部門キー、ドロアー、レジ締め）。お客さま用画面をスマートフォンに対応しました。"], ["1.6.0β", "2026-12-22", "ポイント機能をなくしました。画面の文章を、実際のレジと同じていねいな表現にそろえました。"], ["1.5.0β", "2026-12-22", "ミニゲーム（スキャン競争、カードスライド競争、商品探し）を追加しました。ニックネームとランキングに対応しました。設定はお店の名前を2回タップして開くようにしました。"], ["1.4.2β", "2026-12-21", "クーポンを1分に1回ご利用いただけるようにしました。"], ["1.4.1β", "2026-12-21", "もう1台のクレジットカードは、なかよしペイでカードを上にスワイプしてお支払いいただけるようにしました。"], ["1.4.0β", "2026-12-21", "なかよしGOを追加しました。お買い物中にスキャンし、レジではQRコードをかざしてお支払いいただけます。"], ["1.3.1β", "2026-12-21", "なかよしペイにスキャナーを追加しました。"], ["1.3.0β", "2026-12-21", "もう1台との接続をFirebaseに対応しました。店員端末、お客さま用画面、売上の記録、電子レシート、クーポン、特売のリモート設定、商品のバーコード複数登録と編集を追加しました。"], ["1.2.0β", "2026-12-21", "バーコードの読み取り性能を向上しました。印刷用の商品カードを大きくしました。"], ["1.1.0β", "2026-12-21", "呼び出しランプと店員メニュー、最初の画面の広告、毎日変わる特売を追加しました。"], ["1.0.3β", "2026-12-21", "バーコードを読み取りやすくしました。カメラの左右反転と音量の設定を追加しました。"], ["1.0.2β", "2026-12-21", "商品登録の絵に、写真・画像と、食品以外の絵を追加しました。"], ["1.0.1β", "2026-12-21", "iPadのSafariで「お会計へ進む」ボタンが隠れていた不具合を修正しました。"], ["1.0.0β", "2026-12-21", "最初のベータ版です。"]];
+const VERSION = '2.2.0';
+const NOTES = [["2.2.0", "2026-12-22", "有人レジで公共料金と宅配便を受け付けられるようにしました。払込票はなかよしペイに届き、レジで読み取ると現金でお支払いいただけます。宅配便はサイズ・地域・お届け日時を選んで受け付け、レシートにお問い合わせ番号が表示されます。"], ["2.1.0", "2026-12-22", "セミセルフ精算機を追加しました。有人レジで「精算機」を選ぶと、お会計番号で精算機からお支払いいただけます。品出し・棚卸しを追加しました。在庫はレジに保存され、売れると自動で減ります。"], ["2.0.1", "2026-12-22", "なかよしペイでチャージできなかった不具合を修正しました。ミニゲームで複数のプレイヤーを登録できるようにし、ニックネームを変更してもほかのプレイヤーには影響しないようにしました。"], ["2.0.0", "2026-12-22", "正式版です。有人レジの商品読み取りを前のカメラにし、クーポンは「クーポン」キーから後ろのカメラで読み取るようにしました。レジ袋の項目をなくしました。アイコンを食品のデザインに変更し、ホーム画面に追加したときのアイコンにも対応しました。設定にバックアップとアップデート履歴を追加しました。"], ["1.7.0β", "2026-12-22", "有人レジを追加しました（担当者ログイン、テンキー、小計・お預り、部門キー、ドロアー、レジ締め）。お客さま用画面をスマートフォンに対応しました。"], ["1.6.0β", "2026-12-22", "ポイント機能をなくしました。画面の文章を、実際のレジと同じていねいな表現にそろえました。"], ["1.5.0β", "2026-12-22", "ミニゲーム（スキャン競争、カードスライド競争、商品探し）を追加しました。ニックネームとランキングに対応しました。設定はお店の名前を2回タップして開くようにしました。"], ["1.4.2β", "2026-12-21", "クーポンを1分に1回ご利用いただけるようにしました。"], ["1.4.1β", "2026-12-21", "もう1台のクレジットカードは、なかよしペイでカードを上にスワイプしてお支払いいただけるようにしました。"], ["1.4.0β", "2026-12-21", "なかよしGOを追加しました。お買い物中にスキャンし、レジではQRコードをかざしてお支払いいただけます。"], ["1.3.1β", "2026-12-21", "なかよしペイにスキャナーを追加しました。"], ["1.3.0β", "2026-12-21", "もう1台との接続をFirebaseに対応しました。店員端末、お客さま用画面、売上の記録、電子レシート、クーポン、特売のリモート設定、商品のバーコード複数登録と編集を追加しました。"], ["1.2.0β", "2026-12-21", "バーコードの読み取り性能を向上しました。印刷用の商品カードを大きくしました。"], ["1.1.0β", "2026-12-21", "呼び出しランプと店員メニュー、最初の画面の広告、毎日変わる特売を追加しました。"], ["1.0.3β", "2026-12-21", "バーコードを読み取りやすくしました。カメラの左右反転と音量の設定を追加しました。"], ["1.0.2β", "2026-12-21", "商品登録の絵に、写真・画像と、食品以外の絵を追加しました。"], ["1.0.1β", "2026-12-21", "iPadのSafariで「お会計へ進む」ボタンが隠れていた不具合を修正しました。"], ["1.0.0β", "2026-12-21", "最初のベータ版です。"]];
 /* ロゴ：かごに入った りんご・にんじん・パン */
 const LOGO_INNER = '<path d="M22.5 4.5l6.5 13-5.5 2.2z" fill="#ff8a1f" stroke="#c95f00" stroke-width="1"/><path d="M23 5q-1-3 1.5-3.5M23.5 4.6q2-2.6 4-1" fill="none" stroke="#2f9a3f" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="29.5" cy="15" rx="6.5" ry="4" transform="rotate(-25 29.5 15)" fill="#e0a85a" stroke="#a8692a" stroke-width="1"/><path d="M26.5 14.5l1.5 2.5M29.5 13l1.5 2.5M32.5 11.8l1.2 2.2" stroke="#a8692a" stroke-width="1" stroke-linecap="round"/><circle cx="13" cy="14.5" r="6.5" fill="#e8343a"/><path d="M13 8.5q.5-3 2.5-4" fill="none" stroke="#6b3d1e" stroke-width="1.6" stroke-linecap="round"/><path d="M14 8q3.5-2.5 5.5 0q-3 1.5-5.5 0z" fill="#3fb35a"/><circle cx="10.5" cy="12.5" r="1.6" fill="#fff" opacity=".6"/><path d="M4 19h32l-3.2 14.5a3 3 0 0 1-2.9 2.3H10.1a3 3 0 0 1-2.9-2.3z" fill="#13a05a"/><path d="M3 18.2h34" stroke="#0b7a42" stroke-width="2.6" stroke-linecap="round"/><path d="M13 23.5v8M20 23.5v8M27 23.5v8" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>';
 const sv = (vb, body) => `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
@@ -1059,6 +1073,7 @@ function onScan(code){
   if ($('#ov').classList.contains('on')) return;
   const cp = code.match(/^NKCPN:([A-Z]):(\d{10})$/); if (cp){ applyCoupon(cp[1], cp[2]); return; }
   const gm = code.match(/^NKGO:(\d{10}):(.+)$/); if (gm){ goImport(gm[1], gm[2]); return; }
+  if (/^NKBILL:/.test(code)){ SFX.err(); say('公共料金は、有人レジでお支払いください'); toast('公共料金は有人レジでお支払いください', 3000); return; }
   if (/^NKPAY:|^NKCARD:|^20\d{11}$/.test(code)){ SFX.err(); toast('お支払いの画面で読み取ってください'); return; }
   const p = findProd(code);
   if (p){ addProd(p); return; }
@@ -1126,6 +1141,7 @@ function renderMethod(){
     <div class="mbar"><button class="btn gray" data-go="back2scan">← 商品スキャンに戻る</button><span class="tot">お支払い金額<b class="yen">${yen(total())}</b></span></div>`;
   show('method'); say('お支払い方法を、選択してください');
   if (KIOSK.on){ const b = $('[data-go="back2scan"]'); if (b) b.textContent = '← お会計番号の選択に戻る'; }
+  if (hasBill()) ['card', 'qr'].forEach(k => { const b = $(`[data-m="${k}"]`); if (b){ b.disabled = true; b.querySelector('small').textContent = '公共料金は現金のみのお取り扱いです'; } });
 }
 /* ---------- お支払い：共通 ---------- */
 function payShell(title, right){
@@ -1330,6 +1346,8 @@ if (!/^\d{10}$/.test(W.id)){ W.id = String(Math.floor(1e9 + Math.random() * 9e9)
 const wbal = () => LS.get('sc:wbal', 5000), wsetBal = v => LS.set('sc:wbal', Math.max(0, Math.round(v)));
 const whist = () => LS.get('sc:whist', []);
 function whistAdd(name, v, extra){ const h = whist(); h.unshift(Object.assign({name, v, at:Date.now()}, extra || {})); LS.set('sc:whist', h.slice(0, 40)); }
+function newBill(){ const d = new Date(Date.now() + 14 * 864e5); return {id:Math.random().toString(36).slice(2, 10).toUpperCase(), k:Math.floor(Math.random() * BILL_KINDS.length), amount:Math.round((800 + Math.random() * 8200) / 10) * 10, due:`${d.getMonth() + 1}月${d.getDate()}日`, paid:0}; }
+function wbills(){ let l = LS.get('sc:wbills', null); if (!l){ l = [newBill(), newBill()]; LS.set('sc:wbills', l); } return l; }
 const CPN_WAIT = 60000;
 const wcpnAt = () => LS.get('sc:wcpn2', {});
 const cpnLeft = id => Math.max(0, CPN_WAIT - (Date.now() - (wcpnAt()[id] || 0)));
@@ -1341,6 +1359,8 @@ function renderWallet(){
     card:`<div class="cswipe"><div class="swipehint">↑ 上にスワイプしてお支払い</div><div class="ccard" data-cswipe><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-family:sans-serif">なかよしカード</b><span>CREDIT</span></div><div class="chip"></div><div class="no">${cardNo}</div><div class="nm"><span>NAKAYOSHI TARO</span><span>12/30</span></div></div>
       </div>
       <div class="wcode"><small>レジで「クレジットカード」を選択してから、カードを上にスワイプしてください（タッチ決済）</small><div class="cpair"><span>レジの番号</span><input id="ccode" inputmode="numeric" maxlength="4" value="${esc(HS.code || LS.get('sc:hscode', ''))}"></div><div class="cst" id="cst"></div></div>`,
+    bill:`<div class="bills">${wbills().map((b, i) => `<div class="billc ${b.paid ? 'paid' : ''}"><div class="bh"><b>${esc(BILL_KINDS[b.k][0])}</b><span>${esc(BILL_KINDS[b.k][1])}</span></div><div class="bm"><span>ご請求金額</span><b class="yen">${yen(b.amount)}</b></div><div class="bf"><span>お支払い期限 ${esc(b.due)}</span>${b.paid ? `<em>支払済み</em>` : `<button class="btn orange" data-wbill="${i}">レジで支払う</button>`}</div></div>`).join('')}
+      <button class="btn gray" data-wbnew style="width:100%">新しい払込票を受け取る</button></div>`,
     charge:`<div class="wcode"><small>チャージする金額を選択してください</small>${[1000, 3000, 5000, 10000].map(v => `<button class="btn blue" style="width:100%" data-wc="${v}">＋${v.toLocaleString()}円</button>`).join('')}</div>`,
     coupon:`<div class="cpns">${COUPONS.map(c => { const left = cpnLeft(c.id); return `<div class="cpn ${left ? 'used' : ''}"><div class="cpl"><b>${esc(c.name)}</b><small>${c.min ? yen(c.min) + ' 以上のお買い物で' : c.what + 'にご利用いただけます'}　1分に1回ご利用いただけます</small></div>${left ? `<em data-cdl="${Date.now() + left}">あと ${Math.ceil(left / 1000)}秒</em>` : `<button class="btn orange" data-wcp="${c.id}">使用する</button>`}</div>`; }).join('')}</div>`,
     go:`<div class="wscan wgo"><div class="gohead"><b>なかよしGO</b><small>商品をカゴに入れるときにスキャンし、レジではQRコードをかざしてお支払いいただくだけです</small></div>
@@ -1352,7 +1372,7 @@ function renderWallet(){
   }[W.tab];
   $('#wallet').innerHTML = `<div class="wtop"><span class="t">なかよしペイ</span><span class="netinfo">${netDot()}</span><button class="hbtn" data-wmode>モード</button></div>
     <div class="wbal"><small>残高</small><b class="yen">${yen(b)}</b></div>
-    <div class="wtabs">${[['pay', 'お支払い'], ['go', 'なかよしGO'], ['scan', 'スキャナー'], ['card', 'カード'], ['coupon', 'クーポン'], ['charge', 'チャージ'], ['hist', '履歴']].map(([k, n]) => `<button data-wt="${k}" class="${W.tab === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+    <div class="wtabs">${[['pay', 'お支払い'], ['go', 'なかよしGO'], ['bill', '払込票'], ['scan', 'スキャナー'], ['card', 'カード'], ['coupon', 'クーポン'], ['charge', 'チャージ'], ['hist', '履歴']].map(([k, n]) => `<button data-wt="${k}" class="${W.tab === k ? 'on' : ''}">${n}</button>`).join('')}</div>
     <div class="wbody">${body}</div><div class="wpaid" id="wpaid"></div>`;
   show('wallet');
   if (W.tab === 'scan') camStart('wsreader', 'environment', code => scannerSend(code)).catch(() => { const e = $('#sst'); if (e) e.textContent = 'カメラが使えません'; });
@@ -1379,6 +1399,7 @@ function walletBus(m, reply){
     if (hit) hit.rec = r; else h.unshift({name:`${r.store}（${r.kind}）`, v:0, note:yen(r.total), at:Date.now(), rec:r});
     LS.set('sc:whist', h.slice(0, 40));
     if (r.go && r.wid === W.id) LS.set('sc:wgo', []);
+    const bl = wbills(); let bch = false; (r.items || []).forEach(x => { if (x.bill && x.bill.wid === W.id){ const b = bl.find(y => y.id === x.bill.id); if (b && !b.paid){ b.paid = Date.now(); bch = true; } } }); if (bch) LS.set('sc:wbills', bl);
     const used = (r.coupons || []).filter(c => c.off).map(c => c.id); if (used.length){ const c = wcpnAt(); used.forEach(id => c[id] = Date.now()); LS.set('sc:wcpn2', c); }
     setTimeout(() => { SFX.chime(); toast('電子レシートが届きました', 3500); if (curScreen === 'wallet' && !$('#wpaid.on') && W.tab !== 'scan' && W.tab !== 'go') renderWallet(); if (W.tab === 'go') goDraw(); }, 3400);
   }
@@ -1388,6 +1409,8 @@ document.addEventListener('click', e => {
   const t = e.target.closest('[data-wt]'); if (t){ SFX.tap(); W.tab = t.dataset.wt; renderWallet(); return; }
   if (e.target.closest('[data-sconnect]')){ scannerConnect(); return; }
   const c = e.target.closest('[data-wc]'); if (c){ const v = +c.dataset.wc; wsetBal(wbal() + v); whistAdd('チャージ', v); SFX.coin(); toast(`${yen(v)} チャージしました`); renderWallet(); return; }
+  const wb = e.target.closest('[data-wbill]'); if (wb){ SFX.tap(); const b = wbills()[+wb.dataset.wbill]; if (!b) return; dialog(`<h2>払込票</h2><p style="font-size:18px;font-weight:900">${esc(BILL_KINDS[b.k][0])}（${esc(BILL_KINDS[b.k][1])}）　<span class="yen" style="color:#e8222e">${yen(b.amount)}</span></p><div class="qr" style="width:240px;margin:0 auto">${qrSVG('NKBILL:' + b.id + ':' + b.amount + ':' + b.k + ':' + W.id)}</div><p>有人レジで店員にこの画面をお見せください。公共料金は現金でのお支払いとなります。</p><div class="btns"><button class="btn gray" data-d="x">閉じる</button></div>`, () => closeDlg()); return; }
+  if (e.target.closest('[data-wbnew]')){ const l = wbills(); l.unshift(newBill()); LS.set('sc:wbills', l.slice(0, 10)); SFX.chime(); toast('新しい払込票が届きました'); renderWallet(); return; }
   const cp = e.target.closest('[data-wcp]'); if (cp){ SFX.tap(); const c = COUPONS.find(x => x.id === cp.dataset.wcp); dialog(`<h2>クーポン</h2><p style="font-size:20px;font-weight:900">${esc(c.name)}</p><div class="qr" style="width:240px;margin:0 auto">${qrSVG('NKCPN:' + c.id + ':' + W.id)}</div><p>レジで商品をスキャンする際に、このQRコードをかざしてください</p><div class="btns"><button class="btn gray" data-d="x">閉じる</button></div>`, () => closeDlg()); return; }
   const wr = e.target.closest('[data-wrec]'); if (wr){ const h = whist()[+wr.dataset.wrec]; if (h && h.rec){ SFX.tap(); recDlg(h.rec); } return; }
   if (e.target.closest('[data-wmode]')) renderMode();
@@ -1669,6 +1692,13 @@ function go(m, arg){
   else renderMode();
 }
 
+/* ===================== 公共料金・宅配便 ===================== */
+const BILL_KINDS = [['電気料金', 'なかよし電力'], ['ガス料金', 'なかよしガス'], ['水道料金', 'なかよし市水道局'], ['携帯電話料金', 'なかよしモバイル'], ['通信販売', 'なかよし通販']];
+const PCL_SIZES = [[60, 800], [80, 1000], [100, 1300], [120, 1600], [140, 1900], [160, 2200]];
+const PCL_AREAS = [['県内', 0], ['関東', 100], ['遠方', 600]];
+const PCL_TIMES = ['指定なし', '午前中', '14〜16時', '16〜18時', '18〜20時', '19〜21時'];
+const hasBill = () => R.cart.some(x => x.p.bill);
+function billItem(id, amount, k, wid){ const b = BILL_KINDS[k] || BILL_KINDS[0]; return {code:'BILL-' + id, name:`${b[0]}（${b[1]}）`, price:amount, art:'note', c:'#2f8fd8', bill:{id, kind:k, company:b[1], type:b[0], wid:wid || ''}}; }
 /* ===================== クーポン ===================== */
 const COUPONS = [
   {id:'A', name:'お会計から 50円引', min:300, off:s => 50},
@@ -1676,7 +1706,7 @@ const COUPONS = [
   {id:'C', name:'お飲み物1本 30円引', arts:['bottle', 'can', 'carton', 'juicebox'], each:30, what:'お飲み物'},
   {id:'D', name:'お菓子1個 20円引', arts:['snack', 'candy', 'ice'], each:20, what:'お菓子'}
 ];
-const subtotal = () => R.cart.reduce((s, x) => s + x.p.price * x.q, 0);
+const subtotal = () => R.cart.reduce((s, x) => s + (x.p.bill || x.p.parcel ? 0 : x.p.price * x.q), 0);
 /* それぞれのクーポンでいくら引けるか（条件に合わないときは 0 と理由） */
 function couponCalc(){
   const sub = subtotal();
@@ -1724,13 +1754,13 @@ function receiptHTML(r){
   return `<div class="receipt"><h3>${esc(r.store)}</h3><div style="text-align:center">${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${two(d.getHours())}:${two(d.getMinutes())}<br>${r.staffed ? 'レジ' : 'セルフレジ'} ${esc(r.regno)}${r.clerk ? '　担当：' + esc(r.clerk) : ''}　No.${String(r.no || 0).padStart(4, '0')}</div><hr>${lines}<hr>
     <div class="ln"><span>点数</span><span>${r.count}点</span></div><div class="ln tot"><span>合計</span><span>${yen(r.total)}</span></div><div class="ln"><span>（内消費税等</span><span>${yen(Math.floor(r.total * 8 / 108))}）</span></div><hr>
     <div class="ln"><span>${esc(r.kind)}</span><span>${yen(r.paid || r.total)}</span></div>${r.change != null ? `<div class="ln"><span>おつり</span><span>${yen(r.change)}</span></div>` : ''}${r.card ? `<div class="ln"><span>カード番号</span><span>${esc(r.card)}</span></div>` : ''}
-    <hr><div style="text-align:center">お買い上げありがとうございました</div></div>`;
+    ${r.items.filter(x => x.bill).map(x => `<hr><div class="rsec"><b>【受領証】</b><div class="ln"><span>${esc(x.bill.type)}</span><span>${yen(x.price)}</span></div><div class="ln"><span>収納先</span><span>${esc(x.bill.company)}</span></div><div class="ln"><span>払込票番号</span><span>${esc(x.bill.id)}</span></div><div class="stamp">領収済</div></div>`).join('')}${r.items.filter(x => x.parcel).map(x => `<hr><div class="rsec"><b>【宅配便 お客様控え】</b><div class="ln"><span>お問い合わせ番号</span><span>${esc(x.parcel.track)}</span></div><div class="ln"><span>サイズ・地域</span><span>${x.parcel.size}サイズ・${esc(x.parcel.area)}</span></div><div class="ln"><span>お届け日時</span><span>${esc(x.parcel.when)}</span></div><div class="ln"><span>お届け先</span><span>${esc(x.parcel.to)} 様</span></div></div>`).join('')}<hr><div style="text-align:center">お買い上げありがとうございました</div></div>`;
 }
 /* レジで会計が終わったら：記録して、お財布アプリへ電子レシート */
 function makeRecord(info){
   const t = total(), no = (LS.get('sc:recno', 0) + 1) % 10000; LS.set('sc:recno', no);
   const r = {id:Date.now().toString(36), no, at:Date.now(), store:SET.store, regno:SET.regno,
-    items:R.cart.map(x => ({code:x.p.code, name:x.p.name, price:x.p.price, orig:x.p.orig || 0, sale:x.p.sale || '', q:x.q})),
+    items:R.cart.map(x => ({code:x.p.code, name:x.p.name, price:x.p.price, orig:x.p.orig || 0, sale:x.p.sale || '', q:x.q, bill:x.p.bill || null, parcel:x.p.parcel || null})),
     bag:R.bag, coupons:couponCalc().map(x => ({id:x.c.id, name:x.d.name, off:x.off})), count:count(), total:t,
     kind:info.kind, clerk:info.clerk || '', staffed:!!info.staffed, paid:info.paid || t, change:info.change == null ? null : info.change, card:info.card || '',
     wid:R.walletId || '', go:!!R.goWid};
@@ -2140,11 +2170,11 @@ function posPanel(){
   if (POS.phase === 'done'){
     el.innerHTML = `<div class="pdone"><div class="recwrap">${receiptHTML(POS.rec)}</div><button class="btn green" data-p="next">次のお客さま</button></div>`;
   } else if (POS.phase === 'pay'){
-    el.innerHTML = cam + lcd + `<div class="pmeth">${[['cash', '現金'], ['card', 'クレジット'], ['qr', 'QRコード決済'], ['kiosk', '精算機']].map(([k, n]) => `<button class="pm ${POS.method === k ? 'on' : ''}" data-pm="${k}">${n}</button>`).join('')}</div>
+    el.innerHTML = cam + lcd + `<div class="pmeth">${[['cash', '現金'], ['card', 'クレジット'], ['qr', 'QRコード決済'], ['kiosk', '精算機']].map(([k, n]) => `<button class="pm ${POS.method === k ? 'on' : ''}" data-pm="${k}" ${k !== 'cash' && hasBill() ? 'disabled' : ''}>${n}</button>`).join('')}${hasBill() ? '<small class="pnote">公共料金は現金のみのお取り扱いです</small>' : ''}</div>
       ${POS.method === 'cash' ? `<div class="pquick">${[1000, 5000, 10000].map(v => `<button class="pk q" data-pq="${v}">${v.toLocaleString()}円</button>`).join('')}<button class="pk q" data-pk="ちょうど">ちょうど</button></div>` : POS.method === 'kiosk' ? `<div class="pcardw"><button class="btn blue" data-p="tokiosk">精算機へ送る</button><small>お会計番号をお伝えし、精算機でお支払いいただきます（精算機で接続番号 ${pairCode()} を入力）</small></div>` : POS.method === 'card' ? `<div class="pcardw"><button class="btn blue" data-p="cardread">カードを読み取る</button><small>お客さまの なかよしペイで「カード」を上にスワイプしても読み取れます</small></div>` : `<div class="pcardw"><small>お客さまのスマートフォンのバーコードを、${camName(posPayCam())}にかざしていただいてください</small></div>`}
       <div class="pkeys">${['7', '8', '9'].map(k => key(k)).join('')}${key('C', 'fn')}${['4', '5', '6'].map(k => key(k)).join('')}${key('戻る', 'fn')}${['1', '2', '3'].map(k => key(k)).join('')}${key('00')}${key('0', 'w2')}${key('お預り', 'big w2')}</div>`;
   } else {
-    el.innerHTML = cam + lcd + `<div class="pdepts">${DEPTS.map((d, i) => `<button class="pd" data-pd="${i}" style="--c:${d[2]}">${d[0]}</button>`).join('')}<button class="pd cpnk ${POS.cpn ? 'on' : ''}" data-p="cpn" style="--c:#e8222e">${POS.cpn ? '商品読み取りに戻る' : 'クーポン'}</button></div>
+    el.innerHTML = cam + lcd + `<div class="pdepts">${DEPTS.map((d, i) => `<button class="pd" data-pd="${i}" style="--c:${d[2]}">${d[0]}</button>`).join('')}<button class="pd cpnk ${POS.cpn ? 'on' : ''}" data-p="cpn" style="--c:#e8222e">${POS.cpn ? '商品読み取りに戻る' : 'クーポン'}</button><button class="pd" data-p="bill" style="--c:#1c4f9c">公共料金</button><button class="pd" data-p="parcel" style="--c:#a0642a">宅配便</button></div>
       <div class="pkeys">${['7', '8', '9'].map(k => key(k)).join('')}${key('×', 'fn')}${['4', '5', '6'].map(k => key(k)).join('')}${key('取消', 'fn red')}${['1', '2', '3'].map(k => key(k)).join('')}${key('C', 'fn')}${key('0')}${key('00')}${key('小計', 'big w2')}</div>`;
   }
   posLcd(); posCam();
@@ -2216,6 +2246,8 @@ function posCode(code){
   const cp = code.match(/^NKCPN:([A-Z]):(\d{10})$/); if (cp){ applyCoupon(cp[1], cp[2]); posDraw(); posMsg('クーポンを読み取りました'); if (POS.cpn){ POS.cpn = false; posPanel(); } return; }
   if (POS.cpn) return posErr('クーポンのバーコードではありません');
   const gm = code.match(/^NKGO:(\d{10}):(.+)$/); if (gm){ goImport(gm[1], gm[2]).then(() => { posDraw(); posMsg('なかよしGOの商品を読み込みました'); }); return; }
+  const bm = code.match(/^NKBILL:([0-9A-Z]{6,10}):(\d{1,6}):(\d):(\d{10})$/);
+  if (bm){ if (R.cart.some(x => x.p.bill && x.p.bill.id === bm[1])) return posErr('この払込票はすでに読み取りました'); const it = billItem(bm[1], +bm[2], +bm[3], bm[4]); addProd(it, 1); if (!R.walletId) R.walletId = bm[4]; POS.sel = -1; posDraw(); posMsg(`${it.name}　${yen(it.price)}`); say('公共料金のお支払いですね'); return; }
   if (/^NK|^20\d{11}$/.test(code)) return posErr('お支払いの際に読み取ってください');
   const p = findProd(code); if (!p) return posErr(`登録されていない商品です（${code}）`);
   addProd(p, POS.mult || 1); POS.mult = 0; POS.input = ''; POS.sel = -1; posDraw(); posLcd(); posMsg(`${p.name}　${yen(withSale(p).price)}`);
@@ -2251,6 +2283,39 @@ function posDrawer(change){
   d.innerHTML = `<div class="dtray">${[10000, 5000, 1000].map(v => `<i class="bill" title="${v}"></i>`).join('')}${[500, 100, 50, 10, 5, 1].map(() => '<i class="coin"></i>').join('')}</div><div class="dinfo"><small>おつり</small><b class="yen">${yen(change)}</b><button class="btn gray" data-p="drawer">ドロアーを閉じる</button></div>`;
   d.classList.add('open');
 }
+/* ---------- 公共料金（手入力）・宅配便の受付 ---------- */
+function posBillDlg(){
+  if (POS.phase !== 'reg') return;
+  const v = +POS.input; if (!v) return posErr('金額を入力してから「公共料金」を押すか、払込票のバーコードを読み取ってください');
+  dialog(`<h2>公共料金の種類を選択してください</h2><p>金額：<b>${yen(v)}</b></p><div class="pnames">${BILL_KINDS.map((b, i) => `<button class="btn gray" data-d="${i}">${b[0]}<small style="display:block;font-size:13px">${b[1]}</small></button>`).join('')}</div><div class="btns"><button class="btn gray" data-d="x">キャンセル</button></div>`, d => {
+    SFX.tap(); closeDlg(); if (d === 'x') return;
+    const id = Date.now().toString(36).toUpperCase().slice(-8), it = billItem(id, v, +d, '');
+    addProd(it, 1); POS.input = ''; POS.mult = 0; POS.sel = -1; posDraw(); posLcd(); posMsg(`${it.name}　${yen(v)}`);
+  });
+}
+function posParcelDlg(){
+  if (POS.phase !== 'reg') return;
+  const f = {size:1, area:0, when:0, to:''};
+  const price = () => PCL_SIZES[f.size][1] + PCL_AREAS[f.area][1];
+  const draw = () => dialog(`<h2>宅配便の受付</h2><div class="adm">
+    <div class="rowa"><span class="lab">サイズ</span>${PCL_SIZES.map((s, i) => `<button class="tog ${f.size === i ? 'on' : ''}" data-d="s${i}">${s[0]}</button>`).join('')}</div>
+    <div class="rowa"><span class="lab">お届け地域</span>${PCL_AREAS.map((a, i) => `<button class="tog ${f.area === i ? 'on' : ''}" data-d="a${i}">${a[0]}</button>`).join('')}</div>
+    <div class="rowa"><span class="lab">お届け日時</span>${PCL_TIMES.map((t, i) => `<button class="tog ${f.when === i ? 'on' : ''}" data-d="w${i}">${t}</button>`).join('')}</div>
+    <div class="rowa"><span class="lab">お届け先のお名前</span><input id="pclto" maxlength="12" value="${esc(f.to)}" placeholder="例：なかよし花子"></div>
+    <div class="rowa"><span class="lab">運賃</span><b class="yen" style="font-size:28px;color:#e8222e">${yen(price())}</b></div></div>
+    <div class="btns"><button class="btn gray" data-d="x">キャンセル</button><button class="btn green" data-d="ok">受け付ける</button></div>`, d => {
+      f.to = ($('#pclto').value || '').trim().slice(0, 12); SFX.tap();
+      if (d === 'x'){ closeDlg(); return; }
+      if (d[0] === 's') f.size = +d.slice(1); else if (d[0] === 'a') f.area = +d.slice(1); else if (d[0] === 'w') f.when = +d.slice(1);
+      if (d !== 'ok'){ draw(); return; }
+      if (!f.to){ SFX.err(); toast('お届け先のお名前を入力してください'); return; }
+      const n = String(Math.floor(1e11 + Math.random() * 9e11)), track = `${n.slice(0, 4)}-${n.slice(4, 8)}-${n.slice(8, 12)}`;
+      const sz = PCL_SIZES[f.size][0];
+      addProd({code:'PCL-' + n, name:`宅配便 ${sz}サイズ（${PCL_AREAS[f.area][0]}）`, price:price(), art:'box', c:'#a0642a', parcel:{track, size:sz, area:PCL_AREAS[f.area][0], when:PCL_TIMES[f.when], to:f.to}}, 1);
+      closeDlg(); POS.sel = -1; posDraw(); posMsg(`宅配便を受け付けました（お問い合わせ番号 ${track}）`); say('お荷物をお預かりいたします');
+    });
+  draw();
+}
 /* ---------- レジ締め ---------- */
 function posClose(){
   const today = new Date().toDateString(), l = jrnl().filter(r => r.staffed && new Date(r.at).toDateString() === today);
@@ -2280,6 +2345,8 @@ document.addEventListener('click', e => {
   else if (a === 'close') posClose();
   else if (a === 'cardread') posCard('');
   else if (a === 'tokiosk') posToKiosk();
+  else if (a === 'bill') posBillDlg();
+  else if (a === 'parcel') posParcelDlg();
   else if (a === 'cpn'){ if (POS.phase !== 'reg') return; POS.cpn = !POS.cpn; posPanel(); posMsg(POS.cpn ? 'クーポンのバーコードを読み取ってください' : '商品をスキャンしてください'); }
   else if (a === 'drawer'){ $('#drawer').classList.remove('open'); SFX.coin(); }
   else if (a === 'next'){ const dr = $('#drawer'); if (dr) dr.classList.remove('open'); posReset(); renderPos(); }
