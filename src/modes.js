@@ -318,6 +318,8 @@ function renderMode(){
     <button data-mode="display">${IC.person()}お客さま用画面<small>もう1台に商品と合計を表示</small></button>
     <button data-mode="staff">${IC.bell()}店員端末<small>呼び出し・売上・特売を管理</small></button>
     <button data-mode="pos">${IC.cash()}有人レジ<small>店員がスキャンしてお会計</small></button>
+    <button data-mode="kiosk">${IC.card()}精算機<small>セミセルフ：有人レジの次にお支払い</small></button>
+    <button data-mode="stock">${IC.handy()}品出し・棚卸し<small>在庫を数える店員のお仕事</small></button>
     <button data-mode="games">${IC.scan()}ミニゲーム<small>スキャン競争・カードスライド・商品探し</small></button>
     <button data-mode="print">${IC.printer()}バーコード印刷<small>商品カードを印刷</small></button></div>
     <div style="text-align:center;padding:0 0 20px;color:#5d6b7a;font-weight:700">v${VERSION}　モードの変更は、レジのお店の名前を2回タップ →「モード選択」</div>`;
@@ -325,11 +327,14 @@ function renderMode(){
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (!b) return; SFX.tap(); go(b.dataset.mode); });
 function go(m, arg){
+  if (m !== 'kiosk' && typeof stopKiosk === 'function') stopKiosk();
   ac();
   if (m !== 'print') LS.set('sc:mode', m);
   if (m === 'register'){ renderStart(); busSub('reg/' + pairCode(), regBus); regStateLoop(); }
   else if (m === 'display') startDisplay(arg);
   else if (m === 'staff') startStaff(arg);
+  else if (m === 'kiosk') startKiosk(arg);
+  else if (m === 'stock') startStock(arg);
   else if (m === 'pos'){ renderPos(); busSub('reg/' + pairCode(), regBus); regStateLoop(); }
   else if (m === 'games'){ renderGames(); busSub('reg/' + pairCode(), regBus); }
   else if (m === 'wallet') startWallet();

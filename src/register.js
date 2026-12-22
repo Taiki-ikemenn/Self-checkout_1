@@ -16,6 +16,7 @@ function stepsHTML(n){ return `<div class="steps">${STEPS.map((s, i) => `<div cl
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
 /* ---------- はじめの画面 ---------- */
 function renderStart(){
+  if (KIOSK.on) return renderKiosk();
   camStop(); R.cart = []; R.bag = null; R.pay = null; R.coupons = []; R.walletId = ''; R.codeHook = null; R.goWid = '';
   if (LAMP === 'y') setLamp('g');
   $('#start').innerHTML = `${hdr()}<div class="main"><div class="sign" id="sign">${signSlides().map((h, i) => `<div class="slide ${i ? '' : 'on'}">${h}</div>`).join('')}<div class="dots">${signSlides().map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div></div>
@@ -165,6 +166,7 @@ function renderMethod(){
     <button class="method" data-m="qr">${IC.qr()}QRコード決済<small>スマートフォンのバーコードをかざしてください</small></button></div>
     <div class="mbar"><button class="btn gray" data-go="back2scan">← 商品スキャンに戻る</button><span class="tot">お支払い金額<b class="yen">${yen(total())}</b></span></div>`;
   show('method'); say('お支払い方法を、選択してください');
+  if (KIOSK.on){ const b = $('[data-go="back2scan"]'); if (b) b.textContent = '← お会計番号の選択に戻る'; }
 }
 /* ---------- お支払い：共通 ---------- */
 function payShell(title, right){
@@ -270,7 +272,8 @@ async function qrPay(wid){
 /* ---------- 完了・レシート ---------- */
 function finish(info){
   camStop(); R.pay = null; const t = total(), d = new Date();
-  const rec = makeRecord(info); REG_DONE = {total:rec.total, change:rec.change, kind:rec.kind};
+  if (KIOSK.on && KIOSK.cur) Object.assign(info, {clerk:KIOSK.cur.clerk, staffed:true});
+  const rec = makeRecord(info); REG_DONE = {total:rec.total, change:rec.change, kind:rec.kind}; kioskDone(rec);
   const rc = receiptHTML(rec);
   let left = SET.back;
   $('#done').innerHTML = `${hdr()}${stepsHTML(3)}<div class="done"><h1>ありがとうございました</h1><p>またのご来店をお待ちしております</p>${rc}<span class="backin" id="backin">${left}秒後に最初の画面に戻ります</span></div>`;
@@ -339,7 +342,7 @@ document.addEventListener('click', e => {
   const t = e.target;
   if (t.closest('[data-call]')){ callStaff(); return; }
   const go = t.closest('[data-go]'); if (go){ SFX.tap(); const g = go.dataset.go;
-    if (g === 'scan') renderScan(); else if (g === 'loose') looseDlg(); else if (g === 'checkout') checkout(); else if (g === 'back2scan') renderScan();
+    if (g === 'scan') renderScan(); else if (g === 'loose') looseDlg(); else if (g === 'checkout') checkout(); else if (g === 'back2scan'){ if (KIOSK.on) renderKiosk(); else renderScan(); }
     else if (g === 'camretry') startScanCam(); else if (g === 'pick') pickDlg(); else if (g === 'method'){ if (R.pay && R.pay.kind === 'cash' && R.pay.paid && !R.pay.lock){ toast(`${yen(R.pay.paid)} をお返しします`); SFX.coin(); } renderMethod(); }
     else if (g === 'cancel'){ ask('お会計を中止しますか？', '中止する', '続ける').then(y => { if (y) renderStart(); }); }
     else if (g === 'cardcam'){ $('#cpick').innerHTML = `<div class="cam ok" id="cardcamw" style="width:300px"><div id="creader" class="reader"></div><div class="laser"></div><span class="camlabel">カードをかざす</span></div><small style="font-weight:800;color:#33475b">もう1台の「お財布アプリ」→「カード」のコードをかざす</small>`;

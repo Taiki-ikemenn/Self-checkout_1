@@ -63,7 +63,7 @@ function makeRecord(info){
     bag:R.bag, coupons:couponCalc().map(x => ({id:x.c.id, name:x.d.name, off:x.off})), count:count(), total:t,
     kind:info.kind, clerk:info.clerk || '', staffed:!!info.staffed, paid:info.paid || t, change:info.change == null ? null : info.change, card:info.card || '',
     wid:R.walletId || '', go:!!R.goWid};
-  jrnlAdd(r);
+  jrnlAdd(r); if (!KIOSK.on) stockSold(r);
   if (r.wid) busPub('w/' + r.wid, {t:'receipt', rec:r});
   return r;
 }
@@ -95,6 +95,8 @@ function localSales(){
 /* ===================== レジ：もう1台からのメッセージ ===================== */
 const STAFF_KINDS = [['半額', p => Math.round(p / 2)], ['20%引', p => Math.round(p * .8)], ['50円引', p => Math.max(1, p - 50)], ['10円引', p => Math.max(1, p - 10)]];
 function regBus(m, reply){
+  if (m.t === 'stock' || m.t === 'stockAdd' || m.t === 'stockSet') return stockBus(m, reply);
+  if (m.t === 'kioskDone'){ posKioskDone(m); return; }
   if (m.t === 'hello') return reply({t:'hi', store:SET.store, regno:SET.regno});
   if (m.t === 'scan'){
     const code = String(m.code || '');
