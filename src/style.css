@@ -720,3 +720,29 @@ body.kiosk .hdr .netinfo{display:none}
 .sihrow.ng small{color:#e8222e}.sihrow.ng{background:#fff5f5}
 .hbtn2{font-size:13px;padding:5px 10px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:800}
 #sisum{margin-bottom:4px;grid-template-columns:repeat(3,1fr)}
+/* v2.7.0 値引きシール・端数募金・スピードくじ・休止中の札 */
+.lamp.g.blink i{animation:lampb .6s steps(1) infinite}
+.stkgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}.stkgrid button{border:2px solid var(--line);background:#fff;border-radius:16px;padding:8px}
+.stk{width:100%;height:auto;max-width:120px;display:block;margin:0 auto;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}.stk.sm{max-width:90px}
+.stksheet{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:10px 0;max-height:60vh;overflow:auto}
+.stkc{background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px;align-items:center}.stkbar{background:#fff;width:100%}.stkbar svg{width:100%;height:auto;display:block}
+.bokinb{display:block;margin:10px auto 0;font-size:18px;padding:12px 18px}
+.kcards{display:flex;gap:14px;justify-content:center;margin:14px 0}
+.kcard{width:130px;height:180px;border-radius:16px;border:0;background:repeating-linear-gradient(45deg,#e8222e 0 12px,#ff4d57 12px 24px);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 6px 14px rgba(0,0,0,.2);transition:transform .2s}
+.kcard b{font-size:46px;font-weight:900}.kcard small{font-weight:800}.kcard:not([disabled]):hover{transform:translateY(-4px)}
+.kcard.open{animation:kflip .5s both;background:#fff;color:#333;border:4px solid var(--line)}
+.kcard.open.w1{background:linear-gradient(#ffe26a,#ffb400);color:#8a3b00;border-color:#ff9a00}.kcard.open.w2{background:linear-gradient(#bde6ff,#6fc0ff);color:#0b3f7a;border-color:#3a9ee8}
+.kcard.open b{font-size:34px}.kcard.mine{transform:scale(1.08);box-shadow:0 0 0 5px #13a05a,0 8px 18px rgba(0,0,0,.25)}.kcard.dim{opacity:.55}
+@keyframes kflip{0%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}
+.kcard.mine.open{animation:kflip2 .5s both}@keyframes kflip2{0%{transform:rotateY(90deg) scale(1.08)}100%{transform:rotateY(0) scale(1.08)}}
+.kres{text-align:center;font-size:20px;font-weight:800;min-height:56px}.kres b{color:#e8222e;font-size:26px}
+.closedov{position:fixed;inset:0;z-index:45;background:rgba(15,30,50,.78);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px}
+.csign{display:flex;flex-direction:column;align-items:center}
+.cboard{background:#fff;border:10px solid #e8222e;border-radius:22px;padding:28px 60px;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.cboard small{font-weight:800;color:#5d6b7a;font-size:18px}.cboard h1{margin:6px 0;font-size:96px;color:#e8222e;letter-spacing:.1em}.cboard p{margin:0;font-size:28px;font-weight:900;color:#223}
+.cstand{width:14px;height:0}
+.creopen{background:rgba(255,255,255,.15);color:#fff;border:2px solid rgba(255,255,255,.5);border-radius:12px;padding:12px 20px;font-size:16px;font-weight:800}
+#pos .pbar.invite{background:#13a05a;color:#fff;transition:background .3s}
+.cpn.kujic{border-color:#ffb400;background:#fff8e0}
+@media (max-width:700px){.cboard{padding:20px 26px}.cboard h1{font-size:60px}.cboard p{font-size:20px}.kcard{width:90px;height:130px}.stksheet,.stkgrid{grid-template-columns:repeat(2,1fr)}}
+.pdb{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}.pdb .btn[data-p="next"]{grid-column:1/-1}

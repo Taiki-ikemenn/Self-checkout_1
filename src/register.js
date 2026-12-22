@@ -88,7 +88,7 @@ function drawRows(){
 }
 function addProd(p, q){
   p = withSale(p);
-  const x = R.cart.find(x => x.p.code === p.code); if (x) x.q += q || 1; else R.cart.push({p, q:q || 1});
+  const x = R.cart.find(x => x.p.code === p.code && !x.p.stk); if (x) x.q += q || 1; else R.cart.push({p, q:q || 1});
   R.lastAdd = p.code; drawRows(); SFX.beep();
   const g = $('#guide span'); if (g) g.textContent = `${p.name}　${yen(p.price)}${p.sale ? '（' + p.sale + '）' : ''}`;
 }
@@ -96,6 +96,7 @@ function addProd(p, q){
 function onScan(code){
   if (code === 'NKSTAFF'){ SFX.beep(); staffMenu(); return; }
   if (R.codeHook){ R.codeHook(code); return; }
+  if (regClosed()) return;
   if (curScreen === 'start'){ renderScan(); }
   if (curScreen === 'pay' && R.pay && R.pay.onCode){ R.pay.onCode(code); return; }
   if (curScreen !== 'scan') return;
@@ -105,6 +106,7 @@ function onScan(code){
   const rv = code.match(/^NKRSV:(R\d{3}):(\w+)$/); if (rv){ selfResvApply(rv[1], rv[2]); return; }
   if (/^NKBILL:/.test(code)){ SFX.err(); say('公共料金は、有人レジでお支払いください'); toast('公共料金は有人レジでお支払いください', 3000); return; }
   if (/^NKPAY:|^NKCARD:|^20\d{11}$/.test(code)){ SFX.err(); toast('お支払いの画面で読み取ってください'); return; }
+  const st = stkParse(code); if (st){ selfSticker(st); return; }
   const p = findProd(code);
   if (p){ addProd(p); if (p.age && !R.ageOK) setTimeout(selfAgeAsk, 300); return; }
   SFX.err(); setLamp('y'); say('この商品は、登録されていません');
@@ -209,7 +211,7 @@ function cashChange(){
   out.classList.add('has'); out.innerHTML = (parts || '') + `<span class="money" data-take="r" title="レシート">${receiptMini()}</span>`; R.pay.left++;
   SFX.coin(); setTimeout(SFX.print, 200);
   guide(ch ? 'おつりとレシートをお取りください' : 'レシートをお取りください'); say(ch ? 'おつりとレシートを、お取りください' : 'レシートを、お取りください');
-  R.pay.receipt = {kind:'現金', paid:R.pay.paid, change:ch};
+  R.pay.receipt = {kind:'現金', paid:R.pay.paid, change:ch}; bokinOffer(ch);
 }
 const receiptMini = () => `<svg width="46" height="60" viewBox="0 0 46 60"><path d="M3 2h40v52l-5 4-5-4-5 4-5-4-5 4-5-4-5 4-5-4z" fill="#fff" stroke="#888" stroke-width="1.5"/>${[12, 18, 24, 30, 36].map(y => `<path d="M9 ${y}h28" stroke="#999" stroke-width="2"/>`).join('')}</svg>`;
 function takeOut(el){
@@ -284,8 +286,10 @@ function finish(info){
   const rc = receiptHTML(rec);
   let left = SET.back;
   $('#done').innerHTML = `${hdr()}${stepsHTML(3)}<div class="done"><h1>ありがとうございました</h1><p>またのご来店をお待ちしております</p>${rc}<button class="btn gray ryb" data-go="ryoshu">領収書が必要な方はこちら</button><span class="backin" id="backin">${left}秒後に最初の画面に戻ります</span></div>`;
-  show('done'); SFX.chime(); setTimeout(() => say('ありがとうございました。またのご来店を、お待ちしております'), 400);
-  clearInterval(finish.t); finish.t = setInterval(() => { left--; const b = $('#backin'); if (b) b.textContent = `${left}秒後に最初の画面に戻ります`; if (left <= 0 || curScreen !== 'done'){ clearInterval(finish.t); if (curScreen === 'done') renderStart(); } }, 1000);
+  show('done'); SFX.chime();
+  if (kujiOK(rec)){ KUJI.open = true; setTimeout(() => { if (curScreen === 'done') kujiDlg(rec); else KUJI.open = false; }, 1500); }
+  setTimeout(() => say('ありがとうございました。またのご来店を、お待ちしております'), 400);
+  clearInterval(finish.t); finish.t = setInterval(() => { if (KUJI.open) return; left--; const b = $('#backin'); if (b) b.textContent = `${left}秒後に最初の画面に戻ります`; if (left <= 0 || curScreen !== 'done'){ clearInterval(finish.t); if (curScreen === 'done') renderStart(); } }, 1000);
 }
 /* ---------- 店員を呼ぶ ---------- */
 function callStaff(){
@@ -345,6 +349,7 @@ function staffMenu(){
     <button data-d="del" ${inCart ? '' : 'disabled'}>${IC.cart()}商品の取り消し<small>スキャンした商品を削除</small></button>
     <button data-d="disc" ${inCart ? '' : 'disabled'}>${IC.scan()}値引き<small>半額シールなど</small></button>
     <button data-d="stop">${IC.arrowDown()}お会計を中止<small>最初の画面へ</small></button>
+    <button data-d="closed">${IC.arrowDown()}休止中にする<small>「休止中」の札を出す</small></button>
     <button data-d="sales">${IC.printer()}売上・履歴<small>お会計の記録</small></button>
     <button data-d="set">${IC.handy()}設定<small>レジの設定</small></button></div>`, d => {
       SFX.tap();
@@ -352,6 +357,7 @@ function staffMenu(){
       else if (d === 'del') staffPick('del');
       else if (d === 'disc') staffPick('disc');
       else if (d === 'stop'){ closeDlg(); renderStart(); }
+      else if (d === 'closed'){ closeDlg(); renderStart(); regSign(true); }
       else if (d === 'set') openAdmin();
       else if (d === 'sales') localSales();
       else if (d === 'age'){ R.ageOK = true; closeDlg(); resumeCam(); toast('年齢確認が完了しました'); }

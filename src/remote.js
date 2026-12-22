@@ -10,7 +10,8 @@ const COUPONS = [
   {id:'A', name:'お会計から 50円引', min:300, off:s => 50},
   {id:'B', name:'お会計から 10%引', min:500, off:s => Math.floor(s * .1)},
   {id:'C', name:'お飲み物1本 30円引', arts:['bottle', 'can', 'carton', 'juicebox'], each:30, what:'お飲み物'},
-  {id:'D', name:'お菓子1個 20円引', arts:['snack', 'candy', 'ice'], each:20, what:'お菓子'}
+  {id:'D', name:'お菓子1個 20円引', arts:['snack', 'candy', 'ice'], each:20, what:'お菓子'},
+  {id:'K', name:'スピードくじ当選 100円引', min:300, off:s => 100, kuji:true}
 ];
 const subtotal = () => R.cart.reduce((s, x) => s + (x.p.bill || x.p.parcel ? 0 : x.p.price * x.q), 0);
 /* それぞれのクーポンでいくら引けるか（条件に合わないときは 0 と理由） */
@@ -60,7 +61,7 @@ function receiptHTML(r){
   if (r.ret) return `<div class="receipt"><h3>${esc(r.store)}</h3><div style="text-align:center">${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${two(d.getHours())}:${two(d.getMinutes())}<br>レジ ${esc(r.regno)}${r.clerk ? '　担当：' + esc(r.clerk) : ''}　No.${String(r.no || 0).padStart(4, '0')}</div><hr><div style="text-align:center;font-weight:900;font-size:1.2em">【返品】</div><div style="text-align:center">元のお会計 No.${String(r.origNo || 0).padStart(4, '0')}</div><hr>${r.items.map(x => `<div class="ln"><span>${esc(x.name)}${x.q > 1 ? ` ×${x.q}` : ''}</span><span>-${yen(x.price * x.q)}</span></div>`).join('')}<hr><div class="ln tot"><span>ご返金</span><span>${yen(-r.total)}</span></div><div class="ln"><span>${esc(r.kind)}</span><span>${yen(-r.total)}</span></div><hr><div style="text-align:center">またのご来店をお待ちしております</div></div>`;
   return `<div class="receipt"><h3>${esc(r.store)}</h3><div style="text-align:center">${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${two(d.getHours())}:${two(d.getMinutes())}<br>${r.staffed ? 'レジ' : 'セルフレジ'} ${esc(r.regno)}${r.clerk ? '　担当：' + esc(r.clerk) : ''}　No.${String(r.no || 0).padStart(4, '0')}</div><hr>${lines}<hr>
     <div class="ln"><span>点数</span><span>${r.count}点</span></div><div class="ln tot"><span>合計</span><span>${yen(r.total)}</span></div><div class="ln"><span>（内消費税等</span><span>${yen(Math.floor(r.total * 8 / 108))}）</span></div><hr>
-    <div class="ln"><span>${esc(r.kind)}</span><span>${yen(r.paid || r.total)}</span></div>${r.change != null ? `<div class="ln"><span>おつり</span><span>${yen(r.change)}</span></div>` : ''}${r.card ? `<div class="ln"><span>カード番号</span><span>${esc(r.card)}</span></div>` : ''}
+    <div class="ln"><span>${esc(r.kind)}</span><span>${yen(r.paid || r.total)}</span></div>${r.change != null ? `<div class="ln"><span>おつり</span><span>${yen(r.change)}</span></div>` : ''}${r.bokin ? `<div class="ln"><span>端数募金</span><span>${yen(r.bokin)}</span></div><div style="text-align:center">募金へのご協力ありがとうございます</div>` : ''}${r.card ? `<div class="ln"><span>カード番号</span><span>${esc(r.card)}</span></div>` : ''}
     ${r.items.filter(x => x.bill).map(x => `<hr><div class="rsec"><b>【受領証】</b><div class="ln"><span>${esc(x.bill.type)}</span><span>${yen(x.price)}</span></div><div class="ln"><span>収納先</span><span>${esc(x.bill.company)}</span></div><div class="ln"><span>払込票番号</span><span>${esc(x.bill.id)}</span></div><div class="stamp">領収済</div></div>`).join('')}${r.items.filter(x => x.parcel).map(x => `<hr><div class="rsec"><b>【宅配便 お客様控え】</b><div class="ln"><span>お問い合わせ番号</span><span>${esc(x.parcel.track)}</span></div><div class="ln"><span>サイズ・地域</span><span>${x.parcel.size}サイズ・${esc(x.parcel.area)}</span></div><div class="ln"><span>お届け日時</span><span>${esc(x.parcel.when)}</span></div><div class="ln"><span>お届け先</span><span>${esc(x.parcel.to)} 様</span></div></div>`).join('')}<hr><div style="text-align:center">お買い上げありがとうございました</div></div>`;
 }
 /* レジで会計が終わったら：記録して、お財布アプリへ電子レシート */
@@ -70,7 +71,7 @@ function makeRecord(info){
     items:R.cart.map(x => ({code:x.p.code, name:x.p.name, price:x.p.price, orig:x.p.orig || 0, sale:x.p.sale || '', q:x.q, bill:x.p.bill || null, parcel:x.p.parcel || null})),
     bag:R.bag, coupons:couponCalc().map(x => ({id:x.c.id, name:x.d.name, off:x.off})), deals:dealCalc().filter(x => x.off).map(x => ({name:x.name, off:x.off})), count:count(), total:t,
     kind:info.kind, clerk:info.clerk || '', staffed:!!info.staffed, paid:info.paid || t, change:info.change == null ? null : info.change, card:info.card || '',
-    wid:R.walletId || '', go:!!R.goWid};
+    wid:R.walletId || '', go:!!R.goWid, bokin:info.bokin || 0};
   jrnlAdd(r); if (!KIOSK.on) stockSold(r);
   if (r.wid) busPub('w/' + r.wid, {t:'receipt', rec:r});
   return r;
@@ -173,7 +174,7 @@ let REG_LAST = '', REG_T = 0, REG_DONE = null;
 function regState(){
   const cc = couponCalc();
   const pos = curScreen === 'pos';
-  return {t:'st', scr:pos ? ({reg:R.cart.length ? 'scan' : 'start', pay:'pay', done:'done'}[POS.phase]) : curScreen, staffed:pos, clerk:pos ? POS.clerk : '', ageWait:ageWait(), store:SET.store, regno:SET.regno, lamp:LAMP,
+  return {t:'st', scr:pos ? ({reg:R.cart.length ? 'scan' : 'start', pay:'pay', done:'done'}[POS.phase]) : curScreen, staffed:pos, clerk:pos ? POS.clerk : '', ageWait:ageWait(), store:SET.store, regno:SET.regno, lamp:LAMP, closed:regClosed(), invite:Date.now() - SIGN.invite < 10000,
     items:R.cart.map(x => ({n:x.p.name, pr:x.p.price, o:x.p.orig || 0, s:x.p.sale || '', q:x.q, a:x.p.art, c:x.p.c, c2:x.p.c2, img:x.p.img && x.p.img.length < 40000 ? x.p.img : ''})),
     dl:dealCalc().filter(x => x.off).map(x => ({n:x.name, off:x.off})), cps:cc.map(x => ({n:x.d.name, off:x.off, why:x.why || ''})), bag:R.bag, total:total(), cnt:count(), last:R.lastAdd,
     pay:R.pay ? {k:R.pay.kind, st:R.pay.st || '', paid:R.pay.paid || 0} : null, done:(curScreen === 'done' || (pos && POS.phase === 'done')) ? REG_DONE : null};
@@ -204,9 +205,10 @@ function drawDisplay(lost){
   const top = `<div class="dtop"><span>${s ? esc(s.store) + (s.staffed ? '　レジ ' : '　セルフレジ ') + esc(s.regno) + (s.clerk ? '　担当：' + esc(s.clerk) : '') : 'お客さま用画面'}</span><span class="netinfo">${netDot()}${DSP.code}</span><button class="hbtn" data-rmode>モード</button></div>`;
   if (!s){ el.innerHTML = top + `<div class="dwait"><div class="spinner"></div><p>${lost ? 'レジが見つかりません。<br>レジで「レジ」の画面を開き、番号をご確認ください' : 'レジと接続しています…'}</p>${lost ? '<button class="btn gray" data-rre>番号を入力し直す</button>' : ''}</div>`; show('display'); return; }
   let body;
-  if (s.ageWait) body = s.staffed ? `<div class="dbig"><h1>年齢確認</h1><p>20歳以上の方ですか？</p><button class="btn green dage" data-dage>はい（20歳以上です）</button></div>` : `<div class="dbig"><span class="lamp big y"><i></i></span><h1>年齢確認</h1><p>店員が確認いたします。少々お待ちください</p></div>`;
+  if (s.closed) body = `<div class="dbig"><span class="lamp big"><i></i></span><h1>休止中</h1><p>恐れ入りますが、お隣のレジをご利用ください</p></div>`;
+  else if (s.ageWait) body = s.staffed ? `<div class="dbig"><h1>年齢確認</h1><p>20歳以上の方ですか？</p><button class="btn green dage" data-dage>はい（20歳以上です）</button></div>` : `<div class="dbig"><span class="lamp big y"><i></i></span><h1>年齢確認</h1><p>店員が確認いたします。少々お待ちください</p></div>`;
   else if (s.lamp === 'r') body = `<div class="dbig"><span class="lamp big r"><i></i></span><h1>店員を呼んでいます</h1><p>少々お待ちください</p></div>`;
-  else if (s.scr === 'start' || (!s.items.length && s.scr === 'scan')) body = `<div class="dbig"><h1>いらっしゃいませ</h1><p>${esc(s.store)}へようこそ</p><p class="sub">商品のバーコードをスキャンしてください</p></div>`;
+  else if (s.scr === 'start' || (!s.items.length && s.scr === 'scan')) body = s.invite ? `<div class="dbig"><span class="lamp big g blink"><i></i></span><h1>こちらのレジへどうぞ</h1><p>お次のお客さま、どうぞ</p></div>` : `<div class="dbig"><h1>いらっしゃいませ</h1><p>${esc(s.store)}へようこそ</p><p class="sub">商品のバーコードをスキャンしてください</p></div>`;
   else if (s.scr === 'done' && s.done) body = `<div class="dbig"><h1>ありがとうございました</h1><div class="dsum"><div><small>合計</small><b class="yen">${yen(s.done.total)}</b></div>${s.done.change != null ? `<div><small>おつり</small><b class="yen">${yen(s.done.change)}</b></div>` : ''}</div><p class="sub">${esc(s.done.kind)}</p></div>`;
   else {
     const msg = s.scr === 'method' ? 'お支払い方法をお選びください' : s.scr === 'pay' ? (s.pay && s.pay.k === 'cash' ? (s.pay.paid ? `お預かり ${yen(s.pay.paid)}` : '合計金額をご確認ください') : s.pay && s.pay.k === 'qr' ? 'お支払い用のバーコードをかざしてください' : s.pay && s.pay.k === 'card' ? 'カードでお支払いください' : 'お支払い中です') : '';

@@ -21,7 +21,7 @@ function renderWallet(){
       <button class="btn gray" data-wbnew style="width:100%">新しい払込票を受け取る</button></div>`,
     ic:`<div class="ictab"><div class="iccard2" data-ictouch>${icCardSVG()}</div><div class="icbal">残高 <b class="yen">${yen(wbal())}</b></div><p>レジで「電子マネー」を選択してから、カードをタッチしてください</p><div class="cpair"><span>レジの番号</span><input id="iccode" inputmode="numeric" maxlength="4" value="${esc(HS.code || LS.get('sc:hscode', ''))}"></div><div class="cst" id="icst"></div></div>`,
     charge:`<div class="wcode"><small>チャージする金額を選択してください</small>${[1000, 3000, 5000, 10000].map(v => `<button class="btn blue" style="width:100%" data-wc="${v}">＋${v.toLocaleString()}円</button>`).join('')}</div>`,
-    coupon:`<div class="cpns">${COUPONS.map(c => { const left = cpnLeft(c.id); return `<div class="cpn ${left ? 'used' : ''}"><div class="cpl"><b>${esc(c.name)}</b><small>${c.min ? yen(c.min) + ' 以上のお買い物で' : c.what + 'にご利用いただけます'}　1分に1回ご利用いただけます</small></div>${left ? `<em data-cdl="${Date.now() + left}">あと ${Math.ceil(left / 1000)}秒</em>` : `<button class="btn orange" data-wcp="${c.id}">使用する</button>`}</div>`; }).join('')}</div>`,
+    coupon:`<div class="cpns">${COUPONS.filter(c => !c.kuji).map(c => { const left = cpnLeft(c.id); return `<div class="cpn ${left ? 'used' : ''}"><div class="cpl"><b>${esc(c.name)}</b><small>${c.min ? yen(c.min) + ' 以上のお買い物で' : c.what + 'にご利用いただけます'}　1分に1回ご利用いただけます</small></div>${left ? `<em data-cdl="${Date.now() + left}">あと ${Math.ceil(left / 1000)}秒</em>` : `<button class="btn orange" data-wcp="${c.id}">使用する</button>`}</div>`; }).join('')}${LS.get('sc:wkuji', 0) > 0 ? `<div class="cpn kujic"><div class="cpl"><b>スピードくじ当選 100円引（${LS.get('sc:wkuji', 0)}枚）</b><small>${yen(300)} 以上のお買い物で、1回につき1枚ご利用いただけます</small></div><button class="btn orange" data-wcp="K">使用する</button></div>` : ''}</div>`,
     go:`<div class="wscan wgo"><div class="gohead"><b>なかよしGO</b><small>商品をカゴに入れるときにスキャンし、レジではQRコードをかざしてお支払いいただくだけです</small></div>
       <div class="camwrap"><div id="wgreader"></div><div class="laser"></div></div><div class="last" id="glast">商品のバーコードを読んでください</div>
       <div id="golist"></div></div>`,
@@ -43,6 +43,7 @@ function walletPaid(t){
   ov.innerHTML = t; ov.classList.add('on'); setTimeout(() => { ov.classList.remove('on'); if (W.tab !== 'scan' && W.tab !== 'go') renderWallet(); }, 3200);
 }
 function walletBus(m, reply){
+  if (m.t === 'kuji'){ LS.set('sc:wkuji', LS.get('sc:wkuji', 0) + 1); SFX.chime(); toast('スピードくじの当たりクーポンが届きました', 3500); if (curScreen === 'wallet' && W.tab === 'coupon') renderWallet(); return; }
   if (m.t === 'pay'){
     const amt = Math.max(0, Math.round(+m.amount || 0)), store = String(m.store || 'お店');
     if (m.kind === 'card'){ whistAdd(`${store}（クレジットカード）`, -amt, {kind:'card'}); SFX.pay(); walletPaid(`<span>カードでお支払い</span><b class="yen">${yen(amt)}</b><span>${esc(store)}</span>`); return reply({ok:true}); }
@@ -61,7 +62,7 @@ function walletBus(m, reply){
     LS.set('sc:whist', h.slice(0, 40));
     if (r.go && r.wid === W.id) LS.set('sc:wgo', []);
     const bl = wbills(); let bch = false; (r.items || []).forEach(x => { if (x.bill && x.bill.wid === W.id){ const b = bl.find(y => y.id === x.bill.id); if (b && !b.paid){ b.paid = Date.now(); bch = true; } } }); if (bch) LS.set('sc:wbills', bl);
-    const used = (r.coupons || []).filter(c => c.off).map(c => c.id); if (used.length){ const c = wcpnAt(); used.forEach(id => c[id] = Date.now()); LS.set('sc:wcpn2', c); }
+    const used = (r.coupons || []).filter(c => c.off).map(c => c.id); if (used.length){ const c = wcpnAt(); used.forEach(id => c[id] = Date.now()); LS.set('sc:wcpn2', c); if (used.includes('K')) LS.set('sc:wkuji', Math.max(0, LS.get('sc:wkuji', 0) - 1)); }
     setTimeout(() => { SFX.chime(); toast('電子レシートが届きました', 3500); if (curScreen === 'wallet' && !$('#wpaid.on') && W.tab !== 'scan' && W.tab !== 'go') renderWallet(); if (W.tab === 'go') goDraw(); }, 3400);
   }
 }
@@ -260,7 +261,7 @@ function openAdmin(){
     <div class="rowa"><span class="lab">完了後に戻るまで</span><input id="aBack" type="number" min="3" max="30" value="${SET.back}" style="width:90px">秒</div>
     <div class="rowa"><span class="lab">接続番号（レジの番号）</span><input id="aPair" inputmode="numeric" maxlength="4" value="${pairCode()}" style="width:110px;font-size:24px;letter-spacing:.15em;text-align:center"><button class="btn blue" style="font-size:16px;padding:10px 14px" data-d="pairsave">変更して保存</button><small style="font-weight:700;color:#5d6b7a">ほかのレジで使われていない番号に変更できます</small></div>
     <div class="rowa"><span class="lab">ハンディスキャナー</span>レジの番号 <b style="font-size:28px;letter-spacing:.2em">${pairCode()}</b><span style="width:110px;display:inline-block">${qrSVG(url)}</span><small>ハンディスキャナー・お客さま用画面・店員端末は、この番号で接続します（ハンディスキャナーはQRコードでも接続できます）</small></div>
-    <div class="rowa"><span class="lab">まとめ買い割引</span><button class="btn gray" style="font-size:16px;padding:10px 14px" data-d="deals">まとめ買い割引の設定</button><small style="font-weight:700;color:#5d6b7a">「2個で200円」「3個買うと1個無料」など</small></div>
+    <div class="rowa"><span class="lab">まとめ買い割引</span><button class="btn gray" style="font-size:16px;padding:10px 14px" data-d="deals">まとめ買い割引の設定</button><button class="btn gray" style="font-size:16px;padding:10px 14px" data-d="extras">値引きシール・募金・くじ</button><small style="font-weight:700;color:#5d6b7a">「2個で200円」「3個買うと1個無料」など</small></div>
     <div class="rowa"><span class="lab">タバコの番号</span><button class="btn gray" style="font-size:16px;padding:10px 14px" data-d="tbc">番号ごとの名前と価格</button><small style="font-weight:700;color:#5d6b7a">有人レジで番号を入力して「タバコ」キー</small></div>
     <div class="rowa"><span class="lab">登録した商品</span><button class="btn gray" style="font-size:16px;padding:10px 14px" data-d="newp">商品を登録</button><button class="btn gray" style="font-size:16px;padding:10px 14px" data-d="print">バーコードを印刷</button></div>
     <div class="plist">${CUSTOM().map((p, i) => `<div><i>${art(p)}</i><span>${esc(p.name)}</span><code>${esc(p.code)}${(p.codes || []).length ? ` ほか${p.codes.length}こ` : ''}</code><span class="sp"></span><b class="yen">${yen(p.price)}</b><button class="tog" data-d="edit${i}">編集</button><button class="tog" data-d="del${i}">削除</button></div>`).join('') || '<div>まだありません（お手持ちの商品のバーコードを登録できます）</div>'}</div>
@@ -268,7 +269,7 @@ function openAdmin(){
     </div><div class="btns"><button class="btn green" data-d="close">閉じる</button></div>`, d => {
       SFX.tap();
       if (d === 'sound'){ SET.sound = !SET.sound; } else if (d === 'voice'){ SET.voice = !SET.voice; } else if (d.startsWith('zm')) SET.zoom = +d.slice(2); else if (d === 'pie') SET.posItemCam = 'environment'; else if (d === 'piu') SET.posItemCam = 'user'; else if (d === 'ppu') SET.posPayCam = 'user'; else if (d === 'ppe') SET.posPayCam = 'environment'; else if (d === 'pce') SET.posCpnCam = 'environment'; else if (d === 'pcu') SET.posCpnCam = 'user'; else if (d === 'mir1') SET.mirror = true; else if (d === 'mir0') SET.mirror = false; else if (d === 'camu') SET.cam = 'user'; else if (d === 'came') SET.cam = 'environment';
-      else if (d === 'upd'){ checkUpdate(true); return; } else if (d === 'pairsave'){ pairSave(); return; } else if (d === 'tbc'){ tobaccoDlg(); return; } else if (d === 'deals'){ dealsDlg(); return; } else if (d === 'ulog'){ updLog(0); return; } else if (d === 'bk'){ backupSave(); return; } else if (d === 'newp'){ regProdDlg('', () => openAdmin()); return; } else if (d === 'print'){ closeDlg(); renderPrint(); return; }
+      else if (d === 'upd'){ checkUpdate(true); return; } else if (d === 'pairsave'){ pairSave(); return; } else if (d === 'tbc'){ tobaccoDlg(); return; } else if (d === 'deals'){ dealsDlg(); return; } else if (d === 'extras'){ extrasDlg(); return; } else if (d === 'ulog'){ updLog(0); return; } else if (d === 'bk'){ backupSave(); return; } else if (d === 'newp'){ regProdDlg('', () => openAdmin()); return; } else if (d === 'print'){ closeDlg(); renderPrint(); return; }
       else if (d === 'mode'){ closeDlg(); renderMode(); return; } else if (d.startsWith('edit')){ const p = CUSTOM()[+d.slice(4)]; if (p) regProdDlg(p.code, () => openAdmin(), p); return; } else if (d.startsWith('del')){ const l = CUSTOM(); l.splice(+d.slice(3), 1); LS.set('sc:prods', l); }
       else if (d === 'close'){ SET.staff = (($('#aStaff').value || '').replace(/\D/g, '') + '0000').slice(0, 4); SET.store = ($('#aStore').value || 'なかよしマート').trim(); SET.regno = ($('#aReg').value || '01').trim(); SET.back = Math.max(3, Math.min(30, +$('#aBack').value || 5)); saveSet(); closeDlg(); if (curScreen === 'pos') renderPos(); else if (curScreen === 'scan') renderScan(); else renderStart(); return; }
       saveSet(); draw();
