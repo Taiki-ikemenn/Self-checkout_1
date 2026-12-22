@@ -619,3 +619,7 @@ body.kiosk .hdr .netinfo{display:none}
 .pcs{border-radius:999px;padding:4px 14px;font-weight:900;font-size:18px}.pcs.ok{background:#e6f6ec;color:#0b6b3a}.pcs.low{background:#fff4d6;color:#b26a00}.pcs.out{background:#fde8e6;color:#c0392b}
 @media (max-width:800px){.pcbody{grid-template-columns:1fr;grid-template-rows:40vh 1fr}.pcprice b{font-size:60px}}
 .pdepts{grid-template-columns:repeat(5,1fr)}.pd{font-size:14px;padding:9px 1px}
+/* v2.3.1 モード選択をスクロールできるように */
+#mode .main{min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;align-content:start;touch-action:pan-y}
+@media (max-height:900px),(max-width:900px){#mode .main{padding:16px;gap:12px}}
+@media (max-width:600px){#mode .main{grid-template-columns:repeat(2,1fr);padding:12px calc(12px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}#mode .main button{padding:12px 6px;font-size:17px;gap:6px;border-radius:16px}#mode .main button svg{width:44px;height:44px}#mode .main button small{font-size:12px}}
