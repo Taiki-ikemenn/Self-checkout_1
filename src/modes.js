@@ -211,6 +211,31 @@ document.addEventListener('change', e => {
   rdr.readAsText(f);
 });
 /* ===================== 設定（店名を 2回タップ） ===================== */
+/* 接続番号の変更（ほかのレジで使われていないか確認してから） */
+async function pairSave(){
+  const nv = ($('#aPair').value || '').trim(), old = pairCode();
+  if (!/^\d{4}$/.test(nv)){ SFX.err(); toast('4桁の数字を入力してください'); return; }
+  if (nv === old){ toast('同じ番号です'); return; }
+  const b = $('[data-d="pairsave"]'); if (b){ b.disabled = true; b.textContent = '確認しています…'; }
+  const online = await busReady(5000);
+  const used = online ? await busReq('reg/' + nv, {t:'hello'}, 3500) : null;
+  if (used){ SFX.err(); toast(`接続番号 ${nv} は、ほかのレジ（${used.store} レジ ${used.regno}）で使われています`, 4000); openAdmin(); return; }
+  if (!online && !(await ask('インターネットに接続していないため、ほかのレジで使われているか確認できません。変更しますか？', '変更する', 'キャンセル'))){ openAdmin(); return; }
+  const live = !!BUS.subs['reg/' + old];
+  busUnsub('reg/' + old); LS.set('sc:pair', nv);
+  if (live){ busSub('reg/' + nv, regBus); REG_LAST = ''; }
+  SFX.ok(); toast(`接続番号を ${nv} に変更して保存しました。もう1台では新しい番号を入力してください`, 4000); openAdmin();
+  $$('.netinfo b').forEach(e => { if (e.textContent === old) e.textContent = nv; });
+}
+/* 設定の入力は その場で保存 */
+document.addEventListener('change', e => {
+  const id = e.target.id; if (!['aStore', 'aReg', 'aStaff', 'aBack'].includes(id)) return;
+  if (id === 'aStore') SET.store = (e.target.value || 'なかよしマート').trim().slice(0, 16);
+  if (id === 'aReg') SET.regno = (e.target.value || '01').trim().slice(0, 3);
+  if (id === 'aStaff') SET.staff = ((e.target.value || '').replace(/\D/g, '') + '0000').slice(0, 4);
+  if (id === 'aBack') SET.back = Math.max(3, Math.min(30, +e.target.value || 5));
+  saveSet(); toast('保存しました');
+});
 const pairCode = () => { let c = LS.get('sc:pair', ''); if (!/^\d{4}$/.test(c)){ c = String(1000 + Math.floor(Math.random() * 9000)); LS.set('sc:pair', c); } return c; };
 let tapT = 0;
 document.addEventListener('pointerup', e => { if (!e.target.closest('[data-logo]')) return; const now = Date.now(); if (now - tapT < 450){ tapT = 0; SFX.ok(); openAdmin(); } else tapT = now; });
@@ -229,6 +254,7 @@ function openAdmin(){
     <div class="rowa"><span class="lab">お店の名前</span><input id="aStore" value="${esc(SET.store)}" maxlength="16"><span class="lab" style="min-width:auto">レジ番号</span><input id="aReg" value="${esc(SET.regno)}" maxlength="3" style="width:70px"></div>
     <div class="rowa"><span class="lab">店員番号（4桁）</span><input id="aStaff" inputmode="numeric" maxlength="4" value="${esc(SET.staff || '0000')}" style="width:110px"><small style="font-weight:700;color:#5d6b7a">「店員を呼ぶ」→「店員の方はこちら」で使用します</small></div>
     <div class="rowa"><span class="lab">完了後に戻るまで</span><input id="aBack" type="number" min="3" max="30" value="${SET.back}" style="width:90px">秒</div>
+    <div class="rowa"><span class="lab">接続番号（レジの番号）</span><input id="aPair" inputmode="numeric" maxlength="4" value="${pairCode()}" style="width:110px;font-size:24px;letter-spacing:.15em;text-align:center"><button class="btn blue" style="font-size:16px;padding:10px 14px" data-d="pairsave">変更して保存</button><small style="font-weight:700;color:#5d6b7a">ほかのレジで使われていない番号に変更できます</small></div>
     <div class="rowa"><span class="lab">ハンディスキャナー</span>レジの番号 <b style="font-size:28px;letter-spacing:.2em">${pairCode()}</b><span style="width:110px;display:inline-block">${qrSVG(url)}</span><small>ハンディスキャナー・お客さま用画面・店員端末は、この番号で接続します（ハンディスキャナーはQRコードでも接続できます）</small></div>
     <div class="rowa"><span class="lab">タバコの番号</span><button class="btn gray" style="font-size:16px;padding:10px 14px" data-d="tbc">番号ごとの名前と価格</button><small style="font-weight:700;color:#5d6b7a">有人レジで番号を入力して「タバコ」キー</small></div>
     <div class="rowa"><span class="lab">登録した商品</span><button class="btn gray" style="font-size:16px;padding:10px 14px" data-d="newp">商品を登録</button><button class="btn gray" style="font-size:16px;padding:10px 14px" data-d="print">バーコードを印刷</button></div>
@@ -237,7 +263,7 @@ function openAdmin(){
     </div><div class="btns"><button class="btn green" data-d="close">閉じる</button></div>`, d => {
       SFX.tap();
       if (d === 'sound'){ SET.sound = !SET.sound; } else if (d === 'voice'){ SET.voice = !SET.voice; } else if (d.startsWith('zm')) SET.zoom = +d.slice(2); else if (d === 'pie') SET.posItemCam = 'environment'; else if (d === 'piu') SET.posItemCam = 'user'; else if (d === 'ppu') SET.posPayCam = 'user'; else if (d === 'ppe') SET.posPayCam = 'environment'; else if (d === 'pce') SET.posCpnCam = 'environment'; else if (d === 'pcu') SET.posCpnCam = 'user'; else if (d === 'mir1') SET.mirror = true; else if (d === 'mir0') SET.mirror = false; else if (d === 'camu') SET.cam = 'user'; else if (d === 'came') SET.cam = 'environment';
-      else if (d === 'upd'){ checkUpdate(true); return; } else if (d === 'tbc'){ tobaccoDlg(); return; } else if (d === 'ulog'){ updLog(0); return; } else if (d === 'bk'){ backupSave(); return; } else if (d === 'newp'){ regProdDlg('', () => openAdmin()); return; } else if (d === 'print'){ closeDlg(); renderPrint(); return; }
+      else if (d === 'upd'){ checkUpdate(true); return; } else if (d === 'pairsave'){ pairSave(); return; } else if (d === 'tbc'){ tobaccoDlg(); return; } else if (d === 'ulog'){ updLog(0); return; } else if (d === 'bk'){ backupSave(); return; } else if (d === 'newp'){ regProdDlg('', () => openAdmin()); return; } else if (d === 'print'){ closeDlg(); renderPrint(); return; }
       else if (d === 'mode'){ closeDlg(); renderMode(); return; } else if (d.startsWith('edit')){ const p = CUSTOM()[+d.slice(4)]; if (p) regProdDlg(p.code, () => openAdmin(), p); return; } else if (d.startsWith('del')){ const l = CUSTOM(); l.splice(+d.slice(3), 1); LS.set('sc:prods', l); }
       else if (d === 'close'){ SET.staff = (($('#aStaff').value || '').replace(/\D/g, '') + '0000').slice(0, 4); SET.store = ($('#aStore').value || 'なかよしマート').trim(); SET.regno = ($('#aReg').value || '01').trim(); SET.back = Math.max(3, Math.min(30, +$('#aBack').value || 5)); saveSet(); closeDlg(); if (curScreen === 'pos') renderPos(); else if (curScreen === 'scan') renderScan(); else renderStart(); return; }
       saveSet(); draw();
