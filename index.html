@@ -664,6 +664,8 @@ body.kiosk .hdr .netinfo{display:none}
 .cam.handy .camoff{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;text-align:center;padding:10px}
 .cam.handy .camoff svg{width:64px;height:64px}.cam.handy .camoff span{font-size:20px;font-weight:900}.cam.handy .camoff small{font-weight:700;opacity:.9}
 .sideb .btn.orange{flex-direction:column;gap:2px;line-height:1.25}.sideb .btn.orange small{white-space:nowrap}.sideb .btn.orange small br{display:none}
+.sideb{grid-template-columns:1.3fr 1fr 1fr}.sideb .btn.tbcb{background:#5a6470;color:#fff;border-color:#5a6470;flex-direction:column;gap:2px}.sideb .btn.tbcb small{white-space:nowrap}
+.sideb .btn{font-size:16px;padding:12px 6px}.sideb .btn.gray{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -688,8 +690,8 @@ body.kiosk .hdr .netinfo{display:none}
 <div id="ov"></div><div id="toast"></div><div id="upd"></div>
 <script>
 /* ===================== 絵・商品・お金 ===================== */
-const VERSION = '2.4.1';
-const NOTES = [["2.4.1", "2026-12-22", "品出し・棚卸しの在庫一覧に、登録した商品だけを表示するようにしました。"], ["2.4.0", "2026-12-22", "ネット予約を追加しました。スマートフォンで商品を選んで予約し、後日レジで予約バーコードをかざすか予約番号を入力すると、予約内容が読み込まれてお支払いいただけます。ハンディスキャナーが接続されているあいだは、レジの画面のカメラを使わないようにしました。"], ["2.3.2", "2026-12-22", "設定で接続番号（レジの番号）を変更できるようにしました。ほかのレジで使われている番号には変更できません。お店の名前・レジ番号などの設定は、入力した時点で保存されるようにしました。"], ["2.3.1", "2026-12-22", "スマートフォンでモード選択の画面がスクロールできなかった不具合を修正しました。"], ["2.3.0", "2026-12-22", "プライスチェッカーを追加しました。有人レジに予約受付（どの商品でも予約でき、前払い・受け取り時払いを選べます）と、返品・取消を追加しました。年齢確認が必要な商品に対応しました。有人レジのお支払い画面で、カメラの枠が灰色に表示される問題を修正しました。有人レジで、番号を入力して「タバコ」キーを押すとタバコを登録できるようにしました（年齢確認つき）。"], ["2.2.0", "2026-12-22", "有人レジで公共料金と宅配便を受け付けられるようにしました。払込票はなかよしペイに届き、レジで読み取ると現金でお支払いいただけます。宅配便はサイズ・地域・お届け日時を選んで受け付け、レシートにお問い合わせ番号が表示されます。"], ["2.1.0", "2026-12-22", "セミセルフ精算機を追加しました。有人レジで「精算機」を選ぶと、お会計番号で精算機からお支払いいただけます。品出し・棚卸しを追加しました。在庫はレジに保存され、売れると自動で減ります。"], ["2.0.1", "2026-12-22", "なかよしペイでチャージできなかった不具合を修正しました。ミニゲームで複数のプレイヤーを登録できるようにし、ニックネームを変更してもほかのプレイヤーには影響しないようにしました。"], ["2.0.0", "2026-12-22", "正式版です。有人レジの商品読み取りを前のカメラにし、クーポンは「クーポン」キーから後ろのカメラで読み取るようにしました。レジ袋の項目をなくしました。アイコンを食品のデザインに変更し、ホーム画面に追加したときのアイコンにも対応しました。設定にバックアップとアップデート履歴を追加しました。"], ["1.7.0β", "2026-12-22", "有人レジを追加しました（担当者ログイン、テンキー、小計・お預り、部門キー、ドロアー、レジ締め）。お客さま用画面をスマートフォンに対応しました。"], ["1.6.0β", "2026-12-22", "ポイント機能をなくしました。画面の文章を、実際のレジと同じていねいな表現にそろえました。"], ["1.5.0β", "2026-12-22", "ミニゲーム（スキャン競争、カードスライド競争、商品探し）を追加しました。ニックネームとランキングに対応しました。設定はお店の名前を2回タップして開くようにしました。"], ["1.4.2β", "2026-12-21", "クーポンを1分に1回ご利用いただけるようにしました。"], ["1.4.1β", "2026-12-21", "もう1台のクレジットカードは、なかよしペイでカードを上にスワイプしてお支払いいただけるようにしました。"], ["1.4.0β", "2026-12-21", "なかよしGOを追加しました。お買い物中にスキャンし、レジではQRコードをかざしてお支払いいただけます。"], ["1.3.1β", "2026-12-21", "なかよしペイにスキャナーを追加しました。"], ["1.3.0β", "2026-12-21", "もう1台との接続をFirebaseに対応しました。店員端末、お客さま用画面、売上の記録、電子レシート、クーポン、特売のリモート設定、商品のバーコード複数登録と編集を追加しました。"], ["1.2.0β", "2026-12-21", "バーコードの読み取り性能を向上しました。印刷用の商品カードを大きくしました。"], ["1.1.0β", "2026-12-21", "呼び出しランプと店員メニュー、最初の画面の広告、毎日変わる特売を追加しました。"], ["1.0.3β", "2026-12-21", "バーコードを読み取りやすくしました。カメラの左右反転と音量の設定を追加しました。"], ["1.0.2β", "2026-12-21", "商品登録の絵に、写真・画像と、食品以外の絵を追加しました。"], ["1.0.1β", "2026-12-21", "iPadのSafariで「お会計へ進む」ボタンが隠れていた不具合を修正しました。"], ["1.0.0β", "2026-12-21", "最初のベータ版です。"]];
+const VERSION = '2.4.2';
+const NOTES = [["2.4.2", "2026-12-22", "セルフレジでもタバコを番号で購入できるようにしました（店員による年齢確認が必要です）。"], ["2.4.1", "2026-12-22", "品出し・棚卸しの在庫一覧に、登録した商品だけを表示するようにしました。"], ["2.4.0", "2026-12-22", "ネット予約を追加しました。スマートフォンで商品を選んで予約し、後日レジで予約バーコードをかざすか予約番号を入力すると、予約内容が読み込まれてお支払いいただけます。ハンディスキャナーが接続されているあいだは、レジの画面のカメラを使わないようにしました。"], ["2.3.2", "2026-12-22", "設定で接続番号（レジの番号）を変更できるようにしました。ほかのレジで使われている番号には変更できません。お店の名前・レジ番号などの設定は、入力した時点で保存されるようにしました。"], ["2.3.1", "2026-12-22", "スマートフォンでモード選択の画面がスクロールできなかった不具合を修正しました。"], ["2.3.0", "2026-12-22", "プライスチェッカーを追加しました。有人レジに予約受付（どの商品でも予約でき、前払い・受け取り時払いを選べます）と、返品・取消を追加しました。年齢確認が必要な商品に対応しました。有人レジのお支払い画面で、カメラの枠が灰色に表示される問題を修正しました。有人レジで、番号を入力して「タバコ」キーを押すとタバコを登録できるようにしました（年齢確認つき）。"], ["2.2.0", "2026-12-22", "有人レジで公共料金と宅配便を受け付けられるようにしました。払込票はなかよしペイに届き、レジで読み取ると現金でお支払いいただけます。宅配便はサイズ・地域・お届け日時を選んで受け付け、レシートにお問い合わせ番号が表示されます。"], ["2.1.0", "2026-12-22", "セミセルフ精算機を追加しました。有人レジで「精算機」を選ぶと、お会計番号で精算機からお支払いいただけます。品出し・棚卸しを追加しました。在庫はレジに保存され、売れると自動で減ります。"], ["2.0.1", "2026-12-22", "なかよしペイでチャージできなかった不具合を修正しました。ミニゲームで複数のプレイヤーを登録できるようにし、ニックネームを変更してもほかのプレイヤーには影響しないようにしました。"], ["2.0.0", "2026-12-22", "正式版です。有人レジの商品読み取りを前のカメラにし、クーポンは「クーポン」キーから後ろのカメラで読み取るようにしました。レジ袋の項目をなくしました。アイコンを食品のデザインに変更し、ホーム画面に追加したときのアイコンにも対応しました。設定にバックアップとアップデート履歴を追加しました。"], ["1.7.0β", "2026-12-22", "有人レジを追加しました（担当者ログイン、テンキー、小計・お預り、部門キー、ドロアー、レジ締め）。お客さま用画面をスマートフォンに対応しました。"], ["1.6.0β", "2026-12-22", "ポイント機能をなくしました。画面の文章を、実際のレジと同じていねいな表現にそろえました。"], ["1.5.0β", "2026-12-22", "ミニゲーム（スキャン競争、カードスライド競争、商品探し）を追加しました。ニックネームとランキングに対応しました。設定はお店の名前を2回タップして開くようにしました。"], ["1.4.2β", "2026-12-21", "クーポンを1分に1回ご利用いただけるようにしました。"], ["1.4.1β", "2026-12-21", "もう1台のクレジットカードは、なかよしペイでカードを上にスワイプしてお支払いいただけるようにしました。"], ["1.4.0β", "2026-12-21", "なかよしGOを追加しました。お買い物中にスキャンし、レジではQRコードをかざしてお支払いいただけます。"], ["1.3.1β", "2026-12-21", "なかよしペイにスキャナーを追加しました。"], ["1.3.0β", "2026-12-21", "もう1台との接続をFirebaseに対応しました。店員端末、お客さま用画面、売上の記録、電子レシート、クーポン、特売のリモート設定、商品のバーコード複数登録と編集を追加しました。"], ["1.2.0β", "2026-12-21", "バーコードの読み取り性能を向上しました。印刷用の商品カードを大きくしました。"], ["1.1.0β", "2026-12-21", "呼び出しランプと店員メニュー、最初の画面の広告、毎日変わる特売を追加しました。"], ["1.0.3β", "2026-12-21", "バーコードを読み取りやすくしました。カメラの左右反転と音量の設定を追加しました。"], ["1.0.2β", "2026-12-21", "商品登録の絵に、写真・画像と、食品以外の絵を追加しました。"], ["1.0.1β", "2026-12-21", "iPadのSafariで「お会計へ進む」ボタンが隠れていた不具合を修正しました。"], ["1.0.0β", "2026-12-21", "最初のベータ版です。"]];
 /* ロゴ：かごに入った りんご・にんじん・パン */
 const LOGO_INNER = '<path d="M22.5 4.5l6.5 13-5.5 2.2z" fill="#ff8a1f" stroke="#c95f00" stroke-width="1"/><path d="M23 5q-1-3 1.5-3.5M23.5 4.6q2-2.6 4-1" fill="none" stroke="#2f9a3f" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="29.5" cy="15" rx="6.5" ry="4" transform="rotate(-25 29.5 15)" fill="#e0a85a" stroke="#a8692a" stroke-width="1"/><path d="M26.5 14.5l1.5 2.5M29.5 13l1.5 2.5M32.5 11.8l1.2 2.2" stroke="#a8692a" stroke-width="1" stroke-linecap="round"/><circle cx="13" cy="14.5" r="6.5" fill="#e8343a"/><path d="M13 8.5q.5-3 2.5-4" fill="none" stroke="#6b3d1e" stroke-width="1.6" stroke-linecap="round"/><path d="M14 8q3.5-2.5 5.5 0q-3 1.5-5.5 0z" fill="#3fb35a"/><circle cx="10.5" cy="12.5" r="1.6" fill="#fff" opacity=".6"/><path d="M4 19h32l-3.2 14.5a3 3 0 0 1-2.9 2.3H10.1a3 3 0 0 1-2.9-2.3z" fill="#13a05a"/><path d="M3 18.2h34" stroke="#0b7a42" stroke-width="2.6" stroke-linecap="round"/><path d="M13 23.5v8M20 23.5v8M27 23.5v8" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>';
 const sv = (vb, body) => `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
@@ -1094,7 +1096,7 @@ function renderScan(){
     <div class="sidep"><div class="guide" id="guide">${IC.scan()}<span>商品のバーコードをスキャナーにかざしてください<small>20〜30cm離して、ゆっくりかざしてください</small></span></div>
       <div class="cam" id="camw"><div id="reader" class="reader"></div><div class="laser"></div><span class="camlabel">スキャナー</span><button class="cantread" data-go="pick">読み取れない場合はこちら</button><div class="camoff" id="camoff"><span>カメラを準備しています…</span></div></div>
       <div class="totalbox"><div class="r"><span>点数</span><b class="yen" id="cnt">0点</b></div><div class="big"><span>合計（税込）</span><b class="yen" id="tot">¥0</b></div></div>
-      <div class="sideb"><button class="btn orange" data-go="loose">バーコードのない商品<small>野菜・果物<br>パンなど</small></button><button class="btn gray" data-go="cancel">お会計を中止</button>
+      <div class="sideb"><button class="btn orange" data-go="loose">バーコードのない商品<small>野菜・果物<br>パンなど</small></button><button class="btn tbcb" data-go="tbc">タバコ<small>番号で選択</small></button><button class="btn gray" data-go="cancel">お会計を中止</button>
         <button class="btn green full" data-go="checkout" id="ckbtn">お会計へ進む</button></div></div></div>`;
   show('scan'); drawRows(); startScanCam();
   say('商品のバーコードを、スキャナーにかざしてください');
@@ -1338,6 +1340,20 @@ function staffLogin(){
     });
   draw();
 }
+/* タバコ（番号を入力） */
+function selfTobaccoDlg(){
+  let v = '';
+  const draw = () => dialog(`<h2>タバコの番号を入力してください</h2><p>棚に表示されている番号を入力してください。年齢確認のため、店員が確認いたします。</p>
+    <div class="plcd" style="max-width:300px;margin:0 auto"><small>番号</small><b>${v || '—'}</b></div>
+    <div class="spad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', 'OK'].map(k => `<button data-d="k${k}" class="${k === 'OK' ? 'ok' : k === 'C' ? 'c' : ''}">${k === 'C' ? 'クリア' : k}</button>`).join('')}</div>
+    <div class="btns"><button class="btn gray" data-d="x">戻る</button></div>`, d => {
+      SFX.tap(); if (d === 'x'){ closeDlg(); return; }
+      const k = d.slice(1);
+      if (k === 'C') v = ''; else if (k === 'OK'){ if (!+v){ SFX.err(); return; } const it = tbcItem(+v); closeDlg(); addProd(it, 1); say(`${it.name}ですね`); if (!R.ageOK) setTimeout(selfAgeAsk, 300); return; } else if (v.length < 3) v += k;
+      draw();
+    });
+  draw();
+}
 function selfAgeAsk(){
   if (!ageWait()) return;
   say('年齢確認が必要な商品です。店員をお呼びしています');
@@ -1389,7 +1405,7 @@ document.addEventListener('click', e => {
   const t = e.target;
   if (t.closest('[data-call]')){ callStaff(); return; }
   const go = t.closest('[data-go]'); if (go){ SFX.tap(); const g = go.dataset.go;
-    if (g === 'resv'){ if (curScreen === 'start') renderScan(); selfResvDlg(); } else if (g === 'scan') renderScan(); else if (g === 'loose') looseDlg(); else if (g === 'checkout') checkout(); else if (g === 'back2scan'){ if (KIOSK.on) renderKiosk(); else renderScan(); }
+    if (g === 'tbc'){ selfTobaccoDlg(); } else if (g === 'resv'){ if (curScreen === 'start') renderScan(); selfResvDlg(); } else if (g === 'scan') renderScan(); else if (g === 'loose') looseDlg(); else if (g === 'checkout') checkout(); else if (g === 'back2scan'){ if (KIOSK.on) renderKiosk(); else renderScan(); }
     else if (g === 'camretry') startScanCam(); else if (g === 'pick') pickDlg(); else if (g === 'method'){ if (R.pay && R.pay.kind === 'cash' && R.pay.paid && !R.pay.lock){ toast(`${yen(R.pay.paid)} をお返しします`); SFX.coin(); } renderMethod(); }
     else if (g === 'cancel'){ ask('お会計を中止しますか？', '中止する', '続ける').then(y => { if (y) renderStart(); }); }
     else if (g === 'cardcam'){ $('#cpick').innerHTML = `<div class="cam ok" id="cardcamw" style="width:300px"><div id="creader" class="reader"></div><div class="laser"></div><span class="camlabel">カードをかざす</span></div><small style="font-weight:800;color:#33475b">もう1台の「お財布アプリ」→「カード」のコードをかざす</small>`;

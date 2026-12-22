@@ -645,3 +645,5 @@ body.kiosk .hdr .netinfo{display:none}
 .cam.handy .camoff{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;text-align:center;padding:10px}
 .cam.handy .camoff svg{width:64px;height:64px}.cam.handy .camoff span{font-size:20px;font-weight:900}.cam.handy .camoff small{font-weight:700;opacity:.9}
 .sideb .btn.orange{flex-direction:column;gap:2px;line-height:1.25}.sideb .btn.orange small{white-space:nowrap}.sideb .btn.orange small br{display:none}
+.sideb{grid-template-columns:1.3fr 1fr 1fr}.sideb .btn.tbcb{background:#5a6470;color:#fff;border-color:#5a6470;flex-direction:column;gap:2px}.sideb .btn.tbcb small{white-space:nowrap}
+.sideb .btn{font-size:16px;padding:12px 6px}.sideb .btn.gray{white-space:nowrap}

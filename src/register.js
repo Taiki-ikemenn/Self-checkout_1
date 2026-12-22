@@ -66,7 +66,7 @@ function renderScan(){
     <div class="sidep"><div class="guide" id="guide">${IC.scan()}<span>商品のバーコードをスキャナーにかざしてください<small>20〜30cm離して、ゆっくりかざしてください</small></span></div>
       <div class="cam" id="camw"><div id="reader" class="reader"></div><div class="laser"></div><span class="camlabel">スキャナー</span><button class="cantread" data-go="pick">読み取れない場合はこちら</button><div class="camoff" id="camoff"><span>カメラを準備しています…</span></div></div>
       <div class="totalbox"><div class="r"><span>点数</span><b class="yen" id="cnt">0点</b></div><div class="big"><span>合計（税込）</span><b class="yen" id="tot">¥0</b></div></div>
-      <div class="sideb"><button class="btn orange" data-go="loose">バーコードのない商品<small>野菜・果物<br>パンなど</small></button><button class="btn gray" data-go="cancel">お会計を中止</button>
+      <div class="sideb"><button class="btn orange" data-go="loose">バーコードのない商品<small>野菜・果物<br>パンなど</small></button><button class="btn tbcb" data-go="tbc">タバコ<small>番号で選択</small></button><button class="btn gray" data-go="cancel">お会計を中止</button>
         <button class="btn green full" data-go="checkout" id="ckbtn">お会計へ進む</button></div></div></div>`;
   show('scan'); drawRows(); startScanCam();
   say('商品のバーコードを、スキャナーにかざしてください');
@@ -310,6 +310,20 @@ function staffLogin(){
     });
   draw();
 }
+/* タバコ（番号を入力） */
+function selfTobaccoDlg(){
+  let v = '';
+  const draw = () => dialog(`<h2>タバコの番号を入力してください</h2><p>棚に表示されている番号を入力してください。年齢確認のため、店員が確認いたします。</p>
+    <div class="plcd" style="max-width:300px;margin:0 auto"><small>番号</small><b>${v || '—'}</b></div>
+    <div class="spad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', 'OK'].map(k => `<button data-d="k${k}" class="${k === 'OK' ? 'ok' : k === 'C' ? 'c' : ''}">${k === 'C' ? 'クリア' : k}</button>`).join('')}</div>
+    <div class="btns"><button class="btn gray" data-d="x">戻る</button></div>`, d => {
+      SFX.tap(); if (d === 'x'){ closeDlg(); return; }
+      const k = d.slice(1);
+      if (k === 'C') v = ''; else if (k === 'OK'){ if (!+v){ SFX.err(); return; } const it = tbcItem(+v); closeDlg(); addProd(it, 1); say(`${it.name}ですね`); if (!R.ageOK) setTimeout(selfAgeAsk, 300); return; } else if (v.length < 3) v += k;
+      draw();
+    });
+  draw();
+}
 function selfAgeAsk(){
   if (!ageWait()) return;
   say('年齢確認が必要な商品です。店員をお呼びしています');
@@ -361,7 +375,7 @@ document.addEventListener('click', e => {
   const t = e.target;
   if (t.closest('[data-call]')){ callStaff(); return; }
   const go = t.closest('[data-go]'); if (go){ SFX.tap(); const g = go.dataset.go;
-    if (g === 'resv'){ if (curScreen === 'start') renderScan(); selfResvDlg(); } else if (g === 'scan') renderScan(); else if (g === 'loose') looseDlg(); else if (g === 'checkout') checkout(); else if (g === 'back2scan'){ if (KIOSK.on) renderKiosk(); else renderScan(); }
+    if (g === 'tbc'){ selfTobaccoDlg(); } else if (g === 'resv'){ if (curScreen === 'start') renderScan(); selfResvDlg(); } else if (g === 'scan') renderScan(); else if (g === 'loose') looseDlg(); else if (g === 'checkout') checkout(); else if (g === 'back2scan'){ if (KIOSK.on) renderKiosk(); else renderScan(); }
     else if (g === 'camretry') startScanCam(); else if (g === 'pick') pickDlg(); else if (g === 'method'){ if (R.pay && R.pay.kind === 'cash' && R.pay.paid && !R.pay.lock){ toast(`${yen(R.pay.paid)} をお返しします`); SFX.coin(); } renderMethod(); }
     else if (g === 'cancel'){ ask('お会計を中止しますか？', '中止する', '続ける').then(y => { if (y) renderStart(); }); }
     else if (g === 'cardcam'){ $('#cpick').innerHTML = `<div class="cam ok" id="cardcamw" style="width:300px"><div id="creader" class="reader"></div><div class="laser"></div><span class="camlabel">カードをかざす</span></div><small style="font-weight:800;color:#33475b">もう1台の「お財布アプリ」→「カード」のコードをかざす</small>`;
