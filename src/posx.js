@@ -117,5 +117,5 @@ function posDoReturn(r, sel, refund){
   if (r.wid){ if (r.kind === 'QRコード決済') busPub('w/' + r.wid, {t:'refund', amount:refund, store:SET.store, kind:r.kind}); busPub('w/' + r.wid, {t:'receipt', rec}); }
   SFX.ok(); say(`${refund}円をご返金いたします`);
   dialog(`<div class="recwrap">${receiptHTML(rec)}</div><p style="text-align:center;font-weight:800">${r.kind === '現金' ? `現金 ${yen(refund)} をお返しください` : `${esc(r.kind)} で ${yen(refund)} を返金しました`}</p><div class="btns"><button class="btn green" data-d="ok">完了</button></div>`, () => { closeDlg(); const dr = $('#drawer'); if (dr) dr.classList.remove('open'); posMsg(`返品が完了しました（返金 ${yen(refund)}）`); });
-  if (r.kind === '現金') posDrawer(refund);
+  if (r.kind === '現金') posDrawer(refund, 'ご返金');
 }

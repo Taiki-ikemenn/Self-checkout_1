@@ -647,3 +647,40 @@ body.kiosk .hdr .netinfo{display:none}
 .sideb .btn.orange{flex-direction:column;gap:2px;line-height:1.25}.sideb .btn.orange small{white-space:nowrap}.sideb .btn.orange small br{display:none}
 .sideb{grid-template-columns:1.3fr 1fr 1fr}.sideb .btn.tbcb{background:#5a6470;color:#fff;border-color:#5a6470;flex-direction:column;gap:2px}.sideb .btn.tbcb small{white-space:nowrap}
 .sideb .btn{font-size:16px;padding:12px 6px}.sideb .btn.gray{white-space:nowrap}
+
+/* v2.5.0 */
+.methods{grid-template-columns:repeat(4,1fr)}
+.pmeth{grid-template-columns:repeat(5,1fr)}.pm{font-size:14px;padding:12px 2px}
+.row.deal{background:#eef9f1}.row.deal i{color:#13a05a}.row.deal .am{color:#13a05a}.row.deal .nm small{color:#0b6b3a}
+.icwrap{flex:1;display:flex;align-items:center;justify-content:center;gap:40px;padding:16px;flex-wrap:wrap}
+.icreader{width:240px;height:240px;border-radius:28px;background:linear-gradient(180deg,#2c333b,#1a1f25);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#9fe6c1;box-shadow:0 10px 24px rgba(0,0,0,.3);position:relative}
+.icreader b{font-size:56px;font-weight:900;letter-spacing:.08em}.icreader small{font-weight:800}
+.icreader .icl{position:absolute;inset:14px;border-radius:20px;border:3px solid #1aa36b;box-shadow:0 0 18px #1aa36b inset;animation:icpulse 1.6s ease-in-out infinite}
+.icreader.hot,.icreader.hit{background:linear-gradient(180deg,#1aa36b,#0b6b3a);color:#fff}
+@keyframes icpulse{50%{opacity:.35}}
+.icside{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:260px;text-align:center}.icside small{font-weight:800;color:#33475b}
+.iccard{width:200px;cursor:grab;touch-action:none}.iccard svg{width:100%;height:auto;display:block;filter:drop-shadow(0 6px 8px rgba(0,0,0,.3))}
+.ictab{width:min(380px,100%);display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.iccard2{width:100%;cursor:pointer;transition:transform .25s}.iccard2 svg{width:100%;height:auto;display:block;filter:drop-shadow(0 8px 12px rgba(0,0,0,.25))}
+.iccard2.touch{transform:translateY(-30px) scale(.96)}
+.icbal{font-weight:800}.icbal b{font-size:26px}.ictab p{font-weight:800;color:var(--sub);margin:0}
+.drawer{height:auto;min-height:0;padding:14px}
+.cm{display:flex;flex-direction:column;gap:10px;color:#fff;width:100%}
+.cmh{display:flex;align-items:baseline;gap:12px}.cmh b{font-size:20px}.cmh span{font-weight:800;opacity:.8}.cmh em{font-style:normal;margin-left:auto;font-size:40px;font-weight:900;color:#7af0a8}
+.cmbody{display:grid;grid-template-columns:1fr 1.4fr;gap:12px}
+.cmbill,.cmtray{background:#1a1f25;border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}.cmbill small,.cmtray small{font-weight:800;opacity:.7}.cmbill p,.cmtray p{margin:0;opacity:.6}
+.cmrow{display:flex;align-items:center;gap:8px}.cmrow svg{width:96px;height:auto}.cmrow b{font-size:20px}
+.cmcoins{display:flex;flex-wrap:wrap;gap:4px;min-height:44px}.cmc{width:36px;animation:cmdrop .45s cubic-bezier(.3,1.5,.5,1) both}.cmc svg{width:100%;height:auto;display:block}
+@keyframes cmdrop{0%{transform:translateY(-60px);opacity:0}100%{transform:none;opacity:1}}
+.cmlist{font-weight:800;font-size:14px;opacity:.85}
+.cm .btn{align-self:flex-end;padding:10px 18px;font-size:16px}
+.pdb{display:grid;grid-template-columns:1fr 2fr;gap:8px}.pdb .btn{padding:16px;font-size:20px}
+.ryb{margin:6px auto 0;padding:10px 18px;font-size:17px}
+.ryoshu{width:min(460px,90vw);background:#fff;border:2px solid #333;padding:20px 24px;font-family:inherit;color:#222}
+.ryoshu h2{text-align:center;letter-spacing:.6em;margin:0 0 14px;font-size:28px}
+.ryto{border-bottom:2px solid #333;padding-bottom:4px;font-size:20px}.ryto b{font-size:24px}
+.ryamt{margin:16px 0;display:flex;align-items:baseline;gap:14px;background:#f2f2f2;padding:10px 14px}.ryamt span{font-weight:800}.ryamt b{font-size:34px;font-weight:900}
+.rytd{font-weight:700;line-height:1.8}
+.ryft{display:flex;justify-content:space-between;align-items:flex-end;margin-top:16px;font-weight:700;font-size:14px;gap:10px}
+.rystamp{border:3px solid #d93025;color:#d93025;border-radius:50%;width:58px;height:58px;display:grid;place-items:center;font-weight:900;transform:rotate(-12deg)}
+.sideb .full{font-size:26px;padding:14px}.method .micic{width:140px;display:block}.method .micic svg{width:100%;height:auto}

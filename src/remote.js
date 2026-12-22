@@ -56,7 +56,7 @@ function receiptHTML(r){
   const d = new Date(r.at), two = n => String(n).padStart(2, '0');
   const lines = r.items.map(x => x.orig ? `<div class="ln"><span>${esc(x.name)}${x.q > 1 ? ` ×${x.q}` : ''}</span><span>${yen(x.orig * x.q)}</span></div><div class="ln disc"><span>　割引 ${esc(x.sale)}</span><span>-${yen((x.orig - x.price) * x.q)}</span></div>` : `<div class="ln"><span>${esc(x.name)}${x.q > 1 ? ` ×${x.q}` : ''}</span><span>${yen(x.price * x.q)}</span></div>`).join('')
     + (r.bag ? `<div class="ln"><span>${esc(r.bag.name)}</span><span>${yen(r.bag.price)}</span></div>` : '')
-    + (r.coupons || []).filter(c => c.off).map(c => `<div class="ln disc"><span>クーポン ${esc(c.name)}</span><span>-${yen(c.off)}</span></div>`).join('');
+    + (r.deals || []).filter(c => c.off).map(c => `<div class="ln disc"><span>まとめ買い割引</span><span>-${yen(c.off)}</span></div>`).join('') + (r.coupons || []).filter(c => c.off).map(c => `<div class="ln disc"><span>クーポン ${esc(c.name)}</span><span>-${yen(c.off)}</span></div>`).join('');
   if (r.ret) return `<div class="receipt"><h3>${esc(r.store)}</h3><div style="text-align:center">${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${two(d.getHours())}:${two(d.getMinutes())}<br>レジ ${esc(r.regno)}${r.clerk ? '　担当：' + esc(r.clerk) : ''}　No.${String(r.no || 0).padStart(4, '0')}</div><hr><div style="text-align:center;font-weight:900;font-size:1.2em">【返品】</div><div style="text-align:center">元のお会計 No.${String(r.origNo || 0).padStart(4, '0')}</div><hr>${r.items.map(x => `<div class="ln"><span>${esc(x.name)}${x.q > 1 ? ` ×${x.q}` : ''}</span><span>-${yen(x.price * x.q)}</span></div>`).join('')}<hr><div class="ln tot"><span>ご返金</span><span>${yen(-r.total)}</span></div><div class="ln"><span>${esc(r.kind)}</span><span>${yen(-r.total)}</span></div><hr><div style="text-align:center">またのご来店をお待ちしております</div></div>`;
   return `<div class="receipt"><h3>${esc(r.store)}</h3><div style="text-align:center">${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${two(d.getHours())}:${two(d.getMinutes())}<br>${r.staffed ? 'レジ' : 'セルフレジ'} ${esc(r.regno)}${r.clerk ? '　担当：' + esc(r.clerk) : ''}　No.${String(r.no || 0).padStart(4, '0')}</div><hr>${lines}<hr>
     <div class="ln"><span>点数</span><span>${r.count}点</span></div><div class="ln tot"><span>合計</span><span>${yen(r.total)}</span></div><div class="ln"><span>（内消費税等</span><span>${yen(Math.floor(r.total * 8 / 108))}）</span></div><hr>
@@ -68,7 +68,7 @@ function makeRecord(info){
   const t = total(), no = (LS.get('sc:recno', 0) + 1) % 10000; LS.set('sc:recno', no);
   const r = {id:Date.now().toString(36), no, at:Date.now(), store:SET.store, regno:SET.regno,
     items:R.cart.map(x => ({code:x.p.code, name:x.p.name, price:x.p.price, orig:x.p.orig || 0, sale:x.p.sale || '', q:x.q, bill:x.p.bill || null, parcel:x.p.parcel || null})),
-    bag:R.bag, coupons:couponCalc().map(x => ({id:x.c.id, name:x.d.name, off:x.off})), count:count(), total:t,
+    bag:R.bag, coupons:couponCalc().map(x => ({id:x.c.id, name:x.d.name, off:x.off})), deals:dealCalc().filter(x => x.off).map(x => ({name:x.name, off:x.off})), count:count(), total:t,
     kind:info.kind, clerk:info.clerk || '', staffed:!!info.staffed, paid:info.paid || t, change:info.change == null ? null : info.change, card:info.card || '',
     wid:R.walletId || '', go:!!R.goWid};
   jrnlAdd(r); if (!KIOSK.on) stockSold(r);
@@ -119,6 +119,7 @@ function regBus(m, reply){
   if (m.t === 'stock' || m.t === 'stockAdd' || m.t === 'stockSet') return stockBus(m, reply);
   if (m.t === 'kioskDone'){ posKioskDone(m); return; }
   if (m.t === 'resvNew' || m.t === 'resvGet' || m.t === 'resvCancel') return resvBus(m, reply);
+  if (m.t === 'ic') return icBus(m, reply);
   if (m.t === 'ageok'){ ageOKFromCustomer(); return reply({ok:true}); }
   if (m.t === 'hello') return reply({t:'hi', store:SET.store, regno:SET.regno});
   if (m.t === 'scan'){
@@ -171,7 +172,7 @@ function regState(){
   const pos = curScreen === 'pos';
   return {t:'st', scr:pos ? ({reg:R.cart.length ? 'scan' : 'start', pay:'pay', done:'done'}[POS.phase]) : curScreen, staffed:pos, clerk:pos ? POS.clerk : '', ageWait:ageWait(), store:SET.store, regno:SET.regno, lamp:LAMP,
     items:R.cart.map(x => ({n:x.p.name, pr:x.p.price, o:x.p.orig || 0, s:x.p.sale || '', q:x.q, a:x.p.art, c:x.p.c, c2:x.p.c2, img:x.p.img && x.p.img.length < 40000 ? x.p.img : ''})),
-    cps:cc.map(x => ({n:x.d.name, off:x.off, why:x.why || ''})), bag:R.bag, total:total(), cnt:count(), last:R.lastAdd,
+    dl:dealCalc().filter(x => x.off).map(x => ({n:x.name, off:x.off})), cps:cc.map(x => ({n:x.d.name, off:x.off, why:x.why || ''})), bag:R.bag, total:total(), cnt:count(), last:R.lastAdd,
     pay:R.pay ? {k:R.pay.kind, st:R.pay.st || '', paid:R.pay.paid || 0} : null, done:(curScreen === 'done' || (pos && POS.phase === 'done')) ? REG_DONE : null};
 }
 function regStateLoop(){
@@ -207,7 +208,7 @@ function drawDisplay(lost){
   else {
     const msg = s.scr === 'method' ? 'お支払い方法をお選びください' : s.scr === 'pay' ? (s.pay && s.pay.k === 'cash' ? (s.pay.paid ? `お預かり ${yen(s.pay.paid)}` : '合計金額をご確認ください') : s.pay && s.pay.k === 'qr' ? 'お支払い用のバーコードをかざしてください' : s.pay && s.pay.k === 'card' ? 'カードでお支払いください' : 'お支払い中です') : '';
     body = `<div class="dlist">${s.items.map(x => `<div class="drow"><i>${x.img ? `<img src="${esc(x.img)}" alt="">` : art({art:x.a, c:x.c, c2:x.c2})}</i><span>${esc(x.n)}${x.s ? `<em class="saletag">${esc(x.s)}</em>` : ''}</span><span class="q">${x.q > 1 ? '×' + x.q : ''}</span><b class="yen">${yen(x.pr * x.q)}</b></div>`).join('')}
-      ${s.bag ? `<div class="drow"><i>${IC.bag()}</i><span>${esc(s.bag.name)}</span><span></span><b class="yen">${yen(s.bag.price)}</b></div>` : ''}${s.cps.map(c => `<div class="drow cp"><i>${IC.qr()}</i><span>クーポン ${esc(c.n)}${c.why ? `<small>${esc(c.why)}</small>` : ''}</span><span></span><b class="yen">-${yen(c.off)}</b></div>`).join('')}</div>
+      ${s.bag ? `<div class="drow"><i>${IC.bag()}</i><span>${esc(s.bag.name)}</span><span></span><b class="yen">${yen(s.bag.price)}</b></div>` : ''}${(s.dl || []).map(c => `<div class="drow cp"><i>${IC.cart()}</i><span>まとめ買い ${esc(c.n)}</span><span></span><b class="yen">-${yen(c.off)}</b></div>`).join('')}${s.cps.map(c => `<div class="drow cp"><i>${IC.qr()}</i><span>クーポン ${esc(c.n)}${c.why ? `<small>${esc(c.why)}</small>` : ''}</span><span></span><b class="yen">-${yen(c.off)}</b></div>`).join('')}</div>
       <div class="dtot">${msg ? `<div class="dmsg">${msg}</div>` : ''}<div><small>${s.cnt}点</small><span>合計</span><b class="yen">${yen(s.total)}</b></div></div>`;
   }
   el.innerHTML = top + `<div class="dbody">${body}</div>`; show('display');

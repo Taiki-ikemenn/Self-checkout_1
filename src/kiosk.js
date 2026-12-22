@@ -28,7 +28,7 @@ function renderKiosk(){
 function kioskStart(i){
   const t = KIOSK.q.splice(i, 1)[0]; if (!t) return;
   KIOSK.cur = t;
-  R.cart = t.items.map(x => ({p:x.p, q:x.q})); R.bag = null; R.coupons = t.coupons || []; R.walletId = t.walletId || ''; R.goWid = ''; R.codeHook = null; R.ageOK = true;
+  R.cart = t.items.map(x => ({p:x.p, q:x.q})); R.bag = null; R.coupons = t.coupons || []; R.walletId = t.walletId || ''; R.goWid = ''; R.codeHook = null; R.ageOK = true; R.dealsFixed = t.deals || [];
   SFX.tap(); say(`お会計は、${total()}円です。お支払い方法を、選択してください`); renderMethod();
 }
 /* お支払いが終わったら（finish から呼ぶ） */
@@ -46,7 +46,7 @@ document.addEventListener('click', e => {
 async function posToKiosk(){
   if (!R.cart.length || POS.busy) return;
   const no = (LS.get('sc:kno', 0) % 999) + 1; LS.set('sc:kno', no);
-  const tx = {no, total:total(), clerk:POS.clerk, items:R.cart.map(x => ({p:Object.assign({}, x.p, {img:x.p.img && x.p.img.length < 40000 ? x.p.img : ''}), q:x.q})), coupons:R.coupons, walletId:R.walletId};
+  const tx = {no, total:total(), clerk:POS.clerk, items:R.cart.map(x => ({p:Object.assign({}, x.p, {img:x.p.img && x.p.img.length < 40000 ? x.p.img : ''}), q:x.q})), coupons:R.coupons, deals:dealCalc(), walletId:R.walletId};
   POS.busy = true; posMsg('精算機に送信しています…');
   await busReady(5000);
   const r = await busReq('kiosk/' + pairCode(), {t:'kq', tx}, 5000);
