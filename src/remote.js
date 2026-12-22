@@ -118,6 +118,7 @@ function regBus(m, reply){
   if (m.role === 'handy') handyMark();
   if (m.t === 'ping') return;
   if (m.t === 'stock' || m.t === 'stockAdd' || m.t === 'stockSet') return stockBus(m, reply);
+  if (m.t === 'siGet' || m.t === 'siSet') return siBus(m, reply);
   if (m.t === 'kioskDone'){ posKioskDone(m); return; }
   if (m.t === 'resvNew' || m.t === 'resvGet' || m.t === 'resvCancel') return resvBus(m, reply);
   if (m.t === 'ic') return icBus(m, reply);

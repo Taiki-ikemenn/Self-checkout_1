@@ -706,3 +706,17 @@ body.kiosk .hdr .netinfo{display:none}
 .sinum button{width:56px;height:56px;border-radius:50%;border:2px solid var(--line);background:#fff;font-size:30px;font-weight:900}
 .sient .spad{grid-template-columns:repeat(3,1fr)}.sient .spad button{height:54px}
 @media (max-width:800px){.sibody{grid-template-columns:1fr}.sicam{height:200px}}
+
+/* v2.6.1 在庫登録 レジ/スキャナー */
+.sichoose{gap:16px}.sichoose h2{color:var(--navy);margin:0}
+.sichrow{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+.sichrow button{width:260px;padding:26px 18px;border-radius:20px;border:3px solid var(--line);background:#fff;display:flex;flex-direction:column;gap:8px;align-items:center;box-shadow:0 6px 18px rgba(20,50,90,.08)}
+.sichrow button b{font-size:28px;color:var(--navy)}.sichrow button small{font-size:15px;font-weight:700;color:var(--sub)}
+.siright.sicol{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:12px}
+.siright.sicol #sipanel{display:flex;justify-content:center}
+.silog{border-top:2px solid var(--line);padding-top:8px}.silog h3,#sihist h3{margin:4px 0 8px;color:var(--navy);display:flex;align-items:center;gap:10px}
+.sihrow{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;background:#fff;border-radius:12px;padding:9px 12px;margin-bottom:6px;border:1px solid var(--line)}
+.sihrow span{font-size:13px;color:var(--sub);font-weight:700}.sihrow b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sihrow em{font-style:normal;font-weight:900;color:#e8222e;font-size:18px}.sihrow small{font-weight:800;color:var(--green)}
+.sihrow.ng small{color:#e8222e}.sihrow.ng{background:#fff5f5}
+.hbtn2{font-size:13px;padding:5px 10px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:800}
+#sisum{margin-bottom:4px;grid-template-columns:repeat(3,1fr)}
