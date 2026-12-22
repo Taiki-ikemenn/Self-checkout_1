@@ -703,6 +703,11 @@ body.kiosk .hdr .netinfo{display:none}
 .ryft{display:flex;justify-content:space-between;align-items:flex-end;margin-top:16px;font-weight:700;font-size:14px;gap:10px}
 .rystamp{border:3px solid #d93025;color:#d93025;border-radius:50%;width:58px;height:58px;display:grid;place-items:center;font-weight:900;transform:rotate(-12deg)}
 .sideb .full{font-size:26px;padding:14px}.method .micic{width:140px;display:block}.method .micic svg{width:100%;height:auto}
+
+.kconn{margin-top:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;background:#fff;border-radius:14px;padding:10px 16px;font-weight:800;box-shadow:0 4px 12px rgba(20,50,90,.08)}
+.kconn b{letter-spacing:.12em;font-size:20px}.kconn em{font-style:normal;color:var(--sub)}.kconn.ok em{color:#13a05a}.kconn.notfound em,.kconn.notpos em{color:#d93025}.kconn .btn{padding:8px 14px;font-size:15px}
+.kpairhelp{display:flex;flex-direction:column;align-items:center;gap:4px;margin:10px auto;background:#0b3a6e;color:#fff;border-radius:12px;padding:10px 16px;width:max-content}
+.kph1{font-size:13px;opacity:.8}.kph2{font-weight:800}.kph2 b{font-size:22px;letter-spacing:.15em;background:#fff;color:#0b3a6e;border-radius:6px;padding:0 6px}.kpairhelp small{color:#ffd84d;font-weight:800}
 </style>
 </head>
 <body>
@@ -727,8 +732,8 @@ body.kiosk .hdr .netinfo{display:none}
 <div id="ov"></div><div id="toast"></div><div id="upd"></div>
 <script>
 /* ===================== 絵・商品・お金 ===================== */
-const VERSION = '2.5.0';
-const NOTES = [["2.5.0", "2026-12-22", "まとめ買い割引（○個で○円、○個買うと1個無料）を追加しました。電子マネー（なかよしIC）でのお支払いに対応しました。有人レジに自動釣銭機を追加し、おつりの内訳が表示されるようにしました。領収書（宛名・但し書き）を発行できるようにしました。"], ["2.4.2", "2026-12-22", "セルフレジでもタバコを番号で購入できるようにしました（店員による年齢確認が必要です）。"], ["2.4.1", "2026-12-22", "品出し・棚卸しの在庫一覧に、登録した商品だけを表示するようにしました。"], ["2.4.0", "2026-12-22", "ネット予約を追加しました。スマートフォンで商品を選んで予約し、後日レジで予約バーコードをかざすか予約番号を入力すると、予約内容が読み込まれてお支払いいただけます。ハンディスキャナーが接続されているあいだは、レジの画面のカメラを使わないようにしました。"], ["2.3.2", "2026-12-22", "設定で接続番号（レジの番号）を変更できるようにしました。ほかのレジで使われている番号には変更できません。お店の名前・レジ番号などの設定は、入力した時点で保存されるようにしました。"], ["2.3.1", "2026-12-22", "スマートフォンでモード選択の画面がスクロールできなかった不具合を修正しました。"], ["2.3.0", "2026-12-22", "プライスチェッカーを追加しました。有人レジに予約受付（どの商品でも予約でき、前払い・受け取り時払いを選べます）と、返品・取消を追加しました。年齢確認が必要な商品に対応しました。有人レジのお支払い画面で、カメラの枠が灰色に表示される問題を修正しました。有人レジで、番号を入力して「タバコ」キーを押すとタバコを登録できるようにしました（年齢確認つき）。"], ["2.2.0", "2026-12-22", "有人レジで公共料金と宅配便を受け付けられるようにしました。払込票はなかよしペイに届き、レジで読み取ると現金でお支払いいただけます。宅配便はサイズ・地域・お届け日時を選んで受け付け、レシートにお問い合わせ番号が表示されます。"], ["2.1.0", "2026-12-22", "セミセルフ精算機を追加しました。有人レジで「精算機」を選ぶと、お会計番号で精算機からお支払いいただけます。品出し・棚卸しを追加しました。在庫はレジに保存され、売れると自動で減ります。"], ["2.0.1", "2026-12-22", "なかよしペイでチャージできなかった不具合を修正しました。ミニゲームで複数のプレイヤーを登録できるようにし、ニックネームを変更してもほかのプレイヤーには影響しないようにしました。"], ["2.0.0", "2026-12-22", "正式版です。有人レジの商品読み取りを前のカメラにし、クーポンは「クーポン」キーから後ろのカメラで読み取るようにしました。レジ袋の項目をなくしました。アイコンを食品のデザインに変更し、ホーム画面に追加したときのアイコンにも対応しました。設定にバックアップとアップデート履歴を追加しました。"], ["1.7.0β", "2026-12-22", "有人レジを追加しました（担当者ログイン、テンキー、小計・お預り、部門キー、ドロアー、レジ締め）。お客さま用画面をスマートフォンに対応しました。"], ["1.6.0β", "2026-12-22", "ポイント機能をなくしました。画面の文章を、実際のレジと同じていねいな表現にそろえました。"], ["1.5.0β", "2026-12-22", "ミニゲーム（スキャン競争、カードスライド競争、商品探し）を追加しました。ニックネームとランキングに対応しました。設定はお店の名前を2回タップして開くようにしました。"], ["1.4.2β", "2026-12-21", "クーポンを1分に1回ご利用いただけるようにしました。"], ["1.4.1β", "2026-12-21", "もう1台のクレジットカードは、なかよしペイでカードを上にスワイプしてお支払いいただけるようにしました。"], ["1.4.0β", "2026-12-21", "なかよしGOを追加しました。お買い物中にスキャンし、レジではQRコードをかざしてお支払いいただけます。"], ["1.3.1β", "2026-12-21", "なかよしペイにスキャナーを追加しました。"], ["1.3.0β", "2026-12-21", "もう1台との接続をFirebaseに対応しました。店員端末、お客さま用画面、売上の記録、電子レシート、クーポン、特売のリモート設定、商品のバーコード複数登録と編集を追加しました。"], ["1.2.0β", "2026-12-21", "バーコードの読み取り性能を向上しました。印刷用の商品カードを大きくしました。"], ["1.1.0β", "2026-12-21", "呼び出しランプと店員メニュー、最初の画面の広告、毎日変わる特売を追加しました。"], ["1.0.3β", "2026-12-21", "バーコードを読み取りやすくしました。カメラの左右反転と音量の設定を追加しました。"], ["1.0.2β", "2026-12-21", "商品登録の絵に、写真・画像と、食品以外の絵を追加しました。"], ["1.0.1β", "2026-12-21", "iPadのSafariで「お会計へ進む」ボタンが隠れていた不具合を修正しました。"], ["1.0.0β", "2026-12-21", "最初のベータ版です。"]];
+const VERSION = '2.5.1';
+const NOTES = [["2.5.1", "2026-12-22", "精算機で接続先の有人レジを変更できるようにしました。入力する番号の説明と、接続できたかどうかの表示を追加しました。"], ["2.5.0", "2026-12-22", "まとめ買い割引（○個で○円、○個買うと1個無料）を追加しました。電子マネー（なかよしIC）でのお支払いに対応しました。有人レジに自動釣銭機を追加し、おつりの内訳が表示されるようにしました。領収書（宛名・但し書き）を発行できるようにしました。"], ["2.4.2", "2026-12-22", "セルフレジでもタバコを番号で購入できるようにしました（店員による年齢確認が必要です）。"], ["2.4.1", "2026-12-22", "品出し・棚卸しの在庫一覧に、登録した商品だけを表示するようにしました。"], ["2.4.0", "2026-12-22", "ネット予約を追加しました。スマートフォンで商品を選んで予約し、後日レジで予約バーコードをかざすか予約番号を入力すると、予約内容が読み込まれてお支払いいただけます。ハンディスキャナーが接続されているあいだは、レジの画面のカメラを使わないようにしました。"], ["2.3.2", "2026-12-22", "設定で接続番号（レジの番号）を変更できるようにしました。ほかのレジで使われている番号には変更できません。お店の名前・レジ番号などの設定は、入力した時点で保存されるようにしました。"], ["2.3.1", "2026-12-22", "スマートフォンでモード選択の画面がスクロールできなかった不具合を修正しました。"], ["2.3.0", "2026-12-22", "プライスチェッカーを追加しました。有人レジに予約受付（どの商品でも予約でき、前払い・受け取り時払いを選べます）と、返品・取消を追加しました。年齢確認が必要な商品に対応しました。有人レジのお支払い画面で、カメラの枠が灰色に表示される問題を修正しました。有人レジで、番号を入力して「タバコ」キーを押すとタバコを登録できるようにしました（年齢確認つき）。"], ["2.2.0", "2026-12-22", "有人レジで公共料金と宅配便を受け付けられるようにしました。払込票はなかよしペイに届き、レジで読み取ると現金でお支払いいただけます。宅配便はサイズ・地域・お届け日時を選んで受け付け、レシートにお問い合わせ番号が表示されます。"], ["2.1.0", "2026-12-22", "セミセルフ精算機を追加しました。有人レジで「精算機」を選ぶと、お会計番号で精算機からお支払いいただけます。品出し・棚卸しを追加しました。在庫はレジに保存され、売れると自動で減ります。"], ["2.0.1", "2026-12-22", "なかよしペイでチャージできなかった不具合を修正しました。ミニゲームで複数のプレイヤーを登録できるようにし、ニックネームを変更してもほかのプレイヤーには影響しないようにしました。"], ["2.0.0", "2026-12-22", "正式版です。有人レジの商品読み取りを前のカメラにし、クーポンは「クーポン」キーから後ろのカメラで読み取るようにしました。レジ袋の項目をなくしました。アイコンを食品のデザインに変更し、ホーム画面に追加したときのアイコンにも対応しました。設定にバックアップとアップデート履歴を追加しました。"], ["1.7.0β", "2026-12-22", "有人レジを追加しました（担当者ログイン、テンキー、小計・お預り、部門キー、ドロアー、レジ締め）。お客さま用画面をスマートフォンに対応しました。"], ["1.6.0β", "2026-12-22", "ポイント機能をなくしました。画面の文章を、実際のレジと同じていねいな表現にそろえました。"], ["1.5.0β", "2026-12-22", "ミニゲーム（スキャン競争、カードスライド競争、商品探し）を追加しました。ニックネームとランキングに対応しました。設定はお店の名前を2回タップして開くようにしました。"], ["1.4.2β", "2026-12-21", "クーポンを1分に1回ご利用いただけるようにしました。"], ["1.4.1β", "2026-12-21", "もう1台のクレジットカードは、なかよしペイでカードを上にスワイプしてお支払いいただけるようにしました。"], ["1.4.0β", "2026-12-21", "なかよしGOを追加しました。お買い物中にスキャンし、レジではQRコードをかざしてお支払いいただけます。"], ["1.3.1β", "2026-12-21", "なかよしペイにスキャナーを追加しました。"], ["1.3.0β", "2026-12-21", "もう1台との接続をFirebaseに対応しました。店員端末、お客さま用画面、売上の記録、電子レシート、クーポン、特売のリモート設定、商品のバーコード複数登録と編集を追加しました。"], ["1.2.0β", "2026-12-21", "バーコードの読み取り性能を向上しました。印刷用の商品カードを大きくしました。"], ["1.1.0β", "2026-12-21", "呼び出しランプと店員メニュー、最初の画面の広告、毎日変わる特売を追加しました。"], ["1.0.3β", "2026-12-21", "バーコードを読み取りやすくしました。カメラの左右反転と音量の設定を追加しました。"], ["1.0.2β", "2026-12-21", "商品登録の絵に、写真・画像と、食品以外の絵を追加しました。"], ["1.0.1β", "2026-12-21", "iPadのSafariで「お会計へ進む」ボタンが隠れていた不具合を修正しました。"], ["1.0.0β", "2026-12-21", "最初のベータ版です。"]];
 /* ロゴ：かごに入った りんご・にんじん・パン */
 const LOGO_INNER = '<path d="M22.5 4.5l6.5 13-5.5 2.2z" fill="#ff8a1f" stroke="#c95f00" stroke-width="1"/><path d="M23 5q-1-3 1.5-3.5M23.5 4.6q2-2.6 4-1" fill="none" stroke="#2f9a3f" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="29.5" cy="15" rx="6.5" ry="4" transform="rotate(-25 29.5 15)" fill="#e0a85a" stroke="#a8692a" stroke-width="1"/><path d="M26.5 14.5l1.5 2.5M29.5 13l1.5 2.5M32.5 11.8l1.2 2.2" stroke="#a8692a" stroke-width="1" stroke-linecap="round"/><circle cx="13" cy="14.5" r="6.5" fill="#e8343a"/><path d="M13 8.5q.5-3 2.5-4" fill="none" stroke="#6b3d1e" stroke-width="1.6" stroke-linecap="round"/><path d="M14 8q3.5-2.5 5.5 0q-3 1.5-5.5 0z" fill="#3fb35a"/><circle cx="10.5" cy="12.5" r="1.6" fill="#fff" opacity=".6"/><path d="M4 19h32l-3.2 14.5a3 3 0 0 1-2.9 2.3H10.1a3 3 0 0 1-2.9-2.3z" fill="#13a05a"/><path d="M3 18.2h34" stroke="#0b7a42" stroke-width="2.6" stroke-linecap="round"/><path d="M13 23.5v8M20 23.5v8M27 23.5v8" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>';
 const sv = (vb, body) => `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
@@ -1981,7 +1986,7 @@ function regBus(m, reply){
   if (m.t === 'resvNew' || m.t === 'resvGet' || m.t === 'resvCancel') return resvBus(m, reply);
   if (m.t === 'ic') return icBus(m, reply);
   if (m.t === 'ageok'){ ageOKFromCustomer(); return reply({ok:true}); }
-  if (m.t === 'hello') return reply({t:'hi', store:SET.store, regno:SET.regno});
+  if (m.t === 'hello') return reply({t:'hi', store:SET.store, regno:SET.regno, mode:curScreen === 'pos' || LS.get('sc:mode', '') === 'pos' ? 'pos' : 'self'});
   if (m.t === 'scan'){
     const code = String(m.code || '');
     if (curScreen === 'game'){ gameCode(code); return reply({t:'res', ok:true, msg:'ゲームで読み取りました'}); }
@@ -2940,11 +2945,11 @@ function selfResvApply(no, token){
 
 /* ===================== セミセルフ精算機 ===================== */
 /* 有人レジで店員がスキャン →「精算機」で送る → この精算機でお客さまがお支払い → 記録を有人レジへ返す */
-const KIOSK = {on:false, code:'', q:[], cur:null};
+const KIOSK = {on:false, code:'', q:[], cur:null, st:''};
 function startKiosk(code){
   KIOSK.on = true; document.body.classList.add('kiosk');
   KIOSK.code = code || LS.get('sc:kscode', '');
-  if (!/^\d{4}$/.test(KIOSK.code)){ $('#kiosk').innerHTML = `<div class="dtop"><span>精算機</span><button class="hbtn" data-kmode>モード選択</button></div>${pairForm('sc:kscode', '精算機を有人レジと接続')}`; show('kiosk'); return; }
+  if (!/^\d{4}$/.test(KIOSK.code)){ kioskPair(); return; }
   LS.set('sc:kscode', KIOSK.code);
   Object.keys(BUS.subs).filter(t => t.startsWith('kiosk/')).forEach(busUnsub);
   busSub('kiosk/' + KIOSK.code, (m, reply) => {
@@ -2953,7 +2958,26 @@ function startKiosk(code){
     reply({ok:true}); SFX.chime();
     if (curScreen === 'kiosk') renderKiosk();
   });
-  renderKiosk();
+  KIOSK.st = 'checking'; renderKiosk(); kioskCheck();
+}
+/* 接続先の有人レジを入力する画面 */
+function kioskPair(err){
+  camStop();
+  $('#kiosk').innerHTML = `<div class="dtop"><span>精算機の接続先</span><button class="hbtn" data-kmode>モード選択</button></div>
+    <div class="pairbox"><h2>有人レジの接続番号を入力してください</h2>
+    <p>精算機は「有人レジ」とつないで使います。有人レジの画面の右上に表示されている<b>「接続番号」（4桁）</b>を入力してください。</p>
+    <div class="kpairhelp"><span class="kph1">有人レジの画面</span><span class="kph2">接続番号 <b>1234</b></span><small>↑ この数字です（セルフレジの番号ではありません）</small></div>
+    <div class="pair"><input id="rcode" inputmode="numeric" maxlength="4" value="${esc(KIOSK.code || '')}" placeholder="1234"><button class="btn green" data-rconnect>接続</button></div>
+    <div class="st" id="rst" style="color:${err ? '#d93025' : 'inherit'}">${err ? esc(err) : ''}</div></div>`;
+  show('kiosk');
+}
+/* つないだ先が 有人レジか 確かめる */
+async function kioskCheck(){
+  await busReady(6000);
+  const r = await busReq('reg/' + KIOSK.code, {t:'hello'}, 5000);
+  if (!KIOSK.on) return;
+  KIOSK.st = !r ? 'notfound' : r.mode === 'pos' ? 'ok' : 'notpos'; KIOSK.peer = r;
+  if (curScreen === 'kiosk' && !KIOSK.cur) renderKiosk();
 }
 function stopKiosk(){ KIOSK.on = false; document.body.classList.remove('kiosk'); }
 function renderKiosk(){
@@ -2962,7 +2986,8 @@ function renderKiosk(){
   const q = KIOSK.q;
   $('#kiosk').innerHTML = `${hdr()}<div class="kbody">${q.length ? `<h1>お会計番号を選択してください</h1><p>店員からお伝えした番号を押して、お支払いください</p>
       <div class="kq">${q.map((t, i) => `<button data-kq="${i}"><small>お会計番号</small><b>${String(t.no).padStart(3, '0')}</b><span class="yen">${yen(t.total)}</span></button>`).join('')}</div>`
-    : `<div class="kwait">${IC.cash()}<h1>精算機</h1><p>店員が商品を読み取ったあと、こちらでお支払いください</p><small>接続先：有人レジ（接続番号 ${KIOSK.code}）</small></div>`}</div>`;
+    : `<div class="kwait">${IC.cash()}<h1>精算機</h1><p>店員が商品を読み取ったあと、こちらでお支払いください</p></div>`}
+    <div class="kconn ${KIOSK.st}"><span>${netDot()}接続先：有人レジ（接続番号 <b>${KIOSK.code}</b>）</span><em>${{checking:'接続を確認しています…', ok:`接続しました${KIOSK.peer ? '（' + esc(KIOSK.peer.store) + ' レジ ' + esc(KIOSK.peer.regno) + '）' : ''}`, notfound:'有人レジが見つかりません。有人レジの画面を開いて、接続番号をご確認ください', notpos:'この番号はセルフレジです。有人レジの接続番号を入力してください'}[KIOSK.st] || ''}</em><button class="btn gray" data-kchange>接続先を変更</button></div></div>`;
   show('kiosk'); const b = $('#kiosk .regno'); if (b) b.textContent = '精算機';
 }
 function kioskStart(i){
@@ -2980,7 +3005,8 @@ document.addEventListener('click', e => {
   if (curScreen !== 'kiosk') return;
   const k = e.target.closest('[data-kq]'); if (k){ kioskStart(+k.dataset.kq); return; }
   if (e.target.closest('[data-kmode]')){ SFX.tap(); stopKiosk(); renderMode(); return; }
-  if (e.target.closest('[data-rconnect]')){ const c = ($('#rcode').value || '').trim(); if (!/^\d{4}$/.test(c)){ SFX.err(); toast('4桁の番号を入力してください'); return; } SFX.ok(); startKiosk(c); }
+  if (e.target.closest('[data-kchange]')){ SFX.tap(); kioskPair(); return; }
+  if (e.target.closest('[data-rconnect]')){ const c = ($('#rcode').value || '').trim(); if (!/^\d{4}$/.test(c)){ SFX.err(); toast('4桁の番号を入力してください'); return; } SFX.ok(); LS.set('sc:kscode', c); KIOSK.q = []; startKiosk(c); }
 });
 /* ---------- 有人レジ側：精算機へ送る ---------- */
 async function posToKiosk(){

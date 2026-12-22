@@ -121,7 +121,7 @@ function regBus(m, reply){
   if (m.t === 'resvNew' || m.t === 'resvGet' || m.t === 'resvCancel') return resvBus(m, reply);
   if (m.t === 'ic') return icBus(m, reply);
   if (m.t === 'ageok'){ ageOKFromCustomer(); return reply({ok:true}); }
-  if (m.t === 'hello') return reply({t:'hi', store:SET.store, regno:SET.regno});
+  if (m.t === 'hello') return reply({t:'hi', store:SET.store, regno:SET.regno, mode:curScreen === 'pos' || LS.get('sc:mode', '') === 'pos' ? 'pos' : 'self'});
   if (m.t === 'scan'){
     const code = String(m.code || '');
     if (curScreen === 'game'){ gameCode(code); return reply({t:'res', ok:true, msg:'ゲームで読み取りました'}); }

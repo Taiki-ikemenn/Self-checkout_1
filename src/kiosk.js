@@ -1,10 +1,10 @@
 /* ===================== セミセルフ精算機 ===================== */
 /* 有人レジで店員がスキャン →「精算機」で送る → この精算機でお客さまがお支払い → 記録を有人レジへ返す */
-const KIOSK = {on:false, code:'', q:[], cur:null};
+const KIOSK = {on:false, code:'', q:[], cur:null, st:''};
 function startKiosk(code){
   KIOSK.on = true; document.body.classList.add('kiosk');
   KIOSK.code = code || LS.get('sc:kscode', '');
-  if (!/^\d{4}$/.test(KIOSK.code)){ $('#kiosk').innerHTML = `<div class="dtop"><span>精算機</span><button class="hbtn" data-kmode>モード選択</button></div>${pairForm('sc:kscode', '精算機を有人レジと接続')}`; show('kiosk'); return; }
+  if (!/^\d{4}$/.test(KIOSK.code)){ kioskPair(); return; }
   LS.set('sc:kscode', KIOSK.code);
   Object.keys(BUS.subs).filter(t => t.startsWith('kiosk/')).forEach(busUnsub);
   busSub('kiosk/' + KIOSK.code, (m, reply) => {
@@ -13,7 +13,26 @@ function startKiosk(code){
     reply({ok:true}); SFX.chime();
     if (curScreen === 'kiosk') renderKiosk();
   });
-  renderKiosk();
+  KIOSK.st = 'checking'; renderKiosk(); kioskCheck();
+}
+/* 接続先の有人レジを入力する画面 */
+function kioskPair(err){
+  camStop();
+  $('#kiosk').innerHTML = `<div class="dtop"><span>精算機の接続先</span><button class="hbtn" data-kmode>モード選択</button></div>
+    <div class="pairbox"><h2>有人レジの接続番号を入力してください</h2>
+    <p>精算機は「有人レジ」とつないで使います。有人レジの画面の右上に表示されている<b>「接続番号」（4桁）</b>を入力してください。</p>
+    <div class="kpairhelp"><span class="kph1">有人レジの画面</span><span class="kph2">接続番号 <b>1234</b></span><small>↑ この数字です（セルフレジの番号ではありません）</small></div>
+    <div class="pair"><input id="rcode" inputmode="numeric" maxlength="4" value="${esc(KIOSK.code || '')}" placeholder="1234"><button class="btn green" data-rconnect>接続</button></div>
+    <div class="st" id="rst" style="color:${err ? '#d93025' : 'inherit'}">${err ? esc(err) : ''}</div></div>`;
+  show('kiosk');
+}
+/* つないだ先が 有人レジか 確かめる */
+async function kioskCheck(){
+  await busReady(6000);
+  const r = await busReq('reg/' + KIOSK.code, {t:'hello'}, 5000);
+  if (!KIOSK.on) return;
+  KIOSK.st = !r ? 'notfound' : r.mode === 'pos' ? 'ok' : 'notpos'; KIOSK.peer = r;
+  if (curScreen === 'kiosk' && !KIOSK.cur) renderKiosk();
 }
 function stopKiosk(){ KIOSK.on = false; document.body.classList.remove('kiosk'); }
 function renderKiosk(){
@@ -22,7 +41,8 @@ function renderKiosk(){
   const q = KIOSK.q;
   $('#kiosk').innerHTML = `${hdr()}<div class="kbody">${q.length ? `<h1>お会計番号を選択してください</h1><p>店員からお伝えした番号を押して、お支払いください</p>
       <div class="kq">${q.map((t, i) => `<button data-kq="${i}"><small>お会計番号</small><b>${String(t.no).padStart(3, '0')}</b><span class="yen">${yen(t.total)}</span></button>`).join('')}</div>`
-    : `<div class="kwait">${IC.cash()}<h1>精算機</h1><p>店員が商品を読み取ったあと、こちらでお支払いください</p><small>接続先：有人レジ（接続番号 ${KIOSK.code}）</small></div>`}</div>`;
+    : `<div class="kwait">${IC.cash()}<h1>精算機</h1><p>店員が商品を読み取ったあと、こちらでお支払いください</p></div>`}
+    <div class="kconn ${KIOSK.st}"><span>${netDot()}接続先：有人レジ（接続番号 <b>${KIOSK.code}</b>）</span><em>${{checking:'接続を確認しています…', ok:`接続しました${KIOSK.peer ? '（' + esc(KIOSK.peer.store) + ' レジ ' + esc(KIOSK.peer.regno) + '）' : ''}`, notfound:'有人レジが見つかりません。有人レジの画面を開いて、接続番号をご確認ください', notpos:'この番号はセルフレジです。有人レジの接続番号を入力してください'}[KIOSK.st] || ''}</em><button class="btn gray" data-kchange>接続先を変更</button></div></div>`;
   show('kiosk'); const b = $('#kiosk .regno'); if (b) b.textContent = '精算機';
 }
 function kioskStart(i){
@@ -40,7 +60,8 @@ document.addEventListener('click', e => {
   if (curScreen !== 'kiosk') return;
   const k = e.target.closest('[data-kq]'); if (k){ kioskStart(+k.dataset.kq); return; }
   if (e.target.closest('[data-kmode]')){ SFX.tap(); stopKiosk(); renderMode(); return; }
-  if (e.target.closest('[data-rconnect]')){ const c = ($('#rcode').value || '').trim(); if (!/^\d{4}$/.test(c)){ SFX.err(); toast('4桁の番号を入力してください'); return; } SFX.ok(); startKiosk(c); }
+  if (e.target.closest('[data-kchange]')){ SFX.tap(); kioskPair(); return; }
+  if (e.target.closest('[data-rconnect]')){ const c = ($('#rcode').value || '').trim(); if (!/^\d{4}$/.test(c)){ SFX.err(); toast('4桁の番号を入力してください'); return; } SFX.ok(); LS.set('sc:kscode', c); KIOSK.q = []; startKiosk(c); }
 });
 /* ---------- 有人レジ側：精算機へ送る ---------- */
 async function posToKiosk(){

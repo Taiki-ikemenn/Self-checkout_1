@@ -684,3 +684,8 @@ body.kiosk .hdr .netinfo{display:none}
 .ryft{display:flex;justify-content:space-between;align-items:flex-end;margin-top:16px;font-weight:700;font-size:14px;gap:10px}
 .rystamp{border:3px solid #d93025;color:#d93025;border-radius:50%;width:58px;height:58px;display:grid;place-items:center;font-weight:900;transform:rotate(-12deg)}
 .sideb .full{font-size:26px;padding:14px}.method .micic{width:140px;display:block}.method .micic svg{width:100%;height:auto}
+
+.kconn{margin-top:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;background:#fff;border-radius:14px;padding:10px 16px;font-weight:800;box-shadow:0 4px 12px rgba(20,50,90,.08)}
+.kconn b{letter-spacing:.12em;font-size:20px}.kconn em{font-style:normal;color:var(--sub)}.kconn.ok em{color:#13a05a}.kconn.notfound em,.kconn.notpos em{color:#d93025}.kconn .btn{padding:8px 14px;font-size:15px}
+.kpairhelp{display:flex;flex-direction:column;align-items:center;gap:4px;margin:10px auto;background:#0b3a6e;color:#fff;border-radius:12px;padding:10px 16px;width:max-content}
+.kph1{font-size:13px;opacity:.8}.kph2{font-weight:800}.kph2 b{font-size:22px;letter-spacing:.15em;background:#fff;color:#0b3a6e;border-radius:6px;padding:0 6px}.kpairhelp small{color:#ffd84d;font-weight:800}
