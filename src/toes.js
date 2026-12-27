@@ -21,7 +21,7 @@ function toesLoad(code){
     setTimeout(() => end({err:'お会計番号が見つかりません。番号をご確認ください'}), 7000);
   });
 }
-function toesItems(b){ return (b.items || []).map((it, i) => ({p:{code:`TOES-${b.code}-${i}`, name:String(it.name || '').slice(0, 40), price:Math.max(0, Math.round(+it.price || 0)), art:'bento', c:'#ff8a1f', c2:'#fff', toes:b.code}, q:Math.max(1, Math.min(99, Math.round(+it.q || 1)))})); }
+function toesItems(b){ return (b.items || []).map((it, i) => ({p:{code:`TOES-${b.code}-${i}`, name:String(it.name || '').slice(0, 40), price:it.disc ? -Math.min(99999, Math.abs(Math.round(+it.price || 0))) : Math.max(0, Math.round(+it.price || 0)), art:it.disc ? 'note' : 'bento', c:'#ff8a1f', c2:'#fff', toes:b.code}, q:Math.max(1, Math.min(99, Math.round(+it.q || 1)))})); }
 function toesAfterPay(){
   const codes = [...new Set(R.cart.map(x => x.p.toes).filter(Boolean))];
   codes.forEach(c => { const b = TOES.bills[c]; if (!b) return; busPub('st/bill-' + c, Object.assign({}, b, {paid:true, paidAt:Date.now(), reg:SET.store + ' レジ' + SET.regno}), true); delete TOES.bills[c]; });
