@@ -777,3 +777,7 @@ body.kiosk .hdr .netinfo{display:none}
 .lostrow{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 12px}.lostrow span{color:var(--sub);font-weight:700;font-size:13px}.lostrow em{font-style:normal;color:var(--green);font-weight:900}.lostrow.done{opacity:.6}
 .anngrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.anngrid .btn{font-size:17px;padding:14px 8px}
 @media (max-width:800px){.chgwrap,.hqgrid{grid-template-columns:1fr}.hqk{grid-template-columns:1fr 1fr}.anngrid{grid-template-columns:1fr 1fr}}
+/* v2.9.0 テーブルのお会計（T-oes） */
+.toesnum{display:flex;gap:8px;justify-content:center;margin:12px 0}.toesnum b{width:52px;height:68px;border:3px solid #ff8a1f;border-radius:12px;display:grid;place-items:center;font-size:38px;font-weight:900;color:#e8222e;background:#fff}
+.toespad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:360px;margin:0 auto}.toespad button{height:58px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:24px;font-weight:900}
+.toeserr{color:#e8222e!important;font-weight:800;text-align:center}

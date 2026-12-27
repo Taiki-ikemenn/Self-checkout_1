@@ -79,6 +79,7 @@ function resvListDlg(){
 }
 /* お会計が終わったら（posPay から） */
 function resvAfterPay(){
+  toesAfterPay();
   const l = resvList(); let ch = false;
   R.cart.forEach(x => { const r1 = x.p.resvPay && l.find(r => r.no === x.p.resvPay); if (r1){ r1.paid = true; ch = true; } const r2 = x.p.resvPick && l.find(r => r.no === x.p.resvPick); if (r2){ r2.status = 'お渡し済み'; r2.paid = true; ch = true; } });
   if (ch) LS.set('sc:resv', l);

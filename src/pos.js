@@ -46,7 +46,7 @@ function posPanel(){
       ${POS.method === 'cash' ? `<div class="pquick">${[1000, 5000, 10000].map(v => `<button class="pk q" data-pq="${v}">${v.toLocaleString()}円</button>`).join('')}<button class="pk q" data-pk="ちょうど">ちょうど</button></div>` : POS.method === 'ic' ? `<div class="pcardw"><button class="btn blue" data-p="icread">タッチ（読み取り）</button><small>お客さまのなかよしペイ「電子マネー」でタッチしても読み取れます</small></div>` : POS.method === 'kiosk' ? `<div class="pcardw"><button class="btn blue" data-p="tokiosk">精算機へ送る</button><small>お会計番号をお伝えし、精算機でお支払いいただきます（精算機で接続番号 ${pairCode()} を入力）</small></div>` : POS.method === 'card' ? `<div class="pcardw"><button class="btn blue" data-p="cardread">カードを読み取る</button><small>お客さまの なかよしペイで「カード」を上にスワイプしても読み取れます</small></div>` : `<div class="pcardw"><small>お客さまのスマートフォンのバーコードを、${camName(posPayCam())}にかざしていただいてください</small></div>`}
       <div class="pkeys">${['7', '8', '9'].map(k => key(k)).join('')}${key('C', 'fn')}${['4', '5', '6'].map(k => key(k)).join('')}${key('戻る', 'fn')}${['1', '2', '3'].map(k => key(k)).join('')}${key('00')}${key('0', 'w2')}${key('お預り', 'big w2')}</div>`;
   } else {
-    el.innerHTML = cam + lcd + `<div class="pdepts">${DEPTS.map((d, i) => `<button class="pd" data-pd="${i}" style="--c:${d[2]}">${d[0]}</button>`).join('')}${POS.resv ? '<button class="pd" data-p="pick" style="--c:#13a05a">商品を選ぶ</button>' : `<button class="pd cpnk ${POS.cpn ? 'on' : ''}" data-p="cpn" style="--c:#e8222e">${POS.cpn ? '商品読み取りに戻る' : 'クーポン'}</button>`}<button class="pd" data-p="bill" style="--c:#1c4f9c" ${POS.resv ? 'disabled' : ''}>公共料金</button><button class="pd" data-p="parcel" style="--c:#a0642a" ${POS.resv ? 'disabled' : ''}>宅配便</button><button class="pd ${POS.resv ? 'cpnk on' : ''}" data-p="resv" style="--c:#8e44ad">${POS.resv ? '予約をやめる' : '予約'}</button><button class="pd" data-p="tbc" style="--c:#5a6470" ${POS.resv ? 'disabled' : ''}>タバコ</button><button class="pd" data-pstk style="--c:#d98c00" ${POS.resv ? 'disabled' : ''}>値引シール</button><button class="pd" data-p="rsvcall" style="--c:#6d3a8f" ${POS.resv ? 'disabled' : ''}>予約呼出</button></div>
+    el.innerHTML = cam + lcd + `<div class="pdepts">${DEPTS.map((d, i) => `<button class="pd" data-pd="${i}" style="--c:${d[2]}">${d[0]}</button>`).join('')}${POS.resv ? '<button class="pd" data-p="pick" style="--c:#13a05a">商品を選ぶ</button>' : `<button class="pd cpnk ${POS.cpn ? 'on' : ''}" data-p="cpn" style="--c:#e8222e">${POS.cpn ? '商品読み取りに戻る' : 'クーポン'}</button>`}<button class="pd" data-p="bill" style="--c:#1c4f9c" ${POS.resv ? 'disabled' : ''}>公共料金</button><button class="pd" data-p="parcel" style="--c:#a0642a" ${POS.resv ? 'disabled' : ''}>宅配便</button><button class="pd ${POS.resv ? 'cpnk on' : ''}" data-p="resv" style="--c:#8e44ad">${POS.resv ? '予約をやめる' : '予約'}</button><button class="pd" data-p="tbc" style="--c:#5a6470" ${POS.resv ? 'disabled' : ''}>タバコ</button><button class="pd" data-pstk style="--c:#d98c00" ${POS.resv ? 'disabled' : ''}>値引シール</button><button class="pd" data-p="rsvcall" style="--c:#6d3a8f" ${POS.resv ? 'disabled' : ''}>予約呼出</button><button class="pd" data-p="toes" style="--c:#ff8a1f" ${POS.resv ? 'disabled' : ''}>テーブル会計</button></div>
       <div class="pkeys">${['7', '8', '9'].map(k => key(k)).join('')}${key('×', 'fn')}${['4', '5', '6'].map(k => key(k)).join('')}${key('取消', 'fn red')}${['1', '2', '3'].map(k => key(k)).join('')}${key('C', 'fn')}${key('0')}${key('00')}${POS.resv ? `<button class="pk big w2 rsvk" data-pk="小計">予約確定</button>` : key('小計', 'big w2')}</div>`;
   }
   posLcd(); posCam();
@@ -123,6 +123,7 @@ function posCode(code){
   const cp = code.match(/^NKCPN:([A-Z]):(\d{10})$/); if (cp){ applyCoupon(cp[1], cp[2]); posDraw(); posMsg('クーポンを読み取りました'); if (POS.cpn){ POS.cpn = false; posPanel(); } return; }
   if (POS.cpn) return posErr('クーポンのバーコードではありません');
   const gm = code.match(/^NKGO:(\d{10}):(.+)$/); if (gm){ goImport(gm[1], gm[2]).then(() => { posDraw(); posMsg('なかよしGOの商品を読み込みました'); }); return; }
+  const tc = code.match(/^NKTOES:(\d{6})$/); if (tc) return posToesCode(tc[1]);
   const gc = code.match(/^NKGC:(\d{8})$/); if (gc){ const er = giftApply(gc[1]); if (er) return posErr(er); SFX.ok(); posDraw(); posMsg('商品券を読み取りました'); return; }
   const rm = code.match(/^NKRSV:(R\d{3}):(\w+)$/); if (rm){ posResvApply(resvLoad(rm[1], rm[2])); return; }
   const bm = code.match(/^NKBILL:([0-9A-Z]{6,10}):(\d{1,6}):(\d):(\d{10})$/);
@@ -251,6 +252,7 @@ document.addEventListener('click', e => {
   else if (a === 'tbc') posTobacco();
   else if (a === 'rsvcall'){ if (POS.phase !== 'reg' || POS.resv) return; const n = +POS.input; if (!n) return posErr('予約番号（R のあとの数字）を入力してから「予約呼出」を押すか、スマートフォンの予約バーコードを読み取ってください'); POS.input = ''; posLcd(); posResvApply(resvLoad('R' + String(n).padStart(3, '0'), '')); }
   else if (a === 'resv') posResvToggle();
+  else if (a === 'toes') posToesKey();
   else if (a === 'pick') posPickDlg();
   else if (a === 'resvlist') resvListDlg();
   else if (a === 'ret') posReturnDlg();
